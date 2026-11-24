@@ -2,7 +2,9 @@ import { DatabaseHelper } from '../utils/DatabaseHelper'
 import { SessionHelper } from './SessionHelper'
 import { BOOKING_SEEDS, BOOKING_TABLES, migrateBookings } from './BookingSchema'
 import { AUTH_TABLES } from './AuthSchema'
-import { LICENSE_SEEDS, LICENSE_TABLES } from './LicenseSchema'
+import { LICENSE_SEEDS, LICENSE_TABLES, migrateLicenses } from './LicenseSchema'
+import { EINVOICE_TABLES, migrateEinvoices } from './EinvoiceSchema'
+import { CITY_SEEDS, CITY_TABLES } from './CitySchema'
 
 /*
  * Tables of the project (MySQL), created at startup by server/plugins/init-database.js.
@@ -201,6 +203,8 @@ const TABLES = {
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP`,
     ...BOOKING_TABLES, // Booking page: kinds of appointment, bookings, rules (BookingSchema.ts)
     ...LICENSE_TABLES, // Licences of the DC tools sold on tools.djason-chery.dev (LicenseSchema.ts)
+    ...EINVOICE_TABLES, // E-invoices sent to Super PDP, client columns of the e-invoices (EinvoiceSchema.ts)
+    ...CITY_TABLES, // City pages /creation-site-internet/<slug>/ and their shared questions (CitySchema.ts)
 }
 
 // Default rows, inserted only when their table is empty
@@ -240,6 +244,7 @@ const SEEDS = {
         [DatabaseHelper.newId(), 0, 'unavailable']),
     ...BOOKING_SEEDS,
     ...LICENSE_SEEDS,
+    ...CITY_SEEDS,
 }
 
 // Changes of tables made before their current version (safe at every start: each one checks first). dc_documents: the contracts
@@ -276,18 +281,18 @@ export const DatabaseSchema = {
         for (const [table, seed] of Object.entries(SEEDS))
             if (await isEmpty(table)) await seed()
 
-        for (const step of [migrate, migrateBookings]) await step()
+        for (const step of [migrate, migrateBookings, migrateEinvoices, migrateLicenses]) await step()
     },
 
     /**
      * Creates the admin account from ADMIN_EMAIL / ADMIN_PASSWORD / ADMIN_NAME when it does not exist yet.
-     * An existing admin is never modified (its password is changed from the admin page only).
+     * Never changes an existing admin (password set in the admin page); online, never admin123 nor under 8 characters.
      */
     async ensureAdmin({ adminEmail, adminPassword, adminName }: { adminEmail: string, adminPassword: string, adminName: string }) {
         const admin = await DatabaseHelper.fetchOne("SELECT email FROM dc_users WHERE id = 'user_admin' LIMIT 1")
         if (admin) return 'exists'
         if (!adminEmail || !adminPassword || !adminName) return 'missing-credentials'
-
+        if (process.env.NODE_ENV === 'production' && (adminPassword === 'admin123' || adminPassword.length < 8)) return 'weak-password'
         await DatabaseHelper.insert("INSERT INTO dc_users (id, email, password, name, role) VALUES ('user_admin', ?, ?, ?, 'admin')",
             [adminEmail, await SessionHelper.hashPassword(adminPassword), adminName])
         return 'created'

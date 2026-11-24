@@ -16,6 +16,15 @@ import type { H3Event } from 'h3'
  *   GET  /api/stripe/subscription-result?type=success|cancel         HTML page closing the popup
  * Validation and Stripe calls: server/helpers/StripeHelper.ts, result pages: server/templates/StripePages.ts.
  */
+// Subscription pages created per IP (each one is a call to Stripe)
+const SUBSCRIPTION_LIMIT = { max: 20, windowSeconds: 60 * 60, lockSeconds: 60 * 60 }
+// One-time payment pages created per IP (each one is a call to Stripe too)
+const CHECKOUT_LIMIT = { max: 20, windowSeconds: 60 * 60, lockSeconds: 60 * 60 }
+// Reads of a payment link or of a Stripe session per IP and per 10 minutes (the pages call them once or twice)
+const READS = { max: 60, seconds: 10 * 60 }
+const tooManyReads = (event: H3Event) => SecurityHelper.tooMany('stripe-read', RequestHelper.ip(event), READS.max, READS.seconds)
+const readsRefused = (event: H3Event) => ResponseHelper.tooManyRequests(event, 'tooManyAttempts', READS.seconds)
+
 const resultType = (event: H3Event) => (RequestHelper.query(event, 'type') === 'cancel' ? 'cancel' : 'success')
 
 // A paid session of a payment link saved on its document; with the automatic debit chosen, its card is kept for the next steps
@@ -50,6 +59,10 @@ export default class StripeController extends Controller {
     // One-time payment: creates the Stripe page and returns its address.
     // A payment link (token): the amount, the currency and the name come from the document, not from the browser
     async createCheckout(event: H3Event) {
+        const keys = [`stripe-checkout:${RequestHelper.ip(event)}`]
+        const limit = await RateLimitHelper.check(keys)
+        if (limit.locked) return ResponseHelper.tooManyRequests(event, 'tooManyAttempts', limit.retryAfter)
+        await RateLimitHelper.fail(keys, CHECKOUT_LIMIT)
         const body = (await this.body(event)) || {}
         let data: Omit<Parameters<typeof StripeHelper.createCheckout>[0], 'successUrl' | 'cancelUrl'>
         if (body.token) {
@@ -80,6 +93,10 @@ export default class StripeController extends Controller {
 
     // Monthly subscription: creates the Stripe page and returns its address
     async createSubscription(event: H3Event) {
+        const keys = [`stripe-subscription:${RequestHelper.ip(event)}`]
+        const limit = await RateLimitHelper.check(keys)
+        if (limit.locked) return ResponseHelper.tooManyRequests(event, 'tooManyAttempts', limit.retryAfter)
+        await RateLimitHelper.fail(keys, SUBSCRIPTION_LIMIT)
         const data = StripeHelper.validateSubscription((await this.body(event)) as Parameters<typeof StripeHelper.validateSubscription>[0])
         const frontend = useRuntimeConfig().public.frontendDomain
         const session = await StripeHelper.createSubscription({
@@ -92,6 +109,7 @@ export default class StripeController extends Controller {
 
     // State of a payment or a subscription, from its Stripe session; a paid payment link is saved on its document (once)
     async checkPayment(event: H3Event) {
+        if (tooManyReads(event)) return readsRefused(event)
         const sessionId = StripeHelper.validateSessionId(RequestHelper.query(event, 'sessionId') as string | undefined)
         const session = await StripeHelper.checkoutSession(sessionId)
         await saveLinkPayment(session)
@@ -104,13 +122,14 @@ export default class StripeController extends Controller {
         const stripeEvent = StripeHelper.verifyWebhook((await readRawBody(event, 'utf8')) ?? '', getHeader(event, 'stripe-signature') ?? '')
         if (['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(stripeEvent.type))
             await saveLinkPayment(stripeEvent.data.object as Stripe.Checkout.Session)
-        // Licences of the DC tools: key after the first payment, end of access following the subscription (LicenseStripe.ts)
+        // Licences of the DC tools: key once the first payment is paid, end of access following the subscription (LicenseStripe.ts)
         await LicenseStripe.handle(stripeEvent)
         return ResponseHelper.success(event, { received: true })
     }
 
     // The document of a payment link: what the Pay me page shows (nothing private beyond its client and amounts)
     async documentFile(event: H3Event) {
+        if (tooManyReads(event)) return readsRefused(event)
         const token = String(RequestHelper.query(event, 'token') ?? '')
         const file = await PayLinkHelper.file(token)
         if (file) return ResponseHelper.success(event, file)
@@ -118,6 +137,7 @@ export default class StripeController extends Controller {
     }
 
     async document(event: H3Event) {
+        if (tooManyReads(event)) return readsRefused(event)
         const token = String(RequestHelper.query(event, 'token') ?? '')
         const info = await PayLinkHelper.summary(token)
         // Too old: nothing of the document is shown, the page says to ask for a new link
@@ -127,6 +147,7 @@ export default class StripeController extends Controller {
     }
 
     async checkSubscription(event: H3Event) {
+        if (tooManyReads(event)) return readsRefused(event)
         const sessionId = StripeHelper.validateSessionId(RequestHelper.query(event, 'sessionId') as string | undefined)
         return ResponseHelper.success(event, await StripeHelper.subscriptionStatus(sessionId))
     }
