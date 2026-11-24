@@ -24,6 +24,9 @@ const sameCode = (expected: string, given: string) => {
 
 // The security answer is compared without case or spaces around
 const lower = (value: unknown) => String(value || '').trim().toLowerCase()
+// Same comparison time whatever the answer typed: both sides hashed first, so their lengths are equal too
+const sameText = (expected: string, given: string) =>
+    timingSafeEqual(createHash('sha256').update(expected).digest(), createHash('sha256').update(given).digest())
 
 export default class AuthController extends Controller {
     static publicActions = ['checkSession', 'login', 'verifyOtp', 'logout', 'requestPasswordReset', 'resetPassword']
@@ -138,7 +141,7 @@ export default class AuthController extends Controller {
         const limit = await RateLimitHelper.check([...keys, 'reset-sent:all'])
         if (limit.locked) return ResponseHelper.tooManyRequests(event, 'tooManyAttempts', limit.retryAfter)
 
-        if (lower(securityAnswer) !== lower(config.securityAnswer)) {
+        if (!sameText(lower(config.securityAnswer), lower(securityAnswer))) {
             const locked = await RateLimitHelper.fail(keys, RateLimitHelper.SECURITY_ANSWER)
             return locked ? ResponseHelper.tooManyRequests(event, 'tooManyAttempts', RateLimitHelper.SECURITY_ANSWER.lockSeconds) : ResponseHelper.authError(event, 'incorrectSecurityAnswer')
         }
@@ -213,6 +216,9 @@ export default class AuthController extends Controller {
         if (!(await SessionHelper.verifyPassword(oldPassword, user.password))) return ResponseHelper.authError(event, 'invalidOldPassword')
 
         await this.execute('UPDATE dc_users SET password = ? WHERE id = ?', [await SessionHelper.hashPassword(newPassword), userId])
+        // Every other browser logged in with the old password is logged out; this one gets a new session
+        await SessionHelper.destroyAll(userId)
+        await SessionHelper.create(event, userId)
         return ResponseHelper.success(event, { message: 'passwordUpdated' })
     }
 }
