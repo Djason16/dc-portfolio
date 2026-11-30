@@ -15,7 +15,7 @@ export const OFFER_TITLE: Wording[] = [
 ]
 
 export const OFFER: Wording[] = [
-    (w) => `Chaque site est développé sur mesure, sans thème acheté ni constructeur en ligne : vous obtenez un site léger, sécurisé, pensé pour votre clientèle ${w.of} et dont vous restez propriétaire.`,
+    (w) => `Chaque site est développé sur mesure, sans thème acheté ni constructeur en ligne : vous obtenez un site léger, sécurisé, pensé pour votre clientèle ${w.of}, maintenance comprise.`,
     (w) => `Pas de modèle tout fait : je pars de votre activité, de vos clients ${w.at} et de ce que vous voulez qu'ils fassent sur le site (appeler, réserver, acheter, demander un devis), puis je construis le site autour de cela.`,
     () => `Je code moi-même chaque site, du design à l'hébergement. Résultat : des pages qui s'affichent vite, y compris sur un vieux téléphone, un référencement soigné dès le départ et un seul interlocuteur du début à la fin.`,
     (w) => `Que vous lanciez votre activité ${w.at} ou que votre site actuel ait vieilli, je vous propose un site développé sur mesure : rapide, lisible sur tous les écrans, et facile à mettre à jour vous-même.`,
@@ -52,10 +52,10 @@ export const SERVICES: { id: string, icon: string, title: string[], text: Wordin
         ],
     },
     {
-        id: 'seo', icon: 'fa-solid fa-magnifying-glass-chart', title: ['Référencement naturel', 'SEO et visibilité sur Google'],
+        id: 'seo', icon: 'fa-solid fa-magnifying-glass-chart', title: ['Référencement (SEO, AEO, GEO, AISO)', 'SEO, AEO, GEO et AISO'],
         text: [
-            (w) => `Structure des pages, vitesse, balises, données structurées et contenus pensés pour les recherches faites ${w.at}.`,
-            () => `Un site techniquement propre, rapide et bien balisé : la base pour remonter sur Google sans payer chaque clic.`,
+            (w) => `Structure des pages, vitesse, balises, données structurées et contenus pensés pour les recherches faites ${w.at}, sur Google comme auprès des IA.`,
+            () => `Un site techniquement propre, rapide et bien balisé : la base pour remonter sur Google sans payer chaque clic, et pour être compris des IA.`,
         ],
     },
     {
@@ -70,7 +70,7 @@ export const SERVICES: { id: string, icon: string, title: string[], text: Wordin
 export const METHOD_TITLE: Wording[] = [
     () => `Comment se passe la création de votre site`,
     (w) => `Les étapes de votre projet ${w.at}`,
-    () => `Une méthode simple, en quatre temps`,
+    () => `Une méthode simple, étape par étape`,
 ]
 
 export const METHOD: Wording[][] = [

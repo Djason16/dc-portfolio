@@ -84,6 +84,18 @@
     text-align: justify;
 }
 
+/* A text typed in the admin (particular conditions): its line breaks stay paragraphs */
+.contract-container .section-text--lines {
+    white-space: pre-line;
+}
+
+/* A [part to fill in] still left in a particular condition: red on the screen (plain on the PDF: utils/pdf.ts) */
+.contract-container .clause-gap {
+    padding: 0 2px;
+    background: rgba(231, 76, 60, 0.22);
+    color: #ffb4a8;
+}
+
 .contract-container .info-label {
     margin: 0 0 4px;
     color: var(--bd-muted);

@@ -1,14 +1,12 @@
 import { useHead } from "#imports";
 import { withTrailingSlash } from './pathHelpers';
-import { socialProfilesOf } from './socialNetworks';
-import { localityOf } from './citySeo';
+import { AUTHOR, faqSchema, pageGraph, schemaScript, serviceSchema } from './schema';
+import { homeFaq } from '@/data/faq';
+import { services } from '@/data/services';
 
 // SEO of every page: seoConfig below, seoMetaData() builds the <head> of one page (composables/useSeo.js)
 
 const YEAR = new Date().getFullYear()
-
-// Designer, developer and owner of the site (meta author, JSON-LD Person)
-const AUTHOR = "Djason CHERY"
 
 // <head> of each page: address, image, indexing (titles and descriptions in plugins/translations/common/seo.js)
 const seoConfig: Record<string, { url: string, image?: string, keywords?: string, keywordsEn?: string, noIndex?: boolean, [key: string]: unknown }> = {
@@ -25,7 +23,7 @@ const seoConfig: Record<string, { url: string, image?: string, keywords?: string
     index: {
         url: "",
         image: "/images/profile.jpg",
-        keywords: `Djason Chery, développeur web full-stack, développeur web freelance, création site web sur mesure, développement web, SEO, AEO, post-production audiovisuelle, effets visuels, compositing, montage vidéo, services informatiques, réparation informatique, full-stack web developer, custom website development, video editing, visual effects, IT support, ${YEAR}`
+        keywords: `Djason Chery, développeur web full-stack, développeur web freelance, création site web sur mesure, développement web, SEO, AEO, GEO, AISO, post-production audiovisuelle, effets visuels, compositing, montage vidéo, services informatiques, réparation informatique, full-stack web developer, custom website development, video editing, visual effects, IT support, ${YEAR}`
     },
     privacy: {
         url: "/privacy",
@@ -101,14 +99,14 @@ const seoConfig: Record<string, { url: string, image?: string, keywords?: string
 
 // Generates SEO metadata for a page ("site" = useSite(), like the buildSeo of DC Scaffold (https://tools.djason-chery.dev/en/scaffold/))
 export const seoMetaData = (pageKey: string, lang: { current: { value: string }, getTranslation: (key: string, values?: Record<string, string | number>) => string }, site: Record<string, string>) => {
-    const { name, url: baseUrl, email, phone, tva: tvaNumber, socialLinks, area, invoiceAddress } = site
+    const { name, url: baseUrl } = site
 
     const {
         url = "",
         image = "/images/profile.jpg",
         keywords = lang.current.value === "en"
-            ? `Djason Chery, full-stack web developer, freelance developer, custom website development, SEO, AEO, audiovisual post-production, visual effects, compositing, video editing, IT support, ${YEAR}`
-            : `Djason Chery, développeur web full-stack, développeur freelance, création site web sur mesure, SEO, AEO, post-production audiovisuelle, effets visuels, compositing, montage vidéo, assistance informatique, ${YEAR}`,
+            ? `Djason Chery, full-stack web developer, freelance developer, custom website development, SEO, AEO, GEO, AISO, audiovisual post-production, visual effects, compositing, video editing, IT support, ${YEAR}`
+            : `Djason Chery, développeur web full-stack, développeur freelance, création site web sur mesure, SEO, AEO, GEO, AISO, post-production audiovisuelle, effets visuels, compositing, montage vidéo, assistance informatique, ${YEAR}`,
         noIndex = false
     } = seoConfig[pageKey] || {}
 
@@ -133,76 +131,24 @@ export const seoMetaData = (pageKey: string, lang: { current: { value: string },
         : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
 
     const socialImage = `${baseUrl}${image}`
-    const locality = localityOf(invoiceAddress ?? "")
 
-    // Structured data (schema.org) read by Google: the business behind the site
-    const professionalServiceSchema: Record<string, unknown> = {
-        "@context": "https://schema.org",
-        "@type": "ProfessionalService",
-        "@id": `${baseUrl}/#professional-service`,
-        name,
-        url: baseUrl,
-        image: socialImage,
-        description,
-        telephone: phone,
-        email,
-        priceRange: "€€",
-        areaServed: {
-            "@type": "Country",
-            name: "France"
-        },
-        // The town and postal code of the billing address (admin > My info, local search) and the region; never the street
-        address: {
-            "@type": "PostalAddress",
-            ...(locality ? { postalCode: locality.postalCode, addressLocality: locality.locality } : {}),
-            ...(area && area.includes(',') ? { addressRegion: (area.split(',')[0] ?? '').trim() } : {}),
-            addressCountry: "FR"
-        },
-        // Profiles of admin > My info, in their order (not the WhatsApp chat link)
-        sameAs: socialProfilesOf(socialLinks),
-        serviceType: [
-            "Web Development",
-            "SEO",
-            "AEO",
-            "Video Editing",
-            "Visual Effects",
-            "Audiovisual Post-Production",
-            "IT Support"
-        ],
-        contactPoint: {
-            "@type": "ContactPoint",
-            telephone: phone,
-            email,
-            contactType: "customer service",
-            availableLanguage: ["fr", "en"]
-        }
-    }
-
-    if (tvaNumber) {
-        professionalServiceSchema.taxID = tvaNumber
-        professionalServiceSchema.vatID = tvaNumber
-    }
-
-    // Structured data of the page itself: the site, the page and their author (Djason CHERY: creator, author,
-    // publisher and copyright holder), with the same profiles (sameAs) as the business above
-    const person = {
-        "@type": "Person",
-        "@id": `${baseUrl}/#person`,
-        name: AUTHOR,
-        url: baseUrl,
-        jobTitle: locale === "en" ? "Web developer" : "Développeur web",
-        sameAs: professionalServiceSchema.sameAs
-    }
-    const authorRef = { "@id": person["@id"] }
-    const authorship = { creator: authorRef, author: authorRef, publisher: authorRef, copyrightHolder: authorRef }
-    const webPageSchema = {
-        "@context": "https://schema.org",
-        "@graph": [
-            { "@type": "WebSite", "@id": `${baseUrl}/#website`, name, url: withTrailingSlash(baseUrl ?? ""), inLanguage: locale, ...authorship },
-            { "@type": "WebPage", "@id": `${pageUrl}#webpage`, name: title, url: pageUrl, description, inLanguage: locale, isPartOf: { "@id": `${baseUrl}/#website` }, ...authorship },
-            person
-        ]
-    }
+    // Structured data (utils/schema.ts): the site, the page, the business and the person; on the home page, the services
+    // and the questions as they are shown there (the number or the emoji before a text left out)
+    const t = lang.getTranslation
+    const plain = (key: string) => t(key).replace(/^[^\p{L}]+/u, "")
+    const homeNodes = pageKey !== "index" ? [] : [
+        ...services.map(service => serviceSchema(site, {
+            id: `/#service-${service.titleKey}`,
+            name: t(service.titleKey),
+            description: plain(service.introKey),
+            items: service.sections.map(step => ({ name: plain(step.titleKey), text: t(step.contentKey ?? "") })),
+        })),
+        faqSchema(site, "", homeFaq(t, site)),
+    ]
+    const graph = pageGraph(site, {
+        url: pageUrl, title, description, locale, noIndex,
+        business: t("seoIndexDescription", { name: name ?? "" }),
+    }, homeNodes)
 
     // Meta tags: description, Open Graph and Twitter cards
     const meta = {
@@ -214,7 +160,6 @@ export const seoMetaData = (pageKey: string, lang: { current: { value: string },
         generator: "DC Scaffold",
         keywords,
         robots: robotsContent,
-        htmlAttrs: { lang: locale },
         "og:title": title,
         "og:description": description,
         "og:type": "website",
@@ -230,12 +175,7 @@ export const seoMetaData = (pageKey: string, lang: { current: { value: string },
         "twitter:title": title,
         "twitter:description": description,
         "twitter:image": socialImage,
-        "twitter:image:alt": title,
-        charset: "utf-8",
-        viewport: "width=device-width, initial-scale=1",
-        "format-detection": "telephone=no",
-        icon: "/favicon.png",
-        "apple-touch-icon": "/favicon.png"
+        "twitter:image:alt": title
     }
 
     // Canonical address and structured data in the <head>
@@ -243,18 +183,7 @@ export const seoMetaData = (pageKey: string, lang: { current: { value: string },
         link: [
             { rel: "canonical", href: pageUrl }
         ],
-        script: [
-            {
-                type: "application/ld+json" as const,
-                innerHTML: JSON.stringify(professionalServiceSchema)
-            },
-            !noIndex
-                ? {
-                    type: "application/ld+json" as const,
-                    innerHTML: JSON.stringify(webPageSchema)
-                }
-                : null
-        ].filter((entry) => entry !== null)
+        script: [schemaScript(graph)]
     })
 
     // Returns meta only — useSeoMeta is called from the page

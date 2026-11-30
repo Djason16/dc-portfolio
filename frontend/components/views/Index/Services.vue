@@ -13,7 +13,7 @@
         </ol>
 
         <!-- Everything the services include, numbered on two columns -->
-        <p v-reveal class="eyebrow services-list__label">{{ t('servicesListLabel', { count: steps.length }) }}</p>
+        <h3 v-reveal class="eyebrow services-list__label">{{ t('servicesListLabel', { count: steps.length }) }}</h3>
         <ol class="services-list">
             <!-- Their own animation: a mint line draws under each item, then its number and text slide in, row by row -->
             <li v-for="(step, i) in steps" :key="step.titleKey" v-reveal="'line'" class="services-list__item" :style="{ '--reveal-delay': `calc(var(--reveal-stagger) * ${i % 2})` }">

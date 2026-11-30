@@ -67,6 +67,7 @@ on the right the document itself, updated at every change (the same template as 
                         </select>
                     </div>
                     <p class="billing-actions__note text-body-s">{{ t('billContractFromQuote', { number: draft.options.quoteNumber || '' }) }}</p>
+                    <EditorClauses v-model:variants="draft.options.variants" v-model:clauses="draft.options.clauses" :service-type="draft.options.serviceType" />
                 </template>
 
                 <EditorLines v-if="draft.type !== 'contract'" v-model="draft.lines" :missions="clientMissions" :start-picking="pick" />
@@ -128,6 +129,7 @@ import type { PropType } from 'vue'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import HeroButton from '@/components/ui/Button/HeroButton.vue'
 import BillingActions from '@/components/views/Admin/Billing/BillingActions.vue'
+import EditorClauses from '@/components/views/Admin/Billing/EditorClauses.vue'
 import EditorLines from '@/components/views/Admin/Billing/EditorLines.vue'
 import EditorPlan from '@/components/views/Admin/Billing/EditorPlan.vue'
 import BillingDocument from '@/components/views/Documents/BillingDocument.vue'
@@ -140,6 +142,7 @@ import { useSiteSettingsStore } from '@/stores/siteSettings'
 import { nextNumber } from '@/utils/numbering'
 import { api } from '@/utils/api'
 import { documentTotals } from '@/utils/billing'
+import { hasPlaceholder } from '@/utils/contractClauses'
 import { showConfirm, showFailure, showPrompt, showSuccess } from '@/utils/dialog'
 import { pdfOptions } from '@/utils/documentPdf'
 import { exportPdf } from '@/utils/pdf'
@@ -214,6 +217,10 @@ const finalize = async () => {
     if (!draft.clientId) return showFailure(t('billClientRequired'))
     if (!draft.lines.some((l: { unitPrice?: number }) => Number(l.unitPrice) > 0)) return showFailure(t('billLinesRequired'))
     if (appliedRate.value === null && !(await showConfirm(t('billRateMissingConfirm')))) return
+    // A particular condition of a contract still holding a [part to fill in]
+    const clauses: { title: string, text: string }[] = draft.type === 'contract' ? draft.options.clauses || [] : []
+    if (clauses.some(c => hasPlaceholder(`${c.title}
+${c.text}`)) && !(await showConfirm(t('billClausePlaceholdersConfirm')))) return
     const number = await showPrompt(t('billNumberPrompt'), proposedNumber())
     if (!number) return
     if (!(await showConfirm(t('billFinalizeConfirm', { number: String(number) })))) return

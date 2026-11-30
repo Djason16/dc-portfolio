@@ -4,7 +4,8 @@ import { sectorAdvice, sectorIcon, sectorTitle, topSectors } from './citySectors
 import { formatKm, hashOf, isBase, meetsInPerson, pick, shuffle, wordsOf } from './cityText'
 import { COMPANIES, ECONOMY_TITLE, H1, LEAD, POPULATION, SECTORS_INTRO, SECTORS_LINE, SECTORS_TITLE, SOURCE } from './cityVariantsIntro'
 import { METHOD, METHOD_TITLE, OFFER, OFFER_TITLE, SERVICES, TRAVEL, TRAVEL_TITLE } from './cityVariantsWork'
-import { CTA, CTA_TITLE, FAQ_TITLE, MANUAL_TITLE, NEARBY, NEARBY_LINKS, NEARBY_TITLE, PROJECTS_TITLE, SEO, SEO_TITLE } from './cityVariantsLocal'
+import { REPAIR_TITLE, repairOf, TRADES, TRADES_TITLE, VIDEO, VIDEO_TITLE } from './cityVariantsTrades'
+import { CTA, CTA_TITLE, FAQ_TITLE, GEO, MANUAL_TITLE, NEARBY, NEARBY_TITLE, PROJECTS_TITLE, SEO, SEO_TITLE } from './cityVariantsLocal'
 
 /*
  * The page of a city, built from ONE template: every paragraph has several wordings (one picked per city from its slug,
@@ -16,10 +17,10 @@ import { CTA, CTA_TITLE, FAQ_TITLE, MANUAL_TITLE, NEARBY, NEARBY_LINKS, NEARBY_T
 
 // Orders of the parts of the page (one per city), the h1 and the lead always first, the FAQ and the call to action last
 const ORDERS = [
-    ['manual', 'economy', 'sectors', 'offer', 'method', 'travel', 'seo', 'projects', 'nearby'],
-    ['offer', 'economy', 'sectors', 'travel', 'method', 'manual', 'seo', 'projects', 'nearby'],
-    ['economy', 'manual', 'offer', 'sectors', 'seo', 'travel', 'method', 'projects', 'nearby'],
-    ['travel', 'manual', 'economy', 'offer', 'sectors', 'method', 'seo', 'nearby', 'projects'],
+    ['manual', 'economy', 'sectors', 'offer', 'method', 'trades', 'travel', 'seo', 'projects', 'nearby'],
+    ['offer', 'trades', 'economy', 'sectors', 'travel', 'method', 'manual', 'seo', 'projects', 'nearby'],
+    ['economy', 'manual', 'offer', 'sectors', 'trades', 'seo', 'travel', 'method', 'projects', 'nearby'],
+    ['travel', 'manual', 'economy', 'offer', 'trades', 'sectors', 'method', 'seo', 'nearby', 'projects'],
 ]
 
 // How the meetings are done for this city
@@ -57,13 +58,24 @@ export const buildCityPage = (city: City, context: CityContext, owner: string): 
         })),
     }
 
+    // The two other trades of the owner: video post-production and IT support
+    parts.trades = {
+        id: 'trades',
+        title: text('trades-title', TRADES_TITLE),
+        paragraphs: [text('trades', TRADES)],
+        items: [
+            { icon: 'fa-solid fa-film', title: pick(slug, 'video-title', VIDEO_TITLE), text: text('video', VIDEO) },
+            { icon: 'fa-solid fa-screwdriver-wrench', title: pick(slug, 'repair-title', REPAIR_TITLE), text: text(`repair-${mode}`, repairOf(mode)) },
+        ],
+    }
+
     // The steps of the method, numbered on the page
     parts.method = { id: 'method', title: text('method-title', METHOD_TITLE), paragraphs: [], items: pick(slug, 'method', METHOD).map(line => ({ title: '', text: line(w) })) }
 
     const travel = text(`travel-${mode}`, TRAVEL[mode])
     parts.travel = travel ? { id: 'travel', title: text(`travel-title-${mode}`, TRAVEL_TITLE[mode]), paragraphs: [travel] } : null
 
-    parts.seo = { id: 'seo', title: text('seo-title', SEO_TITLE), paragraphs: [text('seo', SEO)] }
+    parts.seo = { id: 'seo', title: text('seo-title', SEO_TITLE), paragraphs: [text('seo', SEO), text('geo', GEO)] }
 
     // The paragraph written by hand for this city: as typed, one paragraph per blank line
     const manual = (city.intro || '').split(/\n\s*\n/).map(part => part.trim()).filter(Boolean)
@@ -79,7 +91,7 @@ export const buildCityPage = (city: City, context: CityContext, owner: string): 
     parts.nearby = {
         id: 'nearby',
         title: text('nearby-title', NEARBY_TITLE),
-        paragraphs: [text('nearby', NEARBY), context.nearby.length ? text('nearby-links', NEARBY_LINKS) : ''].filter(Boolean),
+        paragraphs: [text('nearby', NEARBY)],
         links: context.nearby.map(other => ({
             label: other.name,
             meta: formatKm(other.km),

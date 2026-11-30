@@ -69,6 +69,10 @@ const FAQS: { q: string, a: string }[][] = [
         { q: 'Comment apparaître dans les recherches locales autour de {ville} ?', a: "Un site rapide et bien structuré, des pages qui citent clairement votre activité et votre zone ({dans_departement}), et une fiche d'établissement Google à jour : c'est la base du référencement local." },
     ],
     [
+        { q: 'Mon entreprise peut-elle être citée par ChatGPT ou Gemini ?', a: "C'est l'objet du GEO (Generative Engine Optimization) : un site clair, à jour et lisible par les IA comme ChatGPT, Perplexity, Gemini ou Copilot, pour qu'elles comprennent votre activité {a_ville} et puissent la citer. L'AISO (AI Search Optimization) désigne plus largement ce travail, AEO compris. Personne ne peut garantir une citation." },
+        { q: "À quoi servent l'AEO, le GEO et l'AISO, en plus du SEO ?", a: "Le SEO vise Google et Bing, l'AEO donne des réponses claires aux questions de vos clients, le GEO (Generative Engine Optimization) aide ChatGPT, Perplexity, Gemini ou Copilot à comprendre votre entreprise et à pouvoir la citer. L'AISO (AI Search Optimization) est le nom d'ensemble de ce travail pour les IA, proche des deux précédents. Aucune position ni citation ne se garantit." },
+    ],
+    [
         { q: 'La maintenance du site est-elle comprise ?', a: "Oui, la maintenance est comprise dans mon offre web : mises à jour, sauvegardes et surveillance du site, sans supplément." },
         { q: 'Qui s’occupe du site après sa mise en ligne ?', a: "Je reste votre contact : la maintenance (mises à jour, sauvegardes, surveillance) est incluse dans l'offre web, et vous pouvez me solliciter pour faire évoluer le site." },
     ],

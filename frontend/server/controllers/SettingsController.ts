@@ -1,8 +1,10 @@
 import type { H3Event } from 'h3'
 import { checkSocialLinks } from '~/utils/socialNetworks'
+import { cleanLibrary } from '~/utils/contractClauses'
 /*
  * Information about the site owner (server/helpers/SettingsHelper.js):
  *   GET    /api/settings         every setting for the admin; the public: the age instead of the birth date, no numbering
+ *                                 nor contract clauses
  *   PUT    /api/settings         { phone: '...', ... } saved (admin only); socialLinks: [{ network, url, label? }] checked
  *                                 (known network, https, host of the network: utils/socialNetworks.ts), 400 with the wrong index
  *   POST   /api/settings/photo   multipart form: image, the photo of "About me" (replaces the previous one, admin only)
@@ -25,6 +27,7 @@ export default class SettingsController extends Controller {
                 : today.getFullYear() - birth.getFullYear() - (today < new Date(today.getFullYear(), birth.getMonth(), birth.getDate()) ? 1 : 0)
             delete settings.birthDate
             delete settings.numbering
+            delete settings.contractClauses
         }
         return ResponseHelper.success(event, { settings })
     }
@@ -44,6 +47,13 @@ export default class SettingsController extends Controller {
             const checked = checkSocialLinks(changes.socialLinks)
             if ('error' in checked) return ResponseHelper.validationError(event, `Invalid social link (${checked.error}, index ${checked.index})`)
             changes.socialLinks = JSON.stringify(checked.links)
+        }
+        // Library of contract clauses: a list of { id, title, text }, saved clean as JSON
+        if ('contractClauses' in changes) {
+            let list: unknown = changes.contractClauses
+            try { if (typeof list === 'string') list = JSON.parse(list) } catch { list = null }
+            if (!Array.isArray(list)) return ResponseHelper.validationError(event, 'Invalid contract clauses')
+            changes.contractClauses = JSON.stringify(cleanLibrary(list))
         }
         const saved = await SettingsHelper.save(changes)
         if (!saved.length) return ResponseHelper.validationError(event, 'Nothing to save')

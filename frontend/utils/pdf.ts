@@ -25,7 +25,23 @@ const LAYOUT_CSS = `
     }
     .billing-document { padding-top: 0 !important; padding-bottom: 0 !important; }
     .contract-container .content { padding-top: 0 !important; padding-bottom: 0 !important; }
+    .billing-document.is-tight .bd-head { padding: 16px 0 14px !important; }
+    .billing-document.is-tight .bd-title { margin-bottom: 12px !important; }
+    .billing-document.is-tight .bd-parties { padding: 10px 0 !important; }
+    .contract-container .clause-gap { padding: 0 !important; background: none !important; color: inherit !important; }
+    .billing-document.is-tight .bd-lines { margin-top: 16px !important; }
+    .billing-document.is-tight .bd-lines td { padding-top: 6px !important; padding-bottom: 6px !important; }
+    .billing-document.is-tight .bd-block { margin-top: 12px !important; padding-top: 10px !important; }
+    .billing-document.is-tight .bd-foot { margin-top: 14px !important; }
 `
+
+// A quote or invoice a little longer than one page: less room between its blocks (the sizes of the texts are kept), only when
+// that makes it fit, so its bottom bar never goes alone on a second page (a payment received added to a long invoice)
+const tighten = (sheet: HTMLElement, room: number) => {
+    if (!sheet.classList.contains('billing-document') || sheet.getBoundingClientRect().height <= room) return
+    sheet.classList.add('is-tight')
+    if (sheet.getBoundingClientRect().height > room) sheet.classList.remove('is-tight')
+}
 
 // Every image of the frame loaded (the logo), or failed
 const imagesLoaded = (doc: Document) => Promise.all([...doc.images].map(img => img.complete ? null : new Promise(done => { img.onload = img.onerror = done })))
@@ -71,8 +87,10 @@ export const exportPdf = async ({ component, props, fileName, output = 'save' }:
         await nextTick()
         await fontsLoaded(doc)
         await imagesLoaded(doc)
-        const { renderPdf } = await import('./pdfRender')
-        const pdf = await renderPdf(doc.querySelector<HTMLElement>('.billing-document, .contract-container')!)
+        const { PAGE_ROOM, renderPdf } = await import('./pdfRender')
+        const sheet = doc.querySelector<HTMLElement>('.billing-document, .contract-container')!
+        tighten(sheet, PAGE_ROOM)
+        const pdf = await renderPdf(sheet)
         if (output === 'base64') return pdf.output('datauristring').split(',')[1]
         pdf.save(`${fileName}.pdf`)
     } finally {

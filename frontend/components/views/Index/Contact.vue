@@ -64,6 +64,10 @@ const { getTranslation: t } = useLang()
 const site = useSite()
 const { settings, fetchSettings } = useCalendar()
 
+// The hours in the HTML (without JavaScript, every day was read as closed), then read again in the browser
+const { data: hours } = await useAsyncData('contact-hours', fetchSettings)
+settings.value ??= hours.value ?? null
+
 // Monday to Sunday, with the hours of each day (none = closed)
 const DAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
 const days = computed(() => [1, 2, 3, 4, 5, 6, 0].map(index => ({

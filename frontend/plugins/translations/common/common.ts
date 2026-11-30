@@ -3,7 +3,7 @@ export default {
     fr: {
         menu: "Menu",
         footerLegalTitle: "Légal",
-        footerBrandText: "Sites web sur mesure et post-production audiovisuelle, pensés pour durer.",
+        footerBrandText: "Sites web, post-production audiovisuelle et assistance informatique, pensés pour durer.",
         footerNavTitle: "Navigation",
         footerSocialTitle: "Réseaux",
         footerContactTitle: "Contact",
@@ -59,7 +59,7 @@ export default {
     en: {
         menu: "Menu",
         footerLegalTitle: "Legal",
-        footerBrandText: "Custom websites and audiovisual post-production, made to last.",
+        footerBrandText: "Websites, audiovisual post-production and IT support, made to last.",
         footerNavTitle: "Navigation",
         footerSocialTitle: "Social",
         footerContactTitle: "Contact",

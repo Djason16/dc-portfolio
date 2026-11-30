@@ -1,7 +1,7 @@
 <template>
     <!-- Terms and conditions article of the contract: links to the policies of the site -->
     <section class="section">
-        <h3 class="section-title text-large text-bold">14. {{ t('tcIntegration') }}</h3>
+        <h3 class="section-title text-large text-bold">{{ n }}. {{ t('tcIntegration') }}</h3>
         <p class="section-text text-small">{{ t('tcIntegrationIntro') }}</p>
 
         <ul class="bullet-list text-small">
@@ -22,6 +22,8 @@ import { useLang } from '@/composables/useLang'
 const { getTranslation: t } = useLang()
 
 defineProps({
+    // Its number in the contract (ContractContainer: the articles shown, in order)
+    n: { type: Number, required: true },
     websiteUrl: String
 })
 </script>

@@ -29,6 +29,9 @@ export const SETTING_KEYS = [
     'mediatorName', 'mediatorAddress', 'mediatorUrl',
     // Numbers of the quotes, invoices and contracts (JSON, utils/numbering.js): prefix, format, figures, number to go on from
     'numbering',
+    // Library of particular conditions of the contracts (JSON [{ id, title, text }], utils/contractClauses.ts), admin only;
+    // empty: the starting library of utils/contractClauseLibrary.ts
+    'contractClauses',
 ]
 
 export const SettingsHelper = {

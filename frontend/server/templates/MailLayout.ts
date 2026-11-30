@@ -33,6 +33,10 @@ const theme = {
     padding: '2rem'
 }
 
+// A dark background that stays dark: its color, and an image of the same color (the Gmail and Outlook apps of the phones
+// turn the colors of an email light in light mode, never an image)
+const dark = (color: string) => `background-color:${color};background-image:linear-gradient(${color},${color});`
+
 // Styles of every email
 const baseStyles = (t: typeof theme) => `
   body, table, td, a, p, h1, strong, span {
@@ -78,6 +82,22 @@ const baseStyles = (t: typeof theme) => `
   .unavailable-dates { font-size:1.1rem; font-weight:600; color:${t.colorTextPrimary}; margin-bottom:0.25rem; }
   .unavailable-dates:last-of-type { margin-bottom:0; }
   .unavailable-note { font-size:0.9rem; color:${t.colorTextFooter}; margin-top:0.75rem; }
+  /* Outlook apps in dark mode: keep the original colors */
+  [data-ogsb] body, [data-ogsb] .email-outer { background-color:${t.bgBody} !important; }
+  [data-ogsb] .email-wrapper, [data-ogsb] .email-brand, [data-ogsb] .email-content { background-color:${t.bgContainer} !important; }
+  [data-ogsb] .email-bottom { background-color:${t.bgSlate} !important; }
+  [data-ogsb] .code-wrapper { background-color:${t.bgSoft} !important; }
+  [data-ogsc] h1, [data-ogsc] .email-content strong { color:${t.colorTextPrimary} !important; }
+  [data-ogsc] p, [data-ogsc] .instruction { color:${t.colorTextSecondary} !important; }
+  [data-ogsc] .eyebrow { color:${t.colorHighlight} !important; }
+  /* Phones: smaller margins and title, nothing wider than the screen */
+  @media (max-width:480px) {
+    .email-wrapper { margin:0 auto !important; }
+    .email-brand, .email-bottom { padding-left:1.25rem !important; padding-right:1.25rem !important; }
+    .email-content { padding:1.75rem 1.25rem 1.5rem !important; }
+    h1 { font-size:1.45rem !important; }
+    .code-wrapper { padding:1.1rem 1rem !important; }
+  }
 `
 
 // The logo is read by the email client of the reader, from the Internet: the site online, even for an email sent locally
@@ -111,21 +131,21 @@ const emailShell = ({ title, locale, body, site = useRuntimeConfig().public.fron
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<meta name="color-scheme" content="dark"/>
-<meta name="supported-color-schemes" content="dark"/>
+<meta name="color-scheme" content="light dark"/>
+<meta name="supported-color-schemes" content="light dark"/>
 <title>${title}</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,600&family=Barlow+Condensed:wght@400;600&display=swap" rel="stylesheet"/>
 <style>${baseStyles(theme)}</style>
 </head>
-<body bgcolor="${theme.bgBody}" style="background:${theme.bgBody};">
+<body bgcolor="${theme.bgBody}" style="${dark(theme.bgBody)}">
 <center>
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" bgcolor="${theme.bgBody}" style="background:${theme.bgBody}; padding:${theme.spacing} 0;">
+<table role="presentation" class="email-outer" cellspacing="0" cellpadding="0" border="0" width="100%" bgcolor="${theme.bgBody}" style="${dark(theme.bgBody)} padding:${theme.spacing} 0;">
   <tr>
     <td align="center" valign="top">
-      <table role="presentation" class="email-wrapper" cellspacing="0" cellpadding="0" border="0" bgcolor="${theme.bgContainer}" style="background:${theme.bgContainer};">
-        <tr><td class="email-brand" bgcolor="${theme.bgContainer}"><img src="${publicSite(site)}/images/main_logo_light.png" alt="Djason Chery" width="122" height="34" style="display:block;border:0;height:34px;width:auto;"/></td></tr>
-        <tr><td class="email-content" bgcolor="${theme.bgContainer}" style="font-family:${theme.fontFamily};color:${theme.colorTextSecondary};">${body}</td></tr>
-        <tr><td class="email-bottom" bgcolor="${theme.bgSlate}" style="font-family:${theme.fontFamily};"><span class="dot"></span><a style="color:${theme.colorTextFooter};font-size:0.8rem;letter-spacing:0.2em;text-transform:uppercase;font-weight:600;text-decoration:none;" href="${site}">${site.replace(/^https?:\/\//, '')}</a></td></tr>
+      <table role="presentation" class="email-wrapper" cellspacing="0" cellpadding="0" border="0" bgcolor="${theme.bgContainer}" style="${dark(theme.bgContainer)}">
+        <tr><td class="email-brand" bgcolor="${theme.bgContainer}" style="${dark(theme.bgContainer)}"><img src="${publicSite(site)}/images/main_logo_light.png" alt="Djason Chery" width="122" height="34" style="display:block;border:0;height:34px;width:auto;"/></td></tr>
+        <tr><td class="email-content" bgcolor="${theme.bgContainer}" style="${dark(theme.bgContainer)} font-family:${theme.fontFamily};color:${theme.colorTextSecondary};">${body}</td></tr>
+        <tr><td class="email-bottom" bgcolor="${theme.bgSlate}" style="${dark(theme.bgSlate)} font-family:${theme.fontFamily};"><span class="dot"></span><a style="color:${theme.colorTextFooter};font-size:0.8rem;letter-spacing:0.2em;text-transform:uppercase;font-weight:600;text-decoration:none;" href="${site}">${site.replace(/^https?:\/\//, '')}</a></td></tr>
       </table>
     </td>
   </tr>
@@ -137,7 +157,7 @@ const emailShell = ({ title, locale, body, site = useRuntimeConfig().public.fron
 
 // The value of a short email (a code, an amount, a number), large, in mint, on a panel with a mint line
 const codeBlock = (value: unknown) =>
-  `<div class="code-wrapper">
+  `<div class="code-wrapper" style="${dark(theme.bgSoft)}">
     <div style="font-family:${theme.fontDisplay};font-stretch:125%;font-weight:600;font-size:clamp(1.5rem,6vw,2.1rem);color:${theme.colorHighlightDeco};letter-spacing:0.08em;word-break:break-all;user-select:all;">${value}</div>
   </div>`
 
