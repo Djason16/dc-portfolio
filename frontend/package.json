@@ -46,5 +46,9 @@
     "subset-font": "^2.9.0",
     "typescript": "^6.0.3",
     "vue-tsc": "^3.3.14"
+  },
+  "overrides": {
+    "tar": "^8.0.5",
+    "readdir-glob": "^4.0.0"
   }
 }

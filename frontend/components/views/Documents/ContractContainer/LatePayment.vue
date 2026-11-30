@@ -1,7 +1,7 @@
 <template>
     <!-- Late payment article of the contract: different rules for individuals and professionals -->
     <section class="section">
-        <h3 class="section-title text-large text-bold">5. {{ t('latePayment') }}</h3>
+        <h3 class="section-title text-large text-bold">{{ n }}. {{ t('latePayment') }}</h3>
 
         <!-- Individual client: formal notice required, no fixed penalty fee -->
         <template v-if="!isPro">
@@ -47,6 +47,8 @@ import { isProfessionalType } from '@/utils/clientTypes'
 const { getTranslation: t } = useLang()
 
 const props = defineProps({
+    // Its number in the contract (ContractContainer: the articles shown, in order)
+    n: { type: Number, required: true },
     interestRate: { type: Number, default: null },
     clientType: { type: String, default: 'individual' },
     // Paid in monthly installments (Stripe subscription): the example is a late installment, otherwise a late payment

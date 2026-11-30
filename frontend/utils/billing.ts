@@ -42,7 +42,9 @@ export type Autopay = {
 // Options of a document
 export type DocumentOptions = {
     allowTransfer?: boolean, noContract?: boolean, autopay?: Autopay, reminders?: Record<string, string>
-    serviceType?: string, interestRate?: number | null, quoteNumber?: string, mailedAt?: string, mailPending?: boolean, [key: string]: unknown
+    serviceType?: string, interestRate?: number | null, quoteNumber?: string, mailedAt?: string, mailPending?: boolean
+    // Contract: ready-made options and particular conditions (utils/contractClauses.ts)
+    variants?: string[], clauses?: { title: string, text: string }[], [key: string]: unknown
 }
 
 // A quote, an invoice or a contract, as the API gives it (server/helpers/DocumentsHelper.ts)

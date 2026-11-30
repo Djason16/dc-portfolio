@@ -20,7 +20,8 @@ import adminLicenses from './pages/admin/licenses'
 import adminBillingContracts from './pages/admin/billingContracts'
 import adminBillingDocument from './pages/admin/billingDocument'
 import adminEinvoice from './pages/admin/einvoice'
-import home from './pages/index'
+import homePage from './pages/index'
+import faq from './pages/faq'
 import skills from './pages/skills'
 import legal from './pages/legal'
 import login from './pages/login'
@@ -37,6 +38,9 @@ import cities from './pages/cities'
 import adminCities from './pages/admin/cities'
 
 import { LANGUAGES, fillText } from './languages'
+
+// The texts of the home page and of its FAQ, together in admin > Texts
+const home = { fr: { ...homePage.fr, ...faq.fr }, en: { ...homePage.en, ...faq.en } }
 
 // Languages of the site: languages.ts (kept apart, the browser gets the texts after the page: plugins/lang.ts)
 export { LANGUAGES }

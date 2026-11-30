@@ -12,6 +12,8 @@ import { pdfFont, registerFonts } from './pdfFonts'
 const PAGE_W = 794
 const PAGE_H = 1123
 const SPACE = 45
+// Height of one page for the sheet, between its free top and bottom
+export const PAGE_ROOM = PAGE_H - 2 * SPACE
 const INK: [number, number, number] = [17, 20, 23]
 // Blocks never cut in two: a block that does not fit starts the next page
 const WHOLE = 'tr, li, .bd-parties, .bd-totals, .bd-net, .bd-block, .bd-sign, .section, .payment-details, .payment-option-selected, .payment-option-alternative, .bank-transfer-option, .automatic-debit-section, .signature-section, .signature-block, h1, h2, h3, h4'
@@ -179,7 +181,7 @@ const collect = (root: HTMLElement) => {
 
 // Where each page starts on the sheet: a block that does not fit starts the next page, a long text breaks between lines
 const paginate = (items: Item[], whole: Box[]) => {
-    const room = PAGE_H - 2 * SPACE
+    const room = PAGE_ROOM
     const tops = [0]
     const marks = [
         ...whole.map(b => ({ top: b.y, bottom: b.y + b.h, block: true })),

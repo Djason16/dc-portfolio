@@ -37,6 +37,8 @@ export const useSiteSettingsStore = defineStore('siteSettings', {
             mediatorUrl: '',
             // Numbers of the documents (JSON, utils/numbering.js; empty: DE-2026-0001, FA-..., CO-...)
             numbering: '',
+            // Library of contract clauses (JSON [{ id, title, text }], utils/contractClauses.ts; empty: the starting one), admin only
+            contractClauses: '',
         },
         // true once read from the API
         loaded: false,

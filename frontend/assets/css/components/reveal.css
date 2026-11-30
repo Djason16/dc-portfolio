@@ -10,12 +10,14 @@
  *   v-reveal="'from-left'" a block coming from the left (the email of Contact)
  *   headers, like their section: 'zoom-group' (projects), 'split' (About me: from the left and the right), 'drop' (Contact), 'line' (services)
  *   v-reveal="'cascade'" a list: its items drop into place one after the other, a mint line above each (the week of Contact)
- *   v-reveal="'index'"  a row of an editorial index: its number drops in, its name is uncovered from the left like a
- *                       curtain, then its text fades in and its arrow slides forward (the tools); 'wipe': their header
+ *   v-reveal="'index'"  a row of an editorial index: its number fades in, its big name rises from behind the
+ *                       line of the row, then its text fades in and its arrow slides forward (the tools); 'wipe': their header
  *   v-reveal="'unfold'" a card unfolding from its top edge (the skills)
+ *   v-reveal="'meet-left'" / "'meet-right'" two sides coming together (the FAQ)
  * Each section of the home page has its own, so the page never feels the same from top to bottom.
- * Lists set --reveal-delay on their items to come one after the other. Leaving through the bottom (scrolling back up),
- * an element only fades out, to come again next time; above the screen it stays in place.
+ * Lists set --reveal-delay on their items to come one after the other. Once wholly out of
+ * the screen, through the top or the bottom, an element leaves, to come in again next time, in both directions;
+ * scrolling up, the same moves come all at once (is-quick).
  */
 .reveal,
 .reveal--group > * {

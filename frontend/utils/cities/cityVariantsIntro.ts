@@ -16,10 +16,10 @@ export const H1: Wording[] = [
 ]
 
 export const LEAD: Wording[] = [
-    (w) => `Vous dirigez une entreprise ${w.at} et votre site ne vous apporte pas de clients, ou vous n'en avez pas encore ? Je suis ${w.owner}, développeur web indépendant installé ${w.from}, et je crée des sites sur mesure, rapides et bien référencés pour les entreprises ${w.dept}.`,
-    (w) => `Développeur web freelance installé ${w.from}, je conçois pour les commerçants, artisans, indépendants et associations ${w.of} des sites internet clairs, rapides sur téléphone et faciles à faire vivre, du premier échange jusqu'à la mise en ligne.`,
-    (w) => `${capitalize(w.at)}, comme partout ${w.dept}, vos futurs clients vous cherchent d'abord sur leur téléphone. Mon travail, en tant que développeur web indépendant installé ${w.from} : leur montrer un site qui donne envie de vous appeler, et qui se trouve sur Google.`,
-    (w) => `Un site internet bien construit, c'est souvent le premier rendez-vous entre une entreprise ${w.of} et ses clients. Je m'appelle ${w.owner}, je suis développeur web full-stack installé ${w.from} et je réalise des sites vitrines, des boutiques en ligne et des outils sur mesure.`,
+    (w) => `Vous dirigez une entreprise ${w.at} et votre site ne vous apporte pas de clients, ou vous n'en avez pas encore ? Je suis ${w.owner}, développeur web indépendant installé ${w.from}, et je crée des sites sur mesure, rapides et bien référencés pour les entreprises ${w.dept}. Je m'occupe aussi de vos vidéos et de votre informatique.`,
+    (w) => `Développeur web freelance installé ${w.from}, je conçois pour les commerçants, artisans, indépendants et associations ${w.of} des sites internet clairs, rapides sur téléphone et faciles à faire vivre, du premier échange jusqu'à la mise en ligne. La post-production vidéo et le dépannage informatique font aussi partie de mes métiers.`,
+    (w) => `${capitalize(w.at)}, comme partout ${w.dept}, vos futurs clients vous cherchent d'abord sur leur téléphone. Mon travail, en tant que développeur web indépendant installé ${w.from} : leur montrer un site qui donne envie de vous appeler, et qui se trouve sur Google. Montage vidéo et réparation informatique complètent mon activité.`,
+    (w) => `Un site internet bien construit, c'est souvent le premier rendez-vous entre une entreprise ${w.of} et ses clients. Je m'appelle ${w.owner}, je suis développeur web full-stack installé ${w.from} et je réalise des sites vitrines, des boutiques en ligne et des outils sur mesure, sans oublier la vidéo et l'assistance informatique.`,
 ]
 
 export const ECONOMY_TITLE: Wording[] = [
