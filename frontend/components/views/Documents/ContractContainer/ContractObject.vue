@@ -1,7 +1,7 @@
 <template>
     <!-- Object article of the contract: the service and what it includes -->
     <section class="section">
-        <h3 class="section-title text-large text-bold">2. {{ t('contractObject') }}</h3>
+        <h3 class="section-title text-large text-bold">{{ n }}. {{ t('contractObject') }}</h3>
         <p class="section-text text-small">{{ contractObjectText }}</p>
         <div class="service-list text-small">
             <strong>{{ getServiceLabel(serviceType) }}</strong>
@@ -17,6 +17,8 @@ import { useLang } from '@/composables/useLang'
 const { getTranslation: t } = useLang()
 
 defineProps({
+    // Its number in the contract (ContractContainer: the articles shown, in order)
+    n: { type: Number, required: true },
     serviceType: { type: String, default: '' },
     getServiceLabel: { type: Function as PropType<(type: string) => string>, required: true },
     contractObjectText: String,

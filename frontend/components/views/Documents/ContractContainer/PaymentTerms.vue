@@ -1,7 +1,7 @@
 <template>
     <!-- Payment terms article of the contract: amounts, chosen and other options, payment methods -->
     <section class="section">
-        <h3 class="section-title text-large text-bold">4. {{ t('paymentTerms') }}</h3>
+        <h3 class="section-title text-large text-bold">{{ n }}. {{ t('paymentTerms') }}</h3>
         <p class="section-text text-small">{{ t('paymentsAccordingToQuote') }}</p>
 
         <!-- Shows payment details only if totalAmount > 0 -->
@@ -125,6 +125,8 @@ const t = lang.getTranslation
 const longDate = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(lang.current.value === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
 defineProps({
+    // Its number in the contract (ContractContainer: the articles shown, in order)
+    n: { type: Number, required: true },
     totalAmount: { type: Number, default: 0 },
     deposit: Number,
     nbMensualites: Number,

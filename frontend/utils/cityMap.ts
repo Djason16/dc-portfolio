@@ -46,9 +46,9 @@ export const zoomAt = (view: MapView, factor: number, px: number, py: number, wi
     return { scale, cx: mx - (px - width / 2) / scale, cy: my - (py - height / 2) / scale }
 }
 
-// Width of a name on screen (text-body-s of the site, about 7.5 px a letter) and height of its line
+// Width of a name on screen (text-body-s of the site, about 7.5 px a letter) and height of its line (24 px: a finger can touch it)
 const LETTER = 7.5
-const LINE = 20
+const LINE = 24
 export type Box = { x1: number, x2: number, y1: number, y2: number }
 const overlaps = (a: Box, b: Box) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2
 

@@ -1,5 +1,6 @@
 import { todayIso } from '~/utils/display'
 import { paymentState, quoteValidUntil } from '~/utils/billing'
+import { agreedNext, agreedScheduleOf } from '~/utils/agreedSchedule'
 import { ReminderMails } from '../templates/ReminderMails'
 import { DatabaseHelper } from '../utils/DatabaseHelper'
 import { DocumentsHelper, type Document } from './DocumentsHelper'
@@ -9,7 +10,8 @@ import { SettingsHelper } from './SettingsHelper'
 
 /*
  * Reminders sent alone, once a day (server/plugins/billing-tasks.js), each one once (options.reminders of the document):
- *   an invoice not paid          on its date, then 7 days later (the link of its page: to pay it, to download it)
+ *   an invoice not paid          on its date, then 7 days later (the link of its page: to pay it, to download it); with a schedule
+ *                                agreed after it (utils/agreedSchedule.ts): the same for each installment, its amount only
  *   the next step of a quote     3 days before its date, on its date, then 7 days later (not with the automatic debit: it has its own)
  *   a quote not signed           7 days after it was sent: to the owner
  *   a quote about to end         3 days before the end of its validity, not signed: to the client, the link to download it again
@@ -64,14 +66,18 @@ export const ReminderHelper = {
 
             // An invoice not paid on its date (not one of a quote paid by automatic debit)
             if (doc.type === 'invoice' && doc.status === 'final' && email && !quote?.options?.autopay?.active) {
-                const { remaining } = paymentState(doc, doc.netToPay)
-                const due = doc.dueDate || doc.issueDate
+                const { paid, remaining } = paymentState(doc, doc.netToPay)
+                const installment = agreedNext(doc, paid)
+                const due = installment?.date || doc.dueDate || doc.issueDate
                 if (remaining <= 0 || !due) continue
                 const days = daysUntil(due)
-                const key = days <= -LATE_DAYS ? 'invoice-late' : days <= 0 ? 'invoice-due' : null
+                const when = days <= -LATE_DAYS ? 'invoice-late' : days <= 0 ? 'invoice-due' : null
+                // One key per installment: each one gets its own reminders
+                const key = when && (installment ? `${when}-${installment.date}` : when)
                 if (!key || sentBefore(doc, key)) continue
                 const link = await pageOf(doc)
-                const message = ReminderMails.invoice({ number: doc.number, amount: remaining, date: due, link, late: key === 'invoice-late' }, settings)
+                const message = ReminderMails.invoice({ number: doc.number, amount: installment?.amount ?? remaining, date: due, link, late: when === 'invoice-late',
+                    installment: installment && `${installment.index}/${installment.count}` }, settings)
                 await send(doc, key, message, email)
                 continue
             }
@@ -82,6 +88,8 @@ export const ReminderHelper = {
             if (doc.status === 'accepted' && email && !doc.options?.autopay?.active) {
                 const { list, next } = await stepsOf(doc)
                 if (!next?.step.dueDate || next.amount <= 0) continue
+                // Its invoice has a schedule agreed since: the reminders of the invoice follow it (above), not the date of the quote
+                if (agreedScheduleOf(next.invoice)) continue
                 const days = daysUntil(next.step.dueDate)
                 const when = days <= -LATE_DAYS ? 'late' : days <= 0 ? 'due' : days <= SOON_DAYS ? 'soon' : null
                 const key = when && `step-${next.step.key}-${when}`

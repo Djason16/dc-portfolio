@@ -1,0 +1,189 @@
+/* Contract options and particular conditions of the billing editor (components/views/Admin/Billing/EditorClauses.vue) */
+.editor-clauses {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+}
+
+/* A block: its title and what it does, then its content; on the ground of the modal, like the rest of the editor
+   (a light ground would hide the buttons of the site, which are light too); a rule between the two blocks */
+.editor-clauses__block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.editor-clauses__block + .editor-clauses__block {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+}
+
+.editor-clauses__head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.editor-clauses__head .eyebrow {
+    margin: 0;
+    color: var(--mint);
+}
+
+.editor-clauses__hint {
+    margin: 0;
+    color: var(--fg-muted);
+}
+
+/* An option: its box, its name with the article it changes, what it means */
+.editor-clauses__option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line);
+    cursor: pointer;
+}
+
+.editor-clauses__option.is-on {
+    border-color: var(--mint);
+}
+
+.editor-clauses__option input {
+    flex: none;
+    margin-top: 0.2rem;
+}
+
+.editor-clauses__option-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.editor-clauses__option-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--fg);
+}
+
+.editor-clauses__tag {
+    color: var(--mint);
+}
+
+.editor-clauses__empty {
+    margin: 0;
+    padding: 0.75rem 0.9rem;
+    border: 1px dashed var(--line);
+    color: var(--fg-muted);
+}
+
+/* A clause: its number (as in the contract), what is left to fill in, its moves; then its title and text */
+.editor-clauses__clause {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.editor-clauses__clause-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
+.editor-clauses__clause-head .eyebrow {
+    color: var(--mint);
+}
+
+.editor-clauses__left {
+    color: #ffb4a8;
+}
+
+.editor-clauses__moves {
+    display: flex;
+    gap: 0.4rem;
+    margin-left: auto;
+}
+
+
+.editor-clauses__title-input {
+    font-weight: 500;
+}
+
+.editor-clauses textarea {
+    resize: vertical;
+}
+
+/* A title or text that still holds [parts to fill in]: a red line (stronger than the fields of the modals, form-field.css) */
+.editor-clauses .editor-clauses__clause .is-missing {
+    border-color: #ff8a7d;
+}
+
+/* The parts to fill in: a red frame, one line per part (its name, then its field) */
+.editor-clauses__gaps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.8rem 0.9rem 0.9rem;
+    border: 1px solid #ff8a7d;
+    background: rgba(231, 76, 60, 0.1);
+}
+
+.editor-clauses__gaps-title {
+    margin: 0;
+    color: #ffb4a8;
+}
+
+.editor-clauses__gap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+}
+
+.editor-clauses__gap-name {
+    color: #ffb4a8;
+    overflow-wrap: anywhere;
+}
+
+/* Narrow screens: the name above its field */
+@media (max-width: 600px) {
+    .editor-clauses__gap {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Add: the list, the text of the clause picked, the buttons */
+.editor-clauses__add {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* Only the name of the list: the buttons keep the colors of the site (their text is a text-label too) */
+.editor-clauses__add > label {
+    color: var(--fg);
+}
+
+.editor-clauses__preview {
+    max-height: 9rem;
+    margin: 0;
+    padding: 0.75rem 0.9rem;
+    overflow-y: auto;
+    border-left: 2px solid var(--mint);
+    color: var(--fg-muted);
+    white-space: pre-line;
+}
+
+.editor-clauses__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+}

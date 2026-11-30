@@ -33,6 +33,10 @@
         <p v-else class="city-rows__empty text-body">{{ t('citiesEmpty') }}</p>
 
         <template #actions>
+            <!-- Every city fetched again: its progress in the button while it runs (also after a new billing address) -->
+            <HeroButton :iconClass="refreshing ? 'fas fa-rotate fa-spin' : 'fas fa-rotate'"
+                :label="refreshing ? t('citiesRefreshing', refreshing) : t('citiesRefreshAll')" :disabled="busy || !cities.length"
+                @click="refreshEvery" />
             <HeroButton iconClass="fas fa-circle-question" :label="t('adminCityFaqs')" @click="emit('open', 'cityFaqs', {})" />
             <HeroButton primary iconClass="fas fa-plus" :label="t('cityAdd')" @click="emit('open', 'city', { city: null })" />
         </template>
@@ -55,9 +59,11 @@ const props = defineProps({ show: Boolean })
 const emit = defineEmits(['close', 'open'])
 
 const { getTranslation: t } = useLang()
-const { cities, fetchCities, updateCity, refreshCity, removeCity, reorder } = useCities()
+const { cities, fetchCities, updateCity, refreshCity, refreshAll, followRefresh, removeCity, reorder } = useCities()
 const search = ref('')
 const busy = ref(false)
+// { done, total } while every city is fetched again, null otherwise
+const refreshing = ref<{ done: string, total: string } | null>(null)
 
 const shown = computed(() => {
     const q = search.value.toLowerCase().trim()
@@ -96,14 +102,34 @@ const move = (city: AdminCity, step: number) => run(() => {
 const togglePublished = (city: AdminCity) => run(() => updateCity(city.id, { published: !city.published }), 'citySaved')
 const refresh = (city: AdminCity) => run(() => refreshCity(city.id), 'cityRefreshed')
 
+// Follows the refresh of every city until it ends (the buttons wait meanwhile)
+const follow = async (announce: boolean) => {
+    busy.value = true
+    const ok = await followRefresh((done, total) => { refreshing.value = { done: String(done), total: String(total) } })
+    refreshing.value = null
+    busy.value = false
+    if (!ok) showFailure(t('citiesRefreshFailed'))
+    else if (announce) showSuccess(t('citiesRefreshedAll'))
+}
+const refreshEvery = async () => {
+    busy.value = true
+    const res = await refreshAll()
+    if (!res.success) return (busy.value = false, showFailure(t(res.error || 'error')))
+    await follow(true)
+}
+
 const remove = async (city: AdminCity) => {
     if (!(await showConfirm(t('cityDeleteConfirm', { name: city.name }), { okLabel: t('dialogDelete') }))) return
     const res = await removeCity(city.id)
     await showResult(res, t('cityDeleted'), t('deleteFailed'))
 }
 
-// Fresh list each time the modal opens
-watch(() => props.show, open => open && fetchCities(), { immediate: true })
+// Fresh list each time the modal opens; a refresh of every city already running (new billing address) is shown
+watch(() => props.show, async open => {
+    if (!open) return
+    await fetchCities()
+    if (!busy.value) await follow(false)
+}, { immediate: true })
 </script>
 
 <style scoped>

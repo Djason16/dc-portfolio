@@ -1,7 +1,8 @@
 <template>
     <!-- Zoomable map of the towns (city pages, zone page), drawn by the site: the countries of the world, France and its
          departments (public/map/*.json, loaded only when the map comes into view: no map service, no cookie), a dot per
-         town (a link to its page; its name written where it fits, else on hover or focus), the current town in mint and
+         town (a link to its page; its name written where it fits, else on hover: such a dot is then
+         out of the keyboard order, its town is a link of the list beside the map), the current town in mint and
          the base town marked. Zoom: + / − buttons, Ctrl + wheel, two fingers; drag to move; the frame button comes back -->
     <figure ref="box" class="city-map">
         <div ref="stage" class="city-map__stage" :class="{ 'is-dragging': dragging }" @pointerdown="down" @pointermove="move" @pointerup="up"
@@ -20,8 +21,9 @@
 
             <ul class="city-map__places" :aria-label="label">
                 <li v-for="place in placed" :key="place.name" :style="{ left: `${place.x}px`, top: `${place.y}px` }"
-                    :class="['city-map__place', `is-${place.side}`, { 'is-current': place.current, 'is-base': place.base, 'has-name': place.labelShown }]">
-                    <NuxtLink v-if="place.slug && !place.current" :to="`/creation-site-internet/${place.slug}/`" :title="titleOf(place)" class="city-map__link">
+                    :class="['city-map__place', `is-${place.side}`, { 'is-current': place.current, 'is-base': place.base, 'has-name': place.labelShown, 'is-active': place.name === active }]">
+                    <NuxtLink v-if="place.slug && !place.current" :to="`/creation-site-internet/${place.slug}/`" :title="titleOf(place)" class="city-map__link"
+                        :tabindex="place.labelShown ? undefined : -1">
                         <span class="city-map__dot" aria-hidden="true"></span><span class="city-map__name text-body-s">{{ place.name }}</span>
                     </NuxtLink>
                     <span v-else class="city-map__link" tabindex="0" :title="titleOf(place)">
@@ -58,6 +60,8 @@ const props = defineProps({
     points: { type: Array as PropType<MapPlace[]>, required: true },
     // The towns the first view is fitted on (default: all of them)
     focus: { type: Array as PropType<string[]>, default: () => [] },
+    // The town lit up from outside (the list of the zone page), its name always written
+    active: { type: String, default: '' },
     label: { type: String, required: true },
 })
 
@@ -174,4 +178,6 @@ onMounted(() => {
 })
 onBeforeUnmount(() => { resizer?.disconnect(); watcher?.disconnect(); cancelAnimationFrame(frame) })
 watch(() => props.points, () => { if (size.width) view.value = initial() })
+// Another group of towns chosen: the map moves to it
+watch(() => props.focus.join(), () => { if (size.width) reset() })
 </script>

@@ -1,7 +1,7 @@
 <template>
     <!-- Disputes article of the contract: applicable law, payment disputes (chargeback) and competent court -->
     <section class="section">
-        <h3 class="section-title text-large text-bold">13. {{ t('disputes') }}</h3>
+        <h3 class="section-title text-large text-bold">{{ n }}. {{ t('disputes') }}</h3>
         <p class="section-text text-small">{{ t('disputesIntro') }}</p>
         <p class="section-text text-small">{{ t('frenchLaw') }}</p>
 
@@ -28,7 +28,7 @@ import { useLang } from '@/composables/useLang'
 const { getTranslation: t } = useLang()
 
 // Paid in monthly installments (Stripe subscription)
-defineProps({ isSubscription: Boolean })
+defineProps({ n: { type: Number, required: true }, isSubscription: Boolean })
 </script>
 
 <style scoped>

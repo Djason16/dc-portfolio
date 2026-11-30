@@ -1,7 +1,7 @@
 <template>
     <!-- Confidentiality article of the contract, with the GDPR notice -->
     <section class="section">
-        <h3 class="section-title text-large text-bold">10. {{ t('confidentiality') }}</h3>
+        <h3 class="section-title text-large text-bold">{{ n }}. {{ t('confidentiality') }}</h3>
         <p class="section-text text-small">{{ t('confidentialityIntro') }}</p>
         <p class="section-text text-small">{{ t('gdprCompliance') }}</p>
 
@@ -30,6 +30,8 @@ import { useLang } from '@/composables/useLang'
 const { getTranslation: t } = useLang()
 
 defineProps({
+    // Its number in the contract (ContractContainer: the articles shown, in order)
+    n: { type: Number, required: true },
     providerInfo: { type: Object as PropType<Record<string, any>>, required: true },
 })
 </script>

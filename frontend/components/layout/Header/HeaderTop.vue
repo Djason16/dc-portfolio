@@ -13,8 +13,8 @@
 
             <!-- Links to the sections of the home page, in the middle -->
             <nav class="header-top__nav" role="navigation" aria-label="Main Navigation">
-                <NavLink v-if="isHomePage" v-for="(item, i) in homeNavItems" :key="i" :id="item.id"
-                    :active="activeSection === item.id" :title="t(item.translationKey)">
+                <NavLink v-if="isHomePage" v-for="item in headerItems" :key="item.id" :id="item.id"
+                    :active="item.sections.includes(activeSection)" :title="t(item.translationKey)">
                     {{ t(item.translationKey) }}
                 </NavLink>
             </nav>
@@ -59,14 +59,25 @@ const siteName = computed(() => site.name || 'Djason CHERY')
 // Only show homepage links on the root route
 const isHomePage = computed(() => router.currentRoute.value.path === '/')
 
-// Navigation items for homepage links
+// Every section of the home page, in order (full screen menu of tablets and phones, section on screen)
 const homeNavItems = [
     { id: 'projects', translationKey: 'lastProjects', label: 'Projects' },
     { id: 'about-me', translationKey: 'aboutMe', label: 'About Me' },
     { id: 'skills', translationKey: 'skillsTitle', label: 'Skills' },
     { id: 'services', translationKey: 'servicesTitle', label: 'Services' },
     { id: 'tools', translationKey: 'toolsLabel', label: 'Tools' },
+    { id: 'faq', translationKey: 'faqNav', label: 'FAQ' },
     { id: 'contact', translationKey: 'contactLabel', label: 'Contact' }
+]
+
+// Links of the header: short names, "Profile" for both About me and Skills (the links of a wide bar stay easy to read)
+const headerItems = [
+    { id: 'projects', translationKey: 'navProjects', sections: ['projects'] },
+    { id: 'about-me', translationKey: 'navProfile', sections: ['about-me', 'skills'] },
+    { id: 'services', translationKey: 'servicesTitle', sections: ['services'] },
+    { id: 'tools', translationKey: 'navTools', sections: ['tools'] },
+    { id: 'faq', translationKey: 'faqNav', sections: ['faq'] },
+    { id: 'contact', translationKey: 'contactLabel', sections: ['contact'] }
 ]
 
 // Section in the middle of the screen: its link is highlighted

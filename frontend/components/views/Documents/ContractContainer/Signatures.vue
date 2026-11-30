@@ -1,7 +1,7 @@
 <template>
     <!-- Signatures of the contract, like the "approval" of a quote: the place and date, then one box per party (name, then room to sign) -->
     <section class="section">
-        <h3 class="section-title text-large text-bold">15. {{ t('signatures') }}</h3>
+        <h3 class="section-title text-large text-bold">{{ n }}. {{ t('signatures') }}</h3>
         <p class="signature-date">{{ t('doneAt', { city: providerCity, date: formatDate(contractDate) }) }}</p>
         <!-- What the signature means: the terms read and accepted; a consumer: the start asked before the 14 days end -->
         <p class="signature-note">{{ t('contractCgvAccepted', { url: termsUrl }) }}</p>
@@ -26,6 +26,8 @@ import { isProfessionalType } from '@/utils/clientTypes'
 const { getTranslation: t } = useLang()
 
 const props = defineProps({
+    // Its number in the contract (ContractContainer: the articles shown, in order)
+    n: { type: Number, required: true },
     client: Object,
     providerInfo: { type: Object as PropType<Record<string, any>>, required: true },
     hasTVA: Boolean,

@@ -11,6 +11,8 @@ import { checkCityChanges, checkFaqVariants } from '~/utils/cities/cityRules'
  *   POST   /api/cities                 { name, postal_code? }: the city is created and its data fetched (a few seconds)
  *   PUT    /api/cities/{id}            any of name, postal_code, published, meets_in_person, intro, faq, projects, keywords
  *   POST   /api/cities/{id}/refresh    its data fetched again
+ *   POST   /api/cities/refresh-all     every city fetched again, in the background: { total } (CityHelper.refreshAll)
+ *   GET    /api/cities/progress        { progress: { done, total, running } } of that refresh (also after a new billing address)
  *   POST   /api/cities/reorder         { ids: [...] } order of the admin and of the zone page
  *   DELETE /api/cities/{id}
  *   POST   /api/cities/faqs  ·  PUT /api/cities/faqs/{id}  ·  DELETE /api/cities/faqs/{id}   shared questions { variants, active }
@@ -22,6 +24,7 @@ export default class CitiesController extends Controller {
     static publicActions = ['published', 'page', 'sitemap']
     static routes = {
         published: ['GET', '/published'], page: ['GET', '/page/{slug}'], sitemap: ['GET', '/sitemap'], refresh: ['POST', '/{id}/refresh'],
+        refreshAll: ['POST', '/refresh-all'], progress: ['GET', '/progress'],
         reorder: ['POST', '/reorder'], createFaq: ['POST', '/faqs'], updateFaq: ['PUT', '/faqs/{id}'], deleteFaq: ['DELETE', '/faqs/{id}'],
     }
 
@@ -95,6 +98,14 @@ export default class CitiesController extends Controller {
         const error = await CityHelper.refresh(args.id)
         if (error === 'cityNotFound') return ResponseHelper.notFound(event, error)
         return ResponseHelper.success(event, { id: args.id, dataError: error })
+    }
+
+    async refreshAll(event: H3Event) {
+        return ResponseHelper.success(event, { total: await CityHelper.refreshAll(true) })
+    }
+
+    async progress(event: H3Event) {
+        return ResponseHelper.success(event, { progress: CityHelper.refreshProgress() })
     }
 
     async reorder(event: H3Event) {

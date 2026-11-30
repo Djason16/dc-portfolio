@@ -1,4 +1,5 @@
 import { createApp, nextTick, type Component } from 'vue'
+import { trackBusy } from './busyButton'
 
 /*
  * PDF of a quote, invoice or contract, downloaded at once (no print window): real text (it can be selected and searched),
@@ -25,10 +26,27 @@ const LAYOUT_CSS = `
     }
     .billing-document { padding-top: 0 !important; padding-bottom: 0 !important; }
     .contract-container .content { padding-top: 0 !important; padding-bottom: 0 !important; }
+    .billing-document.is-tight .bd-head { padding: 16px 0 14px !important; }
+    .billing-document.is-tight .bd-title { margin-bottom: 12px !important; }
+    .billing-document.is-tight .bd-parties { padding: 10px 0 !important; }
+    .contract-container .clause-gap { padding: 0 !important; background: none !important; color: inherit !important; }
+    .billing-document.is-tight .bd-lines { margin-top: 16px !important; }
+    .billing-document.is-tight .bd-lines td { padding-top: 6px !important; padding-bottom: 6px !important; }
+    .billing-document.is-tight .bd-block { margin-top: 12px !important; padding-top: 10px !important; }
+    .billing-document.is-tight .bd-foot { margin-top: 14px !important; }
 `
 
+// A quote or invoice a little longer than one page: less room between its blocks (the sizes of the texts are kept), only when
+// that makes it fit, so its bottom bar never goes alone on a second page (a payment received added to a long invoice)
+const tighten = (sheet: HTMLElement, room: number) => {
+    if (!sheet.classList.contains('billing-document') || sheet.getBoundingClientRect().height <= room) return
+    sheet.classList.add('is-tight')
+    if (sheet.getBoundingClientRect().height > room) sheet.classList.remove('is-tight')
+}
+
 // Every image of the frame loaded (the logo), or failed
-const imagesLoaded = (doc: Document) => Promise.all([...doc.images].map(img => img.complete ? null : new Promise(done => { img.onload = img.onerror = done })))
+// (5 s at most for one: a lost image must not leave the button turning forever)
+const imagesLoaded = (doc: Document) => Promise.all([...doc.images].map(img => img.complete ? null : new Promise(done => { img.onload = img.onerror = done; setTimeout(done, 5000) })))
 
 // Every font of the site loaded in the frame before anything is measured: a browser loads a font only when it first draws it,
 // and a word measured in a fallback font, then drawn in the font of the site, would be out of place
@@ -39,7 +57,10 @@ const fontsLoaded = async (doc: Document) => {
     await new Promise(done => doc.defaultView?.requestAnimationFrame(() => doc.defaultView?.requestAnimationFrame(done)))
 }
 
-export const exportPdf = async ({ component, props, fileName, output = 'save' }: { component: Component, props: Record<string, unknown>, fileName: string, output?: 'save' | 'base64' }) => {
+// The button clicked shows it is loading while the PDF is drawn (utils/busyButton.ts)
+export const exportPdf = (options: { component: Component, props: Record<string, unknown>, fileName: string, output?: 'save' | 'base64' }) => trackBusy(() => drawPdf(options))
+
+const drawPdf = async ({ component, props, fileName, output = 'save' }: { component: Component, props: Record<string, unknown>, fileName: string, output?: 'save' | 'base64' }) => {
     if (import.meta.server) return
 
     // An A4 frame out of sight, with the styles of the site and the layout above
@@ -51,11 +72,14 @@ export const exportPdf = async ({ component, props, fileName, output = 'save' }:
     doc.open()
     doc.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body></body></html>')
     doc.close()
-    // The styles of the site: a stylesheet given as a link loads later, it is waited for before anything is measured
+    // The styles of the site: a stylesheet given as a link loads later, it is waited for before anything is measured.
+    // A disabled one (Nuxt keeps the stylesheet of a page disabled when its styles are already in the page) never loads:
+    // skipped; and never more than 5 s for one (a lost request must not leave the button turning forever)
     const sheets: Promise<unknown>[] = []
     for (const node of document.querySelectorAll('style, link[rel="stylesheet"]')) {
+        if (node instanceof HTMLLinkElement && node.disabled) continue
         const copy = node.cloneNode(true)
-        if (copy instanceof HTMLLinkElement) sheets.push(new Promise(done => { copy.onload = copy.onerror = done }))
+        if (copy instanceof HTMLLinkElement) sheets.push(new Promise(done => { copy.onload = copy.onerror = done; setTimeout(done, 5000) }))
         doc.head.appendChild(copy)
     }
     const style = doc.createElement('style')
@@ -71,8 +95,10 @@ export const exportPdf = async ({ component, props, fileName, output = 'save' }:
         await nextTick()
         await fontsLoaded(doc)
         await imagesLoaded(doc)
-        const { renderPdf } = await import('./pdfRender')
-        const pdf = await renderPdf(doc.querySelector<HTMLElement>('.billing-document, .contract-container')!)
+        const { PAGE_ROOM, renderPdf } = await import('./pdfRender')
+        const sheet = doc.querySelector<HTMLElement>('.billing-document, .contract-container')!
+        tighten(sheet, PAGE_ROOM)
+        const pdf = await renderPdf(sheet)
         if (output === 'base64') return pdf.output('datauristring').split(',')[1]
         pdf.save(`${fileName}.pdf`)
     } finally {

@@ -55,14 +55,18 @@ ${[['DocumentFileName', 'The name of the embedded XML document'], ['DocumentType
 </x:xmpmeta>
 <?xpacket end="w"?>`
 
-// Fonts named in the resources of a page but never used by its content (jsPDF lists its 14 standard fonts, not embedded)
+// Fonts named in the resources but used by no page (jsPDF lists its 14 standard fonts, not embedded). Every page is read
+// first: jsPDF gives one resource list to all the pages, a font unused on the last page may be used on the first one
 const dropUnusedFonts = (doc: PDFDocument) => {
-    for (const page of doc.getPages()) {
-        const fonts = page.node.Resources()?.lookupMaybe(PDFName.of('Font'), PDFDict)
-        if (!fonts) continue
+    const pages = doc.getPages()
+    const text = pages.map((page) => {
         const content = page.node.Contents()
         const streams = content instanceof PDFArray ? content.asArray().map(ref => doc.context.lookup(ref)) : [content]
-        const text = streams.map(stream => stream instanceof PDFRawStream ? Buffer.from(decode(stream)).toString('latin1') : '').join('\n')
+        return streams.map(stream => stream instanceof PDFRawStream ? Buffer.from(decode(stream)).toString('latin1') : '').join('\n')
+    }).join('\n')
+    for (const page of pages) {
+        const fonts = page.node.Resources()?.lookupMaybe(PDFName.of('Font'), PDFDict)
+        if (!fonts) continue
         for (const key of fonts.keys()) if (!new RegExp(`/${key.decodeText()}\\s+[\\d.]+\\s+Tf`).test(text)) fonts.delete(key)
     }
 }

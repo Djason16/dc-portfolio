@@ -150,3 +150,12 @@
     padding-left: calc(1.1rem + 0.75rem);
     color: var(--fg-muted);
 }
+
+/* Payment in several times (BillingSchedule.vue): the remove button beside the fields of its installment */
+.billing-schedule__row > .icon-btn {
+    align-self: flex-end;
+}
+
+.billing-schedule__wrong {
+    color: var(--accent-red);
+}

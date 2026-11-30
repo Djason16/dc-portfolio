@@ -20,6 +20,14 @@ export const SEO: Wording[] = [
     (w) => `Votre site doit répondre aux recherches réelles de vos clients ${w.at}${w.neighbours ? ` et dans les communes voisines (${w.neighbours})` : ''}. J'y travaille dès la conception : titres, textes, vitesse d'affichage et balisage, plutôt que d'ajouter le référencement après coup.`,
 ]
 
+// GEO and AISO told simply (AISO: the umbrella name, it overlaps AEO and GEO), never a promise of being cited
+export const GEO: Wording[] = [
+    (w) => `Vos clients interrogent aussi ChatGPT, Perplexity, Gemini ou Copilot. Le GEO (Generative Engine Optimization) rend votre site assez clair pour que ces IA comprennent ce que vous faites ${w.at} et puissent vous citer, sans que personne puisse le garantir. On parle aussi d'AISO (AI Search Optimization), un terme plus large qui englobe en bonne partie le GEO et l'AEO.`,
+    (w) => `S'y ajoutent l'AEO, des réponses nettes aux questions que l'on vous pose, et le GEO (Generative Engine Optimization) : une activité, une zone et des coordonnées ${w.at} écrites sans ambiguïté, pour être compris et peut-être repris par ChatGPT, Gemini, Perplexity ou Copilot. L'ensemble est parfois appelé AISO (AI Search Optimization).`,
+    (w) => `Et quand la question est posée à une IA plutôt qu'à Google ? C'est l'objet du GEO (Generative Engine Optimization) : ChatGPT, Copilot, Perplexity ou Gemini s'appuient sur des pages lisibles et cohérentes. Je prépare les vôtres ${w.at} pour cela, sans promettre de citation. Le mot AISO (AI Search Optimization) désigne ce même travail au sens large, AEO compris.`,
+    () => `SEO, AEO, GEO, AISO : quatre sigles pour un même travail de fond. Être trouvé par un moteur, répondre clairement à une question, être compris d'une IA comme Perplexity, ChatGPT, Copilot ou Gemini (Generative Engine Optimization) ; l'AISO (AI Search Optimization) regroupe à peu près les deux derniers. Aucune position ni citation ne se garantit.`,
+]
+
 export const MANUAL_TITLE: Wording[] = [
     (w) => `${w.name}, en quelques mots`,
     (w) => `Pourquoi ${w.name}`,
@@ -42,11 +50,6 @@ export const NEARBY: Wording[] = [
     (w) => `Les communes proches ${w.of}${w.neighbours ? `, notamment ${w.neighbours},` : ''} font partie de ma zone d'intervention.`,
 ]
 
-export const NEARBY_LINKS: Wording[] = [
-    () => `Autres pages de ville :`,
-    () => `Voir aussi :`,
-]
-
 export const FAQ_TITLE: Wording[] = [
     (w) => `Questions fréquentes sur la création de site ${w.at}`,
     (w) => `Vos questions sur votre site ${w.at}`,
@@ -54,15 +57,15 @@ export const FAQ_TITLE: Wording[] = [
 ]
 
 export const CTA_TITLE: Wording[] = [
-    (w) => `Parlons de votre site ${w.at}`,
-    () => `Un projet de site ? Parlons-en`,
-    (w) => `Votre entreprise ${w.of} mérite un bon site`,
+    (w) => `Parlons de votre projet ${w.at}`,
+    () => `Un site, une vidéo, une panne ? Parlons-en`,
+    (w) => `Votre projet ${w.at} commence ici`,
 ]
 
 export const CTA: Wording[] = [
     () => `Réservez un créneau d'appel ou de visio en ligne, ou écrivez-moi : je vous réponds rapidement.`,
-    () => `Le plus simple : choisissez un créneau dans mon agenda en ligne, et nous faisons le point sur votre projet.`,
-    (w) => `Expliquez-moi votre activité ${w.at} et ce que vous attendez de votre site : un appel suffit pour savoir comment avancer.`,
+    () => `Le plus simple : choisissez un créneau dans mon agenda en ligne, et nous faisons le point sur votre projet, web, vidéo ou informatique.`,
+    (w) => `Expliquez-moi votre activité ${w.at} et ce qu'il vous faut, site, vidéo ou dépannage : un appel suffit pour savoir comment avancer.`,
 ]
 
 // Questions worked out from the data of the city (travel, sectors, towns around), several wordings each

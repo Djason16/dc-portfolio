@@ -4,6 +4,8 @@
 # Started by start.bat then O. The site must be running (start.bat then D) when the database is in Docker.
 param([string]$Name)
 $ErrorActionPreference = [System.Management.Automation.ActionPreference]::Stop
+# UTF-8 both ways between PowerShell and MySQL: the encoding of the console (cp850) breaks the accents
+[Console]::OutputEncoding = $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $Root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'data.ps1')
 $Data = Get-ProjectData $Root
@@ -18,7 +20,7 @@ if ($Answer -notin 'y', 'o') { Write-Host 'Nothing changed.'; exit 0 }
 $Sql = Join-Path $Folder 'database.sql'
 if ($Data.MySql -and (Test-Path $Sql)) {
     (Get-Content -Encoding utf8 $Sql | Where-Object { $_ -notmatch 'GTID_PURGED|SQL_LOG_BIN' }) -join "`n" |
-        docker exec -i $Data.MySql.Container sh -c "mysql -uroot -p`"`$MYSQL_ROOT_PASSWORD`" $($Data.MySql.Database) 2>/dev/null"
+        docker exec -i $Data.MySql.Container sh -c "mysql --default-character-set=utf8mb4 -uroot -p`"`$MYSQL_ROOT_PASSWORD`" $($Data.MySql.Database) 2>/dev/null"
     if ($LASTEXITCODE -ne 0) { throw 'The database could not be imported: start the site first (start.bat then D).' }
 }
 

@@ -4,6 +4,7 @@
  *   ReminderMails.step(info, settings)        to the client: a step of a quote soon (info.soon), due or late
  *   ReminderMails.expiry(info, settings)      to the client: the quote ends in a few days (the button to download it)
  *   ReminderMails.unsigned(info, settings)    to the owner: a quote sent a week ago is not signed yet
+ *   ReminderMails.schedule(info, settings)    to the client: the payment in several times agreed for an invoice (sent from the admin)
  * info: { number, title, amount, date, link, days, client }
  */
 const money = (amount: number) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(amount) || 0)
@@ -28,7 +29,9 @@ const invoice = (info: Record<string, any>, settings: Record<string, any>) => ma
     label: `Facture ${info.number}`,
     value: money(info.amount),
     text: info.late
-        ? `Bonjour, sauf erreur de ma part, la facture ${info.number} (échéance du ${longDate(info.date)}) n'est pas encore réglée : il reste ${money(info.amount)}. Vous pouvez la payer en ligne, par carte, avec le bouton ci-dessous. Si vous l'avez déjà réglée, merci de ne pas tenir compte de ce message.`
+        ? info.installment ? `Bonjour, sauf erreur de ma part, le versement ${info.installment} de la facture ${info.number} (échéance du ${longDate(info.date)}) n'est pas encore réglé : il reste ${money(info.amount)}. Vous pouvez le payer en ligne, par carte, avec le bouton ci-dessous. Si vous l'avez déjà réglé, merci de ne pas tenir compte de ce message.`
+        : `Bonjour, sauf erreur de ma part, la facture ${info.number} (échéance du ${longDate(info.date)}) n'est pas encore réglée : il reste ${money(info.amount)}. Vous pouvez la payer en ligne, par carte, avec le bouton ci-dessous. Si vous l'avez déjà réglée, merci de ne pas tenir compte de ce message.`
+        : info.installment ? `Bonjour, le versement ${info.installment} de la facture ${info.number} arrive à échéance aujourd'hui : ${money(info.amount)} à régler. Vous pouvez le payer en ligne, par carte, avec le bouton ci-dessous.`
         : `Bonjour, la facture ${info.number} arrive à échéance aujourd'hui : il reste ${money(info.amount)} à régler. Vous pouvez la télécharger et la payer en ligne, par carte, avec le bouton ci-dessous.`,
     button: pay(info, info.amount),
 })
@@ -69,4 +72,17 @@ const unsigned = (info: Record<string, any>, settings: Record<string, any>) => m
     note: '',
 })
 
-export const ReminderMails = { invoice, step, expiry, unsigned }
+// To the client: the installments agreed after the invoice (AgreedScheduleHelper.mail), the button pays the next one
+const schedule = (info: Record<string, any>, settings: Record<string, any>) => {
+    const steps = (info.steps as { date: string, amount: number }[]).map((s, i, all) => `versement ${i + 1}/${all.length} : ${money(s.amount)} au plus tard le ${longDate(s.date)}`)
+    return mail(settings, {
+        subject: `Votre échéancier de paiement : ${info.number}`,
+        title: 'Votre échéancier de paiement',
+        label: `Facture ${info.number}`,
+        value: money(info.remaining),
+        text: `Bonjour, comme convenu, le reste à payer de la facture ${info.number} (${money(info.remaining)}) est réglé en ${steps.length} fois : ${steps.join(' ; ')}. Vous recevrez un rappel le jour de chaque échéance. Vous pouvez payer chaque versement en ligne, par carte, avec le bouton ci-dessous, ou par virement.`,
+        button: info.link ? { href: esc(info.link), label: `Payer ${money(info.steps[0]?.amount)}` } : null,
+    })
+}
+
+export const ReminderMails = { invoice, step, expiry, unsigned, schedule }

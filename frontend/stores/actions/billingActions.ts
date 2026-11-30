@@ -74,6 +74,16 @@ export const billingActions = {
         return res
     },
 
+    // Payment in several times agreed after an invoice was finalized: [{ date, amount }], [] removes it
+    async saveSchedule(this: BillingStore, id: string, steps: { date: string, amount: number }[]) {
+        return keep(this, await api.put(`/documents/${id}/schedule`, { steps }))
+    },
+
+    // That schedule to the client by email: { document, sentTo }
+    async mailSchedule(this: BillingStore, id: string) {
+        return keep(this, await api.post(`/documents/${id}/schedule-mail`))
+    },
+
     async setStatus(this: BillingStore, id: string, status: string) {
         return keep(this, await api.post(`/documents/${id}/status`, { status }))
     },

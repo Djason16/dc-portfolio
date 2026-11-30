@@ -1,5 +1,6 @@
 import { todayIso } from '~/utils/display'
 import { NUMBERING_TYPES, nextNumber } from '~/utils/numbering'
+import { cleanClauses, cleanVariants } from '~/utils/contractClauses'
 import { documentTotals, planSteps, quoteValidUntil, round2, type BillingDocument, type BillingLine, type DocumentClient, type DocumentOptions, type PaymentPlan } from '~/utils/billing'
 import { DatabaseHelper } from '../utils/DatabaseHelper'
 import { SettingsHelper } from './SettingsHelper'
@@ -99,6 +100,9 @@ export const DocumentsHelper = {
         if (!current && Array.isArray(body.deductions)) merged.deductions = body.deductions
         merged.lines = cleanLines(merged.lines)
         merged.discountType = ['percent', 'amount'].includes(merged.discountType) ? merged.discountType : null
+        // A contract keeps only known options and clean particular conditions (titles and texts capped)
+        if (merged.type === 'contract')
+            merged.options = { ...(merged.options || {}), variants: cleanVariants(merged.options?.variants), clauses: cleanClauses(merged.options?.clauses) }
         const totals = documentTotals(merged)
 
         const values = {

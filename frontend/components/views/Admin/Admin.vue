@@ -91,6 +91,7 @@ import InterestRatesListModal from '@/components/views/Admin/InterestRatesListMo
 import ManualOverrideModal from '@/components/views/Admin/ManualOverrideModal.vue'
 import MissionListModal from '@/components/views/Admin/MissionListModal.vue'
 import NumberingModal from '@/components/views/Admin/NumberingModal.vue'
+import ContractClausesModal from '@/components/views/Admin/ContractClausesModal.vue'
 import PasswordModal from '@/components/views/Admin/PasswordModal.vue'
 import ProjectListModal from '@/components/views/Admin/ProjectListModal.vue'
 import UnavailabilityModal from '@/components/views/Admin/UnavailabilityModal.vue'
@@ -118,6 +119,7 @@ const TOOLS: Record<string, Tool> = {
     billing: { icon: 'fas fa-file-invoice-dollar', textKey: 'adminBilling', component: BillingModal },
     einvoice: { opens: true, icon: 'fas fa-file-code', textKey: 'adminEinvoice', component: EinvoiceModal },
     numbering: { icon: 'fas fa-hashtag', textKey: 'adminNumbering', component: NumberingModal },
+    clauses: { icon: 'fas fa-pen-nib', textKey: 'adminContractClauses', component: ContractClausesModal },
     rates: { icon: 'fas fa-percent', textKey: 'adminInterestRates', component: InterestRatesListModal },
     calendar: { icon: 'fas fa-calendar-alt', textKey: 'adminCalendar', component: CalendarModal },
     bookings: { icon: 'fas fa-calendar-check', textKey: 'adminBookings', component: BookingModal },
@@ -146,7 +148,7 @@ const TOOLS: Record<string, Tool> = {
 const GROUPS = [
     { key: 'adminGroupWork', code: 'TR', tools: ['billing', 'einvoice', 'clients', 'missions', 'licenses', 'toolsSync'] },
     { key: 'adminGroupSite', code: 'SI', tools: ['projects', 'skills', 'cities', 'texts', 'calendar', 'bookings', 'lounge', 'unavailability', 'override'] },
-    { key: 'adminGroupSettings', code: 'RE', tools: ['settings', 'numbering', 'rates', 'password', 'env'], folded: true },
+    { key: 'adminGroupSettings', code: 'RE', tools: ['settings', 'numbering', 'clauses', 'rates', 'password', 'env'], folded: true },
 ]
 const showSettings = ref(false)
 const shownGroups = computed(() => GROUPS.filter(group => !group.folded || showSettings.value))

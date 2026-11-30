@@ -75,13 +75,14 @@ onMounted(() => { mounted.value = true })
 const currentYear = new Date().getFullYear()
 const router = useRouter()
 
-// Sections of the home page (the same as the header)
+// Sections of the home page (the same as the full screen menu)
 const sections = [
     { id: 'projects', translationKey: 'lastProjects' },
     { id: 'about-me', translationKey: 'aboutMe' },
     { id: 'skills', translationKey: 'skillsTitle' },
     { id: 'services', translationKey: 'servicesTitle' },
     { id: 'tools', translationKey: 'toolsLabel' },
+    { id: 'faq', translationKey: 'faqNav' },
     { id: 'contact', translationKey: 'contactLabel' },
 ]
 

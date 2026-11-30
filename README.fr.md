@@ -39,7 +39,7 @@ les paiements avec Stripe.
 
 | Partie | Fonctionnalités |
 | --- | --- |
-| Accueil | Bandeau, projets marquants (photo au survol, détail dans une fenêtre), « Qui suis-je ? », compétences par domaine, services, contact avec les horaires ; une animation d'arrivée par section |
+| Accueil | Bandeau, projets marquants (photo au survol, détail dans une fenêtre), « Qui suis-je ? », compétences par domaine, services, questions fréquentes, contact avec les horaires ; une animation d'arrivée par section |
 | Langues | Français et anglais sur tout le site ; le français tapé dans l'admin remplit l'anglais (MyMemory, gratuit, sans clé) |
 | Prise de rendez-vous | Page `/book/` comme Calendly : types de rendez-vous (téléphone, visio, en personne), créneaux libres tirés de l'agenda moins les indisponibilités, affichés dans le fuseau horaire du visiteur, confirmation par e-mail avec `.ics` et lien d'annulation |
 | Salon visio | Salle maison en tête-à-tête pour les rendez-vous visio (`/room/<jeton>/`) et salon personnel `/room/` où l'on frappe avant d'entrer : WebRTC entre les deux navigateurs, flou ou image d'arrière-plan (MediaPipe hébergé par le site), discussion, réactions, choix caméra / micro / haut-parleur, image dans l'image |

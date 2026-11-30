@@ -34,6 +34,9 @@ const baseOf = async () => {
     return base
 }
 
+// Refresh of every city (refreshAll), read by the admin while it runs
+let progress = { done: 0, total: 0, running: false }
+
 export const CityHelper = {
     slugOf,
 
@@ -82,6 +85,38 @@ export const CityHelper = {
             await DatabaseHelper.execute('UPDATE dc_cities SET data_error = ? WHERE id = ?', ['cityDataFailed', id])
             return 'cityDataFailed'
         }
+    },
+
+    /** Every city refreshed one after the other, in the background: always with force (Refresh all of the admin), otherwise
+     *  when one was worked out from another base town than the billing address's (new address: base town, distances and map
+     *  follow it). Returns how many are refreshed (0: none). */
+    async refreshAll(force = false) {
+        if (progress.running) return progress.total
+        const cities = await CityHelper.all()
+        if (!cities.length) return 0
+        if (!force) {
+            const home = await baseOf()
+            if (!home || cities.every(city => city.base_town === home.town)) return 0
+        }
+        progress = { done: 0, total: cities.length, running: true }
+        void (async () => {
+            try {
+                for (const city of cities) {
+                    await CityHelper.refresh(city.id)
+                    progress.done++
+                }
+            } catch (error) {
+                console.warn('[cities] refresh after new address:', (error as Error).message)
+            } finally {
+                progress.running = false
+            }
+        })()
+        return cities.length
+    },
+
+    /** Where the refresh of refreshAll is: { done, total, running } (the admin shows it). */
+    refreshProgress() {
+        return { ...progress }
     },
 
     /** The 4 nearest other published cities (links between city pages). */

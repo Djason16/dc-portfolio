@@ -84,3 +84,16 @@
         color: #ff8a7d;
     }
 }
+
+/* Loading (utils/busyButton.ts): the icon turns while the action of the button runs (hero-button.css keyframes) */
+.icon-btn.is-loading {
+    cursor: progress;
+}
+
+.icon-btn.is-loading .icon-btn__svg {
+    animation: button-spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .icon-btn.is-loading .icon-btn__svg { animation: button-pulse 1.2s ease-in-out infinite; }
+}

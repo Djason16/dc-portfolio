@@ -1,8 +1,9 @@
 /* Links of the header to the sections of the home page (NavLink), in small spaced capitals. A line under them,
    drawn under the link the mouse is on (mouse only) and kept for good under the current one (aria-current: the
-   section on screen), on every screen, touch included. "Pay me" has no line: its colors swap instead (header-top.css) */
+   section on screen), as wide as the word (without the 0.22em of letter spacing after its last letter), on every screen, touch included. "Pay me" has no line: its colors swap instead (header-top.css) */
 .header-top__link {
-    padding-bottom: 0.2rem;
+    /* The same room above and below: the words on the same line as "Pay me" */
+    padding: 0.2rem 0;
     /* Light enough on the slate header (5:1), lighter on the current section */
     color: var(--paper-muted);
     text-decoration: none;
@@ -13,12 +14,12 @@
 
 .header-top__link[aria-current] {
     color: var(--paper);
-    background-size: 100% 1px;
+    background-size: calc(100% - 0.22em) 1px;
 }
 
 @media (hover: hover) and (pointer: fine) {
     .header-top__link:hover {
         color: var(--paper);
-        background-size: 100% 1px;
+        background-size: calc(100% - 0.22em) 1px;
     }
 }

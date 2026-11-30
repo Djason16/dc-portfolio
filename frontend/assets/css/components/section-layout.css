@@ -24,6 +24,15 @@
     --section-bg: var(--ink-900);
 }
 
+/* The end of the page: the FAQ on a lighter ground, so Contact keeps a tone of its own above the footer */
+.sections-container .section-wrapper:nth-last-of-type(2) {
+    --section-bg: var(--ink-700);
+}
+
+.sections-container .section-wrapper:last-of-type {
+    --section-bg: var(--ink-800);
+}
+
 /* The first section (Hero) fills the screen and draws its own spacing */
 .sections-container .section-wrapper:first-child {
     padding: 0;

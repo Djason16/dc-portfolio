@@ -8,6 +8,16 @@
  */
 export default defineNuxtPlugin(nuxtApp => {
     let observer: IntersectionObserver | null = null
+    let leaving: IntersectionObserver | null = null
+    // Scrolling up: the elements come in all at once (is-quick, reveal-sections.css), one after the other on the way down only
+    let quick = false
+    let lastY = 0
+    const watchScroll = () => {
+        if (window.scrollY !== lastY) quick = window.scrollY < lastY
+        lastY = window.scrollY
+    }
+    // How far out of the screen an element leaves (px), more than any entrance move
+    const LEAVE_MARGIN = 80
 
     // Comes in, then, once every entrance move is over, "is-settled": the entrance delays stop applying, so a hover
     // answers at once (seen on 2026-11-26: the 4th row of « Mes outils » waited about 1 s before moving under the mouse).
@@ -16,27 +26,27 @@ export default defineNuxtPlugin(nuxtApp => {
     // entrance delay on every hover (seen on 2026-11-26: DC Audit, the 4th row, 0.39 s late)
     const reveal = (el: Element) => {
         if (el.classList.contains('is-revealed')) return
+        el.classList.toggle('is-quick', quick)
         el.classList.add('is-revealed')
         const moves = el.getAnimations({ subtree: true })
             .filter(move => Number.isFinite(Number(move.effect?.getComputedTiming().endTime)))
         Promise.allSettled(moves.map(move => move.finished))
             .then(() => { if (el.classList.contains('is-revealed')) el.classList.add('is-settled') })
     }
-    const hide = (el: Element) => el.classList.remove('is-revealed', 'is-settled')
+    const hide = (el: Element) => el.classList.remove('is-revealed', 'is-settled', 'is-quick')
 
     // One observer for every element, created in the browser on first use
     const getObserver = () => {
         if (observer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return observer
         observer = new IntersectionObserver(entries => {
-            for (const entry of entries) {
-                // In view: comes in. Out through the bottom (scrolling back up): leaves, to come in again next time.
-                // Out through the top it stays: nothing moves in the part of the page already read
-                if (entry.isIntersecting) reveal(entry.target)
-                // Only once wholly under the screen: an element still partly visible (in the bottom band of the
-                // rootMargin) never hides again (seen on 2026-11-24: a row of « Mes outils » staying invisible at 1024 px)
-                else if (entry.boundingClientRect.top > window.innerHeight) hide(entry.target)
-            }
+            for (const entry of entries) if (entry.isIntersecting) reveal(entry.target)
         }, { rootMargin: '0px 0px -8% 0px' })
+        // Out of the screen, through the top or the bottom: ready to come in again, in both directions (2026-11-30). Only once
+        // wholly out, with a margin: an element still partly visible never hides (seen on 2026-11-24: a row of « Mes outils »
+        // staying invisible at 1024 px), and its own move (up to 48 px) never brings it back in at once
+        leaving = new IntersectionObserver(entries => {
+            for (const entry of entries) if (!entry.isIntersecting) hide(entry.target)
+        }, { rootMargin: `${LEAVE_MARGIN}px 0px ${LEAVE_MARGIN}px 0px` })
         // Safety net: once the scrolling stops (and once the page is loaded), every element on screen is shown, even if
         // the observer did not fire for it (a jump to a section, a restored scroll, a slow device)
         let timer: ReturnType<typeof setTimeout> | undefined
@@ -46,7 +56,8 @@ export default defineNuxtPlugin(nuxtApp => {
                 if (box.top < window.innerHeight && box.bottom > 0) reveal(el)
             }
         }
-        window.addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(showVisible, 400) }, { passive: true })
+        lastY = window.scrollY
+        window.addEventListener('scroll', () => { watchScroll(); clearTimeout(timer); timer = setTimeout(showVisible, 400) }, { passive: true })
         setTimeout(showVisible, 1500)
         return observer
     }
@@ -59,9 +70,11 @@ export default defineNuxtPlugin(nuxtApp => {
             if (!watcher) return
             el.classList.add('reveal', `reveal--${value || 'rise'}`)
             watcher.observe(el)
+            leaving?.observe(el)
         },
         unmounted(el: HTMLElement) {
             observer?.unobserve(el)
+            leaving?.unobserve(el)
         },
     })
 })

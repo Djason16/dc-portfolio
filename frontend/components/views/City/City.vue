@@ -8,9 +8,9 @@
                 <HeroButton v-if="site.email" iconClass="fas fa-envelope" :label="t('cityWrite')" :title="t('cityWriteTitle', { email: site.email })"
                     :href="`mailto:${site.email}`" />
             </template>
-            <template #map>
-                <div class="sheet__map">
-                    <CityMap :points="mapPoints" :focus="mapFocus" :label="t('cityMapLabel', { names: mapPoints.map(p => p.name).join(', ') })">
+            <template #map="{ active }">
+                <div>
+                    <CityMap :points="mapPoints" :focus="mapFocus" :active="active" :label="t('cityMapLabel', { names: mapPoints.map(p => p.name).join(', ') })">
                         <a v-if="city.lat !== null" :href="osmUrl" target="_blank" rel="noopener noreferrer" class="sheet__map-link text-label"
                             :title="t('cityMapOpenTitle', { name: city.name })"><i class="fa-solid fa-map sheet__icon" aria-hidden="true"></i>{{ t('cityMapOpen', { name: city.name }) }} ↗</a>
                     </CityMap>
@@ -36,7 +36,8 @@ import { buildCityPage } from '@/utils/cities/cityPage'
 import { cityMeta } from '@/utils/cities/cityMeta'
 import { formatDuration, formatKm, formatNumber, isBase } from '@/utils/cities/cityText'
 import type { City, CityContext } from '@/utils/cities/cityTypes'
-import { applyLocalSeo, breadcrumbSchema, businessSchema, faqSchema, shortDescription } from '@/utils/citySeo'
+import { applyLocalSeo, shortDescription } from '@/utils/citySeo'
+import { breadcrumbSchema, faqSchema, serviceSchema } from '@/utils/schema'
 
 const ZONE_PATH = '/zone-intervention/'
 const BOOK_PATH = '/book/'
@@ -87,16 +88,19 @@ const mapFocus = computed(() => [city.value.name, city.value.base_town, ...conte
 const osmUrl = computed(() => `https://www.openstreetmap.org/?mlat=${city.value.lat}&mlon=${city.value.lng}&zoom=12`)
 const dataDate = computed(() => city.value.data_updated_at ? new Date(city.value.data_updated_at).toLocaleDateString('fr-FR') : '')
 
-// <head>: title, description, keywords, canonical, the business serving this city, the breadcrumb and the questions
+// <head>: title, description, keywords, canonical, the service in this city, the breadcrumb and the questions
 const meta = cityMeta(city.value, owner.value)
-applyLocalSeo(site as unknown as Record<string, string>, {
-    title: meta.title, description: shortDescription(meta.description), keywords: meta.keywords, path: `/creation-site-internet/${slug}`,
-    noIndex: !city.value.published,
+const siteValues = site as unknown as Record<string, string>
+const path = `/creation-site-internet/${slug}`
+applyLocalSeo(siteValues, {
+    title: meta.title, description: shortDescription(meta.description), keywords: meta.keywords, path,
+    business: t('seoIndexDescription', { name: site.name }), noIndex: !city.value.published,
 }, [
-    businessSchema(site as unknown as Record<string, string>, meta.description, [{ name: city.value.name, department: city.value.department_name }]),
-    breadcrumbSchema(site as unknown as Record<string, string>, [
-        { name: 'Accueil', path: '/' }, { name: "Zone d'intervention", path: ZONE_PATH }, { name: city.value.name, path: `/creation-site-internet/${slug}` },
-    ]),
-    faqSchema(page.value.faq),
+    serviceSchema(siteValues, {
+        id: `${path}/#service`, name: page.value.h1, description: meta.description,
+        places: [{ name: city.value.name, department: city.value.department_name }],
+    }),
+    breadcrumbSchema(siteValues, [{ name: 'Accueil', path: '/' }, { name: "Zone d'intervention", path: ZONE_PATH }, { name: city.value.name, path }]),
+    faqSchema(siteValues, path, page.value.faq),
 ])
 </script>

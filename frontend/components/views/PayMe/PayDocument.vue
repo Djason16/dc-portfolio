@@ -28,6 +28,11 @@
                         <dt class="text-label">{{ t('payDocTotal') }}</dt>
                         <dd class="text-body">{{ money(doc.total) }}</dd>
                     </div>
+                    <!-- An invoice paid in several times: what is left in all, then the installment of now -->
+                    <div v-if="doc.remaining > doc.amount">
+                        <dt class="text-label">{{ t('payDocRemaining') }}</dt>
+                        <dd class="text-body">{{ money(doc.remaining) }}</dd>
+                    </div>
                     <div>
                         <dt class="text-label">{{ t(amountKey) }}</dt>
                         <dd class="pay-document__due text-display-s">{{ money(doc.amount) }}</dd>
@@ -101,7 +106,8 @@ const expired = ref(false)
 
 const money = (value: any) => new Intl.NumberFormat(lang.current.value === 'fr' ? 'fr-FR' : 'en-GB', { style: 'currency', currency: doc.value?.currency || 'EUR' }).format(Number(value) || 0)
 // What the amount is: what is left on an invoice, the deposit / installment / whole of a quote
-const amountKey = computed(() => doc.value?.type === 'invoice' ? 'payDocRemaining' : `payDocStep_${doc.value?.stepKind || 'standard'}`)
+// (an invoice paid in several times: the installment of now)
+const amountKey = computed(() => doc.value?.type === 'invoice' && !doc.value?.stepKind ? 'payDocRemaining' : `payDocStep_${doc.value?.stepKind || 'standard'}`)
 
 const load = async () => {
     const res = await api.get(`/stripe/document?token=${encodeURIComponent(props.token)}`)

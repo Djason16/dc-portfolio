@@ -4,7 +4,8 @@ import type { CitySimilarity } from '@/utils/cities/citySimilarity'
 
 /*
  * Cities of the pages /creation-site-internet/<slug>/ in the admin (admin > Villes), shared by its modals (useState):
- *   const { cities, faqs, fetchCities, addCity, updateCity, refreshCity, removeCity, reorder, saveFaq, removeFaq } = useCities()
+ *   const { cities, faqs, fetchCities, addCity, updateCity, refreshCity, refreshAll, followRefresh, removeCity, reorder, saveFaq,
+ *       removeFaq } = useCities()
  * Every call answers like api.ts ({ success, error? }); the list is loaded again after a change (similarity of every city).
  */
 export type AdminCity = City & { similarity?: CitySimilarity }
@@ -22,8 +23,24 @@ export const useCities = () => {
     // After a change: the list again (the similarity of the other cities changes too)
     const then = async (res: Awaited<ReturnType<typeof api.get>>) => (res.success && await fetchCities(), res)
 
+    // Refresh of every city (Refresh all, or after a new billing address): followed until it ends, step(done, total) at each
+    // look, then the list again; false when the server stopped answering
+    const followRefresh = async (step: (done: number, total: number) => void) => {
+        for (;;) {
+            const res = await api.get('/cities/progress')
+            if (!res.success) return false
+            step(res.progress.done, res.progress.total)
+            if (!res.progress.running) break
+            await new Promise(resolve => setTimeout(resolve, 1500))
+        }
+        await fetchCities()
+        return true
+    }
+
     return {
-        cities, faqs, loaded, fetchCities,
+        cities, faqs, loaded, fetchCities, followRefresh,
+        // Every city fetched again in the background: { total }, then followRefresh
+        refreshAll: async () => api.post('/cities/refresh-all', {}),
         // Adding fetches the data of the town (a few seconds)
         addCity: async (name: string, postalCode: string) => then(await api.post('/cities', { name, postal_code: postalCode })),
         updateCity: async (id: string, changes: Record<string, unknown>) => then(await api.put(`/cities/${id}`, changes)),

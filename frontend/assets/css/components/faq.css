@@ -1,0 +1,83 @@
+/* Home page: FAQ, one part per trade, like the « fiche » pages of the zone (city-sheet.css): number and label in a narrow
+   column that stays in sight, the questions on two columns in the wide one */
+.faq-section .faq-part {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 3rem;
+    padding: 3.5rem 0;
+    border-top: 1px solid var(--line);
+}
+
+/* The rule of the header is already above the first part */
+.faq-section .section-head {
+    margin-bottom: 0;
+}
+
+.faq-section .section-head + .faq-part {
+    border-top: none;
+}
+
+.faq-section .faq-part:last-child {
+    padding-bottom: 0;
+}
+
+.faq-section .faq-part__mark {
+    position: sticky;
+    top: 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    color: var(--accent);
+}
+
+.faq-section .faq-part__label {
+    margin: 0;
+}
+
+.faq-section .faq-part__icon {
+    margin-right: 0.55rem;
+    color: var(--accent);
+}
+
+.faq-section .faq-part__items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.faq-section .faq-part__question {
+    margin: 0 0 0.75rem;
+    color: var(--fg);
+    text-wrap: balance;
+}
+
+.faq-section .faq-part__answer {
+    margin: 0;
+    color: var(--fg-muted);
+    line-height: 1.55;
+}
+
+@media (max-width: 1024px) {
+    .faq-section .faq-part {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.75rem;
+        padding: 2.75rem 0;
+    }
+
+    .faq-section .faq-part__mark {
+        position: static;
+        flex-direction: row;
+        align-items: baseline;
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .faq-section .faq-part__items {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+    }
+}
