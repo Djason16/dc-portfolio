@@ -43,6 +43,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import HeroButton from '@/components/ui/Button/HeroButton.vue'
 import FormModal from '@/components/ui/Modal/FormModal.vue'
 import SocialLinksEditor from '@/components/views/Admin/SocialLinksEditor.vue'
+import { useCities } from '@/composables/useCities'
 import { useLang } from '@/composables/useLang'
 import { useMessage } from '@/composables/useMessage'
 import { useSiteSettingsStore } from '@/stores/siteSettings'
@@ -56,6 +57,7 @@ const { getTranslation: t } = useLang()
 const siteSettings = useSiteSettingsStore()
 const { translatedMessage, showMessage, clearMessage } = useMessage()
 const formLoading = ref(false)
+const { followRefresh } = useCities()
 
 // Rows of the form (a new setting: stores/siteSettings.js); brand names are shown as they are
 // A field of the form (the label of a brand name is written as it is)
@@ -155,11 +157,23 @@ const handleSubmit = async () => {
     const socialLinks = socialEditor.value?.collect()
     if (socialLinks === null) return showMessage('error', t('socialErrorFix'), 0)
     formLoading.value = true
-    const res = await siteSettings.save({ ...form, sameAddress: form.sameAddress ? '1' : '',
+    // Only the settings of this modal: the numbering and the contract clauses have their own modals
+    const own = Object.fromEntries(Object.entries(form).filter(([key]) => !['numbering', 'contractClauses'].includes(key)))
+    const res = await siteSettings.save({ ...own, sameAddress: form.sameAddress ? '1' : '',
         ...(socialLinks ? { socialLinks: JSON.stringify(socialLinks) } : {}) })
-    formLoading.value = false
-    if (!res.success) return showMessage('error', t('saveFailed'), 0)
+    if (!res.success) return (formLoading.value = false, showMessage('error', t('saveFailed'), 0))
 
+    // A new billing address: the city pages are refreshed in the background, their progress shown here (the button waits)
+    if (res.citiesRefreshing) {
+        const ok = await followRefresh((done, total) =>
+            showMessage('success', t('citiesFollowAddress', { done: String(done), total: String(total) }), 0))
+        formLoading.value = false
+        if (!ok) return showMessage('error', t('citiesRefreshFailed'), 0)
+        showMessage('success', t('citiesFollowedAddress'), MESSAGE_DELAY)
+        await afterMessage()
+        return close()
+    }
+    formLoading.value = false
     showMessage('success', t('saveSuccess'), MESSAGE_DELAY)
     await afterMessage()
     close()

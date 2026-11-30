@@ -18,6 +18,7 @@
  *   failure -> { success: false, error: 'message', status: 404, ...API fields }
  */
 import { useRequestEvent, useRuntimeConfig } from '#imports'
+import { trackBusy } from './busyButton'
 
 // First display of a page (on the server): the API is called inside Nuxt, without going through the network
 const requestFetch = () => {
@@ -43,10 +44,11 @@ const toResult = (ok: boolean, status: number, data: any): ApiResult => {
     return ok ? data : failure(data.error || `HTTP ${status}`, status, data)
 }
 
-// Turns network errors (server down, CORS...) into a failure instead of an exception
+// Turns network errors (server down, CORS...) into a failure instead of an exception; the button clicked shows it is
+// loading meanwhile (utils/busyButton.ts)
 const safely = async (label: string, request: () => Promise<ApiResult>): Promise<ApiResult> => {
     try {
-        return await request()
+        return await trackBusy(request)
     } catch (err) {
         console.error('[API]', label, err)
         return failure((err instanceof Error && err.message) || 'Unable to contact the server.')

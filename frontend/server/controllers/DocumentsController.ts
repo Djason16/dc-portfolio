@@ -20,6 +20,8 @@ import type { H3Event } from 'h3'
  *   POST   /api/documents/tasks                 the billing tasks at once (BillingTasksHelper): invoices to send, reminders
  *   POST   /api/documents/{id}/contract-choice  { none } a quote with no contract (its signature is enough), or with one again
  *   DELETE /api/documents/{id}/payments/{paymentId}
+ *   PUT    /api/documents/{id}/schedule         { steps: [{ date, amount }] } schedule agreed for a finalized invoice ([] removes it)
+ *   POST   /api/documents/{id}/schedule-mail    that schedule to the client by email (the owner in copy)
  */
 // accepted, for a contract: signed by the client
 const STATUSES: Record<string, string[]> = { quote: ['final', 'accepted', 'refused', 'cancelled'], invoice: ['final', 'cancelled'], contract: ['final', 'accepted', 'cancelled'] }
@@ -45,6 +47,8 @@ export default class DocumentsController extends Controller {
         tasks: ['POST', '/tasks'],
         tasksStatus: ['GET', '/tasks'],
         removePayment: ['DELETE', '/{id}/payments/{paymentId}'],
+        schedule: ['PUT', '/{id}/schedule'],
+        scheduleMail: ['POST', '/{id}/schedule-mail'],
     }
 
     async getAll(event: H3Event) {
@@ -144,6 +148,16 @@ export default class DocumentsController extends Controller {
         await this.insert('INSERT INTO dc_payments (id, document_id, date, amount, method, note) VALUES (?, ?, ?, ?, ?, ?)',
             [DatabaseHelper.newId(), args.id, body.date, amount, METHODS.includes(body.method) ? body.method : 'other', String(body.note || '').slice(0, 255)])
         return ResponseHelper.success(event, { document: await DocumentsHelper.one(args.id) })
+    }
+
+    async schedule(event: H3Event, args: RouteArgs) {
+        return answer(event, await AgreedScheduleHelper.save(args.id, ((await this.body(event)) || {}).steps))
+    }
+
+    async scheduleMail(event: H3Event, args: RouteArgs) {
+        const res: { error?: string, status?: number, document?: unknown, sentTo?: string } = await AgreedScheduleHelper.mail(args.id).catch((error: Error) => ({ error: error.message, status: 502 }))
+        if (res.error) return ResponseHelper.error(event, res.error, res.status || 400, 'DOCUMENT_ERROR')
+        return ResponseHelper.success(event, { document: res.document, sentTo: res.sentTo })
     }
 
     async removePayment(event: H3Event, args: RouteArgs) {

@@ -39,7 +39,7 @@ projects, skills and availability, makes quotes, invoices and contracts as PDF, 
 
 | Part | Features |
 | --- | --- |
-| Home | Hero, featured projects (photo on hover, details in a modal), « Who am I? », skills by field, services, contact with opening hours; one reveal animation per section |
+| Home | Hero, featured projects (photo on hover, details in a modal), « Who am I? », skills by field, services, frequent questions, contact with opening hours; one reveal animation per section |
 | Languages | French and English on the whole site; the French typed in the admin fills the English (MyMemory, free, no key) |
 | Booking | `/book/` page like Calendly: kinds of appointment (phone, video call, in person), free slots from the agenda minus holidays, shown in the visitor's time zone, e-mail confirmation with an `.ics` file and a cancel link |
 | Video room | In-house 1-to-1 room for video appointments (`/room/<token>/`) and a personal room `/room/` where visitors knock before coming in: WebRTC between the two browsers, background blur or image (self-hosted MediaPipe), chat, reactions, camera / mic / speaker choice, picture-in-picture |

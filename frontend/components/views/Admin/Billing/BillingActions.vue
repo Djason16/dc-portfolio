@@ -50,6 +50,9 @@ Quote: its path in order (BillingFlow). Contract: signed. Invoice: the payments 
             </form>
         </section>
 
+        <!-- Payment in several times agreed after the invoice was finalized: the reminders and the Pay me page follow it -->
+        <BillingSchedule v-if="doc.type === 'invoice' && doc.status === 'final' && state.remaining > 0" :doc="doc" :busy="busy" @busy="v => emit('busy', v)" />
+
         <!-- Online payment: the link of this document on the Pay me page (the client pays by card, the payment is saved alone) -->
         <section v-if="canPayOnline" class="billing-actions__block">
             <p class="eyebrow">{{ t('payLinkTitle') }}</p>
@@ -85,6 +88,7 @@ import HeroButton from '@/components/ui/Button/HeroButton.vue'
 import IconButton from '@/components/ui/Button/IconButton.vue'
 import BillingFlow from '@/components/views/Admin/Billing/BillingFlow.vue'
 import BillingEinvoice from '@/components/views/Admin/Billing/BillingEinvoice.vue'
+import BillingSchedule from '@/components/views/Admin/Billing/BillingSchedule.vue'
 import { useLang } from '@/composables/useLang'
 import { useBillingStore } from '@/stores/billing'
 import { paymentState } from '@/utils/billing'

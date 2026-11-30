@@ -1,6 +1,7 @@
 import { todayIso } from '~/utils/display'
 import { randomBytes } from 'node:crypto'
 import { addMonths, documentTotals, PAY_LINK_MONTHS, payLinkUntil, paymentState, planSteps, round2, type PlanStep } from '~/utils/billing'
+import { agreedNext, agreedScheduleOf } from '~/utils/agreedSchedule'
 import { DatabaseHelper } from '../utils/DatabaseHelper'
 import { DocumentMailHelper } from './DocumentMailHelper'
 import { DocumentsHelper, type Document } from './DocumentsHelper'
@@ -112,13 +113,25 @@ export const PayLinkHelper = {
         if (!doc) return null
 
         const base = { type: doc.type, kind: doc.kind, number: doc.number, title: doc.title, client: clientName(doc), email: doc.client?.email || '', currency: doc.currency || 'EUR', total: doc.netToPay, documentId: doc.id }
-        if (doc.type === 'invoice') return { ...base, amount: paymentState(doc, doc.netToPay).remaining, step: null, stepKind: null, steps: [], canAutopay: false, autopay: null }
+        // An invoice with a schedule agreed since: the next installment only (utils/agreedSchedule.ts)
+        const owed = (invoice: Document) => { const { paid, remaining } = paymentState(invoice, invoice.netToPay); return agreedNext(invoice, paid)?.amount ?? remaining }
+        if (doc.type === 'invoice') {
+            // A schedule agreed since: every installment shown (paid, now, later), the one of now to pay, what is left in all
+            const { paid, remaining } = paymentState(doc, doc.netToPay)
+            const schedule = agreedScheduleOf(doc), next = agreedNext(doc, paid)
+            if (schedule && next) {
+                const count = schedule.steps.length
+                const steps = schedule.steps.map((s, i) => ({ key: `agreed-${i + 1}`, kind: 'installment', label: `${i + 1}/${count}`, amount: round2(s.amount), dueDate: s.date, paid: i + 1 < next.index }))
+                return { ...base, amount: next.amount, remaining, step: `agreed-${next.index}`, stepKind: 'installment', steps, canAutopay: false, autopay: null }
+            }
+            return { ...base, amount: remaining, step: null, stepKind: null, steps: [], canAutopay: false, autopay: null }
+        }
 
         const { list, next } = await stepsOf(doc)
         // The automatic debit can be chosen while at least one dated step comes after the one paid now
         const later = next ? list.filter(s => !s.paid && s.key !== next.step.key && s.dueDate).length : 0
         return {
-            ...base, amount: next ? next.amount : 0, step: next?.step.key || null, stepKind: next?.step.kind || null,
+            ...base, amount: next ? (next.invoice ? owed(next.invoice) : next.amount) : 0, step: next?.step.key || null, stepKind: next?.step.kind || null,
             steps: list, canAutopay: later > 0, autopay: autopayShown(doc.options?.autopay),
         }
     },

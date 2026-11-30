@@ -101,6 +101,9 @@ export default defineNuxtConfig({
     externals: { external: ['@vue/devtools-api'] },
     // Browser cache per type of file, and admin / login / API hidden from search engines
     routeRules: {
+      // Old English address (the language is now chosen on the page, same URL): sent to the home page
+      '/en': { redirect: { to: '/', statusCode: 301 } },
+      '/en/': { redirect: { to: '/', statusCode: 301 } },
       '/images/**': { headers: { 'Cache-Control': 'public, max-age=31536000', 'X-Content-Type-Options': 'nosniff' } },
       // MediaPipe of the video room (background effects): loaded only when an effect is chosen, then kept 30 days
       '/mediapipe/**': { headers: { 'Cache-Control': 'public, max-age=2592000', 'X-Content-Type-Options': 'nosniff' } },
@@ -115,6 +118,8 @@ export default defineNuxtConfig({
       // Pages of the DC tools licences (a key is typed there): never kept by a cache nor indexed
       '/licenses/**': { ssr: true, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } },
       '/api/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+      // Public photos sent from the admin (projects, portrait): allowed in image search, unlike the rest of the API
+      '/api/upload/**': { headers: { 'X-Robots-Tag': 'all' } },
       '/': { ssr: true, headers: { 'Cache-Control': 'public, max-age=600, s-maxage=3600' } },
       '/pay-me': { ssr: true, headers: { 'Cache-Control': 'public, max-age=600, s-maxage=3600' } },
       '/legal/**': { ssr: true, headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=7200' } },
@@ -150,7 +155,8 @@ export default defineNuxtConfig({
     head: {
       link: [
         // 96 px (8 KB, a multiple of 48 px as Google asks); favicon.png (512 px, 95 KB) stays for Stripe and apple-touch-icon
-        { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/favicon-96.png' }
+        { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/favicon-96.png' },
+        { rel: 'apple-touch-icon', href: '/favicon.png' }
       ],
       meta: [
         { charset: 'utf-8' },

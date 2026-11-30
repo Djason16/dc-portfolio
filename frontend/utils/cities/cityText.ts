@@ -41,7 +41,10 @@ export const inDepartment = (city: Pick<City, 'department_code' | 'department_na
 }
 
 // 40761 -> "40 761" (spaces of French numbers)
-export const formatNumber = (value: number) => Math.round(value).toLocaleString('fr-FR').replace(/[  ]/g, ' ')
+export const formatNumber = (value: number) => Math.round(value).toLocaleString('fr-FR').replace(/[\u202f\u00a0 ]/g, '\u00a0')
+
+// Signs and units never alone at the start of a line ("? ", ": ", "13 km", "30 min"): shown texts only
+export const keepTogether = (text: string) => text.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (km|min|h)\b/g, '$1\u00a0$2')
 
 // 72 -> "1 h 10", 25 -> "25 min" (rounded to 5 minutes: it is an estimate)
 export const formatDuration = (minutes: number) => {

@@ -1,4 +1,5 @@
 import { todayIso } from './display'
+import { agreedNext } from './agreedSchedule'
 /*
  * Amounts of the quotes and invoices (admin > Quotes & invoices), shared by the browser and the server
  * (server/helpers/DocumentsHelper.ts): the same numbers on the screen, in the PDF and in the database.
@@ -42,7 +43,9 @@ export type Autopay = {
 // Options of a document
 export type DocumentOptions = {
     allowTransfer?: boolean, noContract?: boolean, autopay?: Autopay, reminders?: Record<string, string>
-    serviceType?: string, interestRate?: number | null, quoteNumber?: string, mailedAt?: string, mailPending?: boolean, [key: string]: unknown
+    serviceType?: string, interestRate?: number | null, quoteNumber?: string, mailedAt?: string, mailPending?: boolean
+    // Contract: ready-made options and particular conditions (utils/contractClauses.ts)
+    variants?: string[], clauses?: { title: string, text: string }[], [key: string]: unknown
 }
 
 // A quote, an invoice or a contract, as the API gives it (server/helpers/DocumentsHelper.ts)
@@ -153,13 +156,15 @@ export const payLinkUntil = (doc: Pick<BillingDocument, 'issueDate' | 'dueDate' 
     return [fromDates, doc.payUntil || ''].sort()[1] || fromDates
 }
 
-export const paymentState = (doc: { payments?: { amount: number }[], status?: string, type?: string, dueDate?: string, validUntil?: string } = {}, netToPay = 0, today = todayIso()) => {
+// An invoice with a schedule agreed after it was finalized (utils/agreedSchedule.ts) is late only past its next installment
+export const paymentState = (doc: { payments?: { amount: number }[], status?: string, type?: string, dueDate?: string, validUntil?: string, options?: Record<string, any> | null } = {}, netToPay = 0, today = todayIso()) => {
     const paid = round2((doc.payments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0))
     const remaining = round2(Math.max(netToPay - paid, 0))
     let state = doc.status || 'draft'
     if (doc.type === 'invoice' && state === 'final') {
+        const due = agreedNext(doc, paid)?.date || doc.dueDate
         if (netToPay > 0 && remaining === 0) state = 'paid'
-        else if (doc.dueDate && doc.dueDate < today) state = 'late'
+        else if (due && due < today) state = 'late'
         else if (paid > 0) state = 'partial'
     }
     if (doc.type === 'quote' && state === 'final' && doc.validUntil && doc.validUntil < today) state = 'expired'

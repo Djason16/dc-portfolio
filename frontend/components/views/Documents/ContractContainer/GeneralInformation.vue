@@ -2,7 +2,7 @@
     <!-- General information article of the contract: provider and client in two cards side by side,
          the same information on the same line (like the quotes and invoices) -->
     <section class="section">
-        <h3 class="section-title text-large text-bold">1. {{ t('generalInformation') }}</h3>
+        <h3 class="section-title text-large text-bold">{{ n }}. {{ t('generalInformation') }}</h3>
 
         <div class="info-parties">
             <p class="info-label">{{ t('provider') }}</p>
@@ -23,6 +23,8 @@ import { alignRows, partyNameSize } from '@/utils/display'
 
 const { getTranslation: t } = useLang()
 const props = defineProps({
+    // Its number in the contract (ContractContainer: the articles shown, in order)
+    n: { type: Number, required: true },
     providerInfo: { type: Object as PropType<Record<string, any>>, required: true },
     client: { type: Object as PropType<Record<string, any>>, default: () => ({}) },
     hasTVA: Boolean,

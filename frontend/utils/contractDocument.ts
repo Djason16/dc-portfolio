@@ -1,5 +1,6 @@
 import type { BillingDocument, DocumentClient } from '@/utils/billing'
 import type { BankInfo } from '@/utils/documents'
+import { activeVariants, cleanClauses } from '@/utils/contractClauses'
 import { shortNumber } from '@/utils/numbering'
 import { documentTotals, planSteps } from './billing'
 
@@ -39,5 +40,8 @@ export const contractProps = (doc: BillingDocument, clientInfo: DocumentClient =
         // The bank transfer only when offered on the quote (card only otherwise); a contract made before the choice keeps it
         bankInfo: (doc.options?.allowTransfer ?? doc.status !== 'draft') ? { iban: bank.iban || null, bic: bank.bic || null } : { iban: null, bic: null },
         isDraft: doc.status === 'draft',
+        // Its ready-made options (those of its service) and its particular conditions (utils/contractClauses.ts)
+        variants: activeVariants(doc.options),
+        clauses: cleanClauses(doc.options?.clauses),
     }
 }

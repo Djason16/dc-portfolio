@@ -82,3 +82,34 @@
         letter-spacing: 0.12em;
     }
 }
+
+/* Loading (utils/busyButton.ts): the icon becomes a turning ring while the action of the button runs */
+.custom-button.is-loading {
+    cursor: progress;
+}
+
+.custom-button.is-loading .custom-button__icon i::before {
+    content: none;
+}
+
+.custom-button.is-loading .custom-button__icon i {
+    display: block;
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: button-spin 0.7s linear infinite;
+}
+
+@keyframes button-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .custom-button.is-loading .custom-button__icon i { animation: button-pulse 1.2s ease-in-out infinite; }
+}
+
+@keyframes button-pulse {
+    50% { opacity: 0.35; }
+}

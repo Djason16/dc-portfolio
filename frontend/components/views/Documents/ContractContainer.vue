@@ -7,39 +7,42 @@
                 :contractNumber="contractNumber" :quoteNumber="quoteNumber" :title="getServiceLabel(serviceType)" :websiteUrl="websiteUrl" />
 
             <!-- Client & Provider Info -->
-            <GeneralInformation :providerInfo="providerInfo" :client="client" :hasTVA="hasTVA"
+            <GeneralInformation :n="num('general')" :providerInfo="providerInfo" :client="client" :hasTVA="hasTVA"
                 :formatFullAddress="formatFullAddress" :getClientTypeLabel="getClientTypeLabel"
                 :websiteUrl="websiteUrl" />
 
             <!-- Contract object -->
-            <ContractObject :serviceType="serviceType" :getServiceLabel="getServiceLabel"
+            <ContractObject :n="num('object')" :serviceType="serviceType" :getServiceLabel="getServiceLabel"
                 :contractObjectText="t('contractObjectText')"
                 :detailsInQuote="t('detailsInQuote')" />
 
             <!-- Duration -->
-            <Duration :serviceType="serviceType" :getDurationText="getDurationText" />
+            <Duration :n="num('duration')" :serviceType="serviceType" :getDurationText="getDurationText" />
 
             <!-- Payment terms -->
-            <PaymentTerms :totalAmount="totalAmount" :deposit="deposit" :nbMensualites="nbMensualites"
+            <PaymentTerms :n="num('payment')" :totalAmount="totalAmount" :deposit="deposit" :nbMensualites="nbMensualites"
                 :monthlyPayment="monthlyPayment" :isSubscription="isSubscription" :serviceType="serviceType" :formatPrice="formatPrice"
                 :websiteUrl="websiteUrl" :providerInfo="providerInfo" :steps="steps" />
 
             <!-- Other contract sections -->
-            <LatePayment :interestRate="interestRate" :clientType="client?.type" :isSubscription="isSubscription" />
-            <DeliveryAndTransfer :serviceType="serviceType" :getDeliveryText="getDeliveryText" />
-            <IntellectualProperty :serviceType="serviceType"
-                :getIntellectualPropertyText="getIntellectualPropertyText" />
-            <TerminationAndSuspension :serviceType="serviceType" :getTerminationText="getTerminationText" />
-            <RightOfWithdrawal :serviceType="serviceType" :getRefundPolicyText="getRefundPolicyText"
+            <LatePayment :n="num('late')" :interestRate="interestRate" :clientType="client?.type" :isSubscription="isSubscription" />
+            <DeliveryAndTransfer :n="num('delivery')" :serviceType="serviceType" :getDeliveryText="getDeliveryText" />
+            <IntellectualProperty :n="num('property')" :serviceType="serviceType"
+                :getIntellectualPropertyText="getIntellectualPropertyText" :portfolioKey="has('noPortfolio') ? 'portfolioRefused' : 'portfolioRight'" />
+            <TerminationAndSuspension :n="num('termination')" :serviceType="serviceType" :getTerminationText="getTerminationText" />
+            <RightOfWithdrawal :n="num('withdrawal')" :serviceType="serviceType" :getRefundPolicyText="getRefundPolicyText"
                 :providerInfo="providerInfo" />
-            <Confidentiality :providerInfo="providerInfo" />
-            <WarrantiesAndMaintenance :serviceType="serviceType" :getWarrantyText="getWarrantyText" />
-            <Liability />
-            <Disputes :isSubscription="isSubscription" />
-            <TCIntegration :websiteUrl="websiteUrl" />
+            <Confidentiality :n="num('confidentiality')" :providerInfo="providerInfo" />
+            <WarrantiesAndMaintenance :n="num('warranty')" :serviceType="serviceType" :getWarrantyText="getWarrantyText" />
+            <Liability :n="num('liability')" />
+            <Disputes :n="num('disputes')" :isSubscription="isSubscription" />
+            <TCIntegration :n="num('terms')" :websiteUrl="websiteUrl" />
+
+            <!-- Particular conditions of this contract only (when it has some): they prevail over the articles above -->
+            <ParticularConditions v-if="clauses.length" :n="num('particular')" :clauses="clauses" />
 
             <!-- Signatures and footer -->
-            <Signatures :client="client" :providerInfo="providerInfo" :hasTVA="hasTVA" :contractDate="contractDate"
+            <Signatures :n="num('signatures')" :client="client" :providerInfo="providerInfo" :hasTVA="hasTVA" :contractDate="contractDate"
                 :providerCity="providerCity" :formatDate="formatDate" :websiteUrl="websiteUrl" />
             <ContractFooter :providerInfo="providerInfo" :hasTVA="hasTVA" />
         </div>
@@ -48,9 +51,11 @@
 
 <script setup lang="ts">
 import type { PropType } from 'vue'
+import { computed } from 'vue'
 import { useSite } from '@/composables/useSite'
 import { documentProvider, formatPrice as formatDocumentPrice } from '@/utils/documents'
 import { useLang } from '@/composables/useLang'
+import { CONTRACT_ARTICLES, type ContractClause } from '@/utils/contractClauses'
 import Confidentiality from './ContractContainer/Confidentiality.vue'
 import ContractFooter from './ContractContainer/ContractFooter.vue'
 import ContractHeader from './ContractContainer/ContractHeader.vue'
@@ -62,6 +67,7 @@ import GeneralInformation from './ContractContainer/GeneralInformation.vue'
 import IntellectualProperty from './ContractContainer/IntellectualProperty.vue'
 import LatePayment from './ContractContainer/LatePayment.vue'
 import Liability from './ContractContainer/Liability.vue'
+import ParticularConditions from './ContractContainer/ParticularConditions.vue'
 import PaymentTerms from './ContractContainer/PaymentTerms.vue'
 import RightOfWithdrawal from './ContractContainer/RightOfWithdrawal.vue'
 import Signatures from './ContractContainer/Signatures.vue'
@@ -87,6 +93,9 @@ const props = defineProps({
     quoteNumber: { type: String, default: '' },
     steps: { type: Array as PropType<Record<string, any>[]>, default: () => [] },
     isDraft: { type: Boolean, default: false },
+    // What this contract changes from the model (utils/contractClauses.ts): ready-made options, then its particular conditions
+    variants: { type: Array as PropType<string[]>, default: () => [] },
+    clauses: { type: Array as PropType<ContractClause[]>, default: () => [] },
 })
 
 // Language and owner of the site (admin > Settings)
@@ -115,6 +124,14 @@ const formatDate = (d: string) =>
         { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }
     )
 
+// The articles in their order; each one gets its number from its place (the particular conditions only when there are some)
+const shownArticles = computed(() => CONTRACT_ARTICLES.filter(key => key !== 'particular' || props.clauses.length))
+const num = (key: string) => shownArticles.value.indexOf(key) + 1
+
+// A ready-made option ticked on this contract; on a web contract, it puts its own texts in place of the standard ones
+const has = (variant: string) => props.variants.includes(variant)
+const webVariant = (type: string, key: string, variant: string) => type === 'web' && has(variant) ? `${key}_web_${variant}` : `${key}_${type}`
+
 // Label getters using lang translations
 const getClientTypeLabel = (type: string) => lang.getTranslation(`clientType_${type}`)
 const getServiceLabel = (type: string) => lang.getTranslation(`service_${type}`)
@@ -124,5 +141,5 @@ const getIntellectualPropertyText = (type: string) => lang.getTranslation(`intel
 // A web contract paid with a deposit has its own termination clause (no installments)
 const getTerminationText = (type: string) => lang.getTranslation(type === 'web' && !isSubscription ? 'termination_web_upfront' : `termination_${type}`)
 const getRefundPolicyText = (type: string) => lang.getTranslation(`refundPolicy_${type}`)
-const getWarrantyText = (type: string) => lang.getTranslation(`warranty_${type}`)
+const getWarrantyText = (type: string) => lang.getTranslation(webVariant(type, 'warranty', 'noMaintenance'))
 </script>

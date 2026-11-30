@@ -1,5 +1,5 @@
 /* Zone page (Area.vue): the filter by department and the cities as an editorial index (number, name very large with its
-   postal code, distance and inhabitants with their icons, an arrow). Rows are links without the line under them: on hover
+   postal code, distance and inhabitants with their icons, an arrow) beside the map. Rows are links without the line under them: on hover
    the name turns mint and the arrow comes forward. Sizes from the text classes only */
 .zone-filters {
     display: flex;
@@ -39,10 +39,10 @@
 
 .zone-index__link {
     display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 15rem) 2rem;
+    grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 13.5rem) 1.5rem;
     align-items: center;
-    gap: 1.5rem;
-    padding: 1.6rem 0;
+    gap: 1.25rem;
+    padding: 1.1rem 0;
     color: var(--fg);
 }
 
@@ -107,5 +107,111 @@
     .zone-index__arrow {
         grid-column: 3;
         grid-row: 1;
+    }
+}
+
+/* The three trades, one column each */
+.zone-trades {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 2.5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Icon, title and text of each trade on the same lines as the others */
+.zone-trade {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0.9rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+}
+
+.zone-trade h3 {
+    margin: 0;
+}
+
+/* The cities: their header on the magazine grid, then the list and the map side by side on the whole width */
+.zone-explorer {
+    padding: 5rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.zone-explorer__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 3rem;
+}
+
+.zone-explorer__side {
+    position: static;
+}
+
+.zone-explorer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 3.5rem;
+    margin-top: 3rem;
+    align-items: start;
+}
+
+.zone-explorer__grid .zone-index {
+    margin: 0;
+}
+
+.zone-explorer__map {
+    position: sticky;
+    top: 6rem;
+    padding: 1.25rem;
+    background: var(--panel);
+}
+
+.zone-explorer__map .city-map__stage {
+    aspect-ratio: auto;
+    height: min(34rem, calc(100vh - 14rem));
+    min-height: 16rem;
+}
+
+@media (max-width: 1024px) {
+    .zone-trades {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.75rem;
+    }
+
+    .zone-explorer {
+        padding: 3.5rem 0;
+    }
+
+    .zone-explorer__head {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+
+    /* The map first, then the list */
+    .zone-explorer__grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+    }
+
+    .zone-explorer__map {
+        position: static;
+        order: -1;
+    }
+
+    .zone-explorer__map .city-map__stage {
+        height: 24rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .zone-explorer__map {
+        padding: 0.75rem;
+    }
+
+    .zone-explorer__map .city-map__stage {
+        height: 19rem;
     }
 }

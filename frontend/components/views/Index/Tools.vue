@@ -1,6 +1,6 @@
 <template>
     <!-- Home page: the DC tools made by the owner, as an editorial index (its own look and its own entrance, v-reveal
-         'index' and 'wipe': the names uncovered like a curtain): one full-width
+         'index' and 'wipe': the big names rise from behind the line of their row): one full-width
          row per tool with its name very large (the list of tools.djason-chery.dev/tools.json, GET /api/tools: a new tool shows up
          without building this site again); the whole row is a link to its page on tools.djason-chery.dev -->
     <section id="tools" class="tools-section" aria-labelledby="tools-title">

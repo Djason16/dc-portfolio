@@ -18,9 +18,11 @@ import adminBooking from './pages/admin/booking'
 import adminLounge from './pages/admin/lounge'
 import adminLicenses from './pages/admin/licenses'
 import adminBillingContracts from './pages/admin/billingContracts'
+import adminBillingSchedule from './pages/admin/billingSchedule'
 import adminBillingDocument from './pages/admin/billingDocument'
 import adminEinvoice from './pages/admin/einvoice'
-import home from './pages/index'
+import homePage from './pages/index'
+import faq from './pages/faq'
 import skills from './pages/skills'
 import legal from './pages/legal'
 import login from './pages/login'
@@ -38,6 +40,9 @@ import adminCities from './pages/admin/cities'
 
 import { LANGUAGES, fillText } from './languages'
 
+// The texts of the home page and of its FAQ, together in admin > Texts
+const home = { fr: { ...homePage.fr, ...faq.fr }, en: { ...homePage.en, ...faq.en } }
+
 // Languages of the site: languages.ts (kept apart, the browser gets the texts after the page: plugins/lang.ts)
 export { LANGUAGES }
 
@@ -50,7 +55,7 @@ export { LANGUAGES }
 export const TRANSLATIONS: Record<string, Record<string, string>>[] = [
     common, preferences, seo, socials,
     home, skills, legal, privacy, terms, refundPolicy, withdrawal, licenses, book, room, lounge, cities, payMe, login,
-    adminDashboard, adminClients, adminMissions, adminDocuments, adminContracts, adminBilling, adminBillingContracts, adminBillingDocument, adminEinvoice, adminCalendar, adminTimezonesAfricaAmericas, adminTimezonesAsiaEuropeOceania, adminProjects, adminSettings, adminEnvironment, adminBooking, adminLounge, adminLicenses, adminCities,
+    adminDashboard, adminClients, adminMissions, adminDocuments, adminContracts, adminBilling, adminBillingContracts, adminBillingSchedule, adminBillingDocument, adminEinvoice, adminCalendar, adminTimezonesAfricaAmericas, adminTimezonesAsiaEuropeOceania, adminProjects, adminSettings, adminEnvironment, adminBooking, adminLounge, adminLicenses, adminCities,
 ]
 
 /*
