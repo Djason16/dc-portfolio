@@ -2,12 +2,14 @@
      (quote, invoice, mission, client), the tools of the work and of the site, then the settings folded, then logout.
      A list opens its form itself (New / Edit) and comes back when the form closes. -->
 <template>
-    <OtherSectionLayout pageTitleKey="adminTitle" pageSubtitleKey="adminSubtitle" :sections="adminSections">
+    <OtherSectionLayout pageTitleKey="adminTitle" pageSubtitleKey="adminSubtitle" :guide="ADMIN_GUIDE" @open="openFromGuide">
         <template #custom-content>
             <!-- Every name of the cards of tools the same size: the longest word of all of them (card-grid.css) -->
             <div class="admin-dashboard" :style="{ '--letters': toolLetters }">
                 <!-- Reminder: the consumer mediator is required with individuals (shown in the terms) -->
                 <p v-if="!site.mediatorName" class="admin-reminder text-body-s">{{ t('mediatorMissing') }}</p>
+                <!-- The Google listing no longer follows the closings (refused, access over) -->
+                <p v-if="googleProblem" class="admin-reminder text-body-s">{{ t('googleProblem') }}</p>
 
                 <!-- What waits for you, and what the server does alone -->
                 <AdminTodo :refresh="refreshTodo" @open="openTodo" />
@@ -31,7 +33,7 @@
                     </ul>
                 </section>
 
-                <button type="button" class="admin-settings-toggle text-label" :aria-expanded="showSettings" @click="showSettings = !showSettings">
+                <button ref="settingsToggle" type="button" class="admin-settings-toggle text-label" :aria-expanded="showSettings" @click="showSettings = !showSettings">
                     {{ t(showSettings ? 'adminHideSettings' : 'adminShowSettings') }} {{ showSettings ? '↑' : '↓' }}
                 </button>
 
@@ -58,17 +60,20 @@ import '@/assets/css/admin.css'
 import { goToPage } from '@/composables/useAuth'
 import { MESSAGE_DELAY, afterMessage } from '@/utils/feedback'
 import { longestWord, padIndex } from '@/utils/display'
+import { GROUPS, QUICK } from '@/utils/adminGroups'
+import { ADMIN_GUIDE, GUIDE_TOOLS } from '@/utils/pageGuides'
 import { useSite } from '@/composables/useSite'
 import { useLang } from '@/composables/useLang'
-import { computed, ref, shallowRef } from 'vue'
+import { computed, nextTick, ref, shallowRef } from 'vue'
+import { useGoogleListing } from '@/composables/useGoogleListing'
 import AdminTodo from '@/components/views/Admin/AdminTodo.vue'
 import HeroButton from '@/components/ui/Button/HeroButton.vue'
 import ToolCard from '@/components/ui/Button/ToolCard.vue'
 import MessageBox from '@/components/ui/Message/MessageBox.vue'
 import OtherSectionLayout from '@/components/ui/SectionLayout/OtherSectionLayout.vue'
+import AvailabilityModal from '@/components/views/Admin/Availability/AvailabilityModal.vue'
 import BillingModal from '@/components/views/Admin/Billing/BillingModal.vue'
 import BookingModal from '@/components/views/Admin/Booking/BookingModal.vue'
-import CalendarModal from '@/components/views/Admin/CalendarModal.vue'
 import CitiesModal from '@/components/views/Admin/CitiesModal.vue'
 import CityFaqModal from '@/components/views/Admin/CityFaqModal.vue'
 import CityFaqsModal from '@/components/views/Admin/CityFaqsModal.vue'
@@ -76,6 +81,7 @@ import CityFormModal from '@/components/views/Admin/CityFormModal.vue'
 import ClientListModal from '@/components/views/Admin/ClientListModal.vue'
 import CreateClientModal from '@/components/views/Admin/CreateClientModal.vue'
 import CreateMissionModal from '@/components/views/Admin/CreateMissionModal.vue'
+import CreateInterestRateModal from '@/components/views/Admin/CreateInterestRateModal.vue'
 import CreateProjectModal from '@/components/views/Admin/CreateProjectModal.vue'
 import EnvModal from '@/components/views/Admin/EnvModal.vue'
 import EinvoiceModal from '@/components/views/Admin/EinvoiceModal.vue'
@@ -88,14 +94,15 @@ import SettingsModal from '@/components/views/Admin/SettingsModal.vue'
 import SkillsModal from '@/components/views/Admin/SkillsModal.vue'
 import TextsModal from '@/components/views/Admin/TextsModal.vue'
 import InterestRatesListModal from '@/components/views/Admin/InterestRatesListModal.vue'
-import ManualOverrideModal from '@/components/views/Admin/ManualOverrideModal.vue'
 import MissionListModal from '@/components/views/Admin/MissionListModal.vue'
 import NumberingModal from '@/components/views/Admin/NumberingModal.vue'
 import ContractClausesModal from '@/components/views/Admin/ContractClausesModal.vue'
 import PasswordModal from '@/components/views/Admin/PasswordModal.vue'
 import ProjectListModal from '@/components/views/Admin/ProjectListModal.vue'
-import UnavailabilityModal from '@/components/views/Admin/UnavailabilityModal.vue'
 import ToolsSyncModal from '@/components/views/Admin/ToolsSyncModal.vue'
+import TelegramModal from '@/components/views/Admin/TelegramModal.vue'
+import ReviewsModal from '@/components/views/Admin/Reviews/ReviewsModal.vue'
+import GoogleBusinessModal from '@/components/views/Admin/GoogleBusinessModal.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useMessage } from '@/composables/useMessage'
 
@@ -120,46 +127,34 @@ const TOOLS: Record<string, Tool> = {
     einvoice: { opens: true, icon: 'fas fa-file-code', textKey: 'adminEinvoice', component: EinvoiceModal },
     numbering: { icon: 'fas fa-hashtag', textKey: 'adminNumbering', component: NumberingModal },
     clauses: { icon: 'fas fa-pen-nib', textKey: 'adminContractClauses', component: ContractClausesModal },
-    rates: { icon: 'fas fa-percent', textKey: 'adminInterestRates', component: InterestRatesListModal },
-    calendar: { icon: 'fas fa-calendar-alt', textKey: 'adminCalendar', component: CalendarModal },
+    rates: { opens: true, icon: 'fas fa-percent', textKey: 'adminInterestRates', component: InterestRatesListModal },
+    rate: { textKey: 'rateAdd', component: CreateInterestRateModal },
+    availability: { icon: 'fas fa-calendar-alt', textKey: 'adminAvailability', component: AvailabilityModal },
     bookings: { icon: 'fas fa-calendar-check', textKey: 'adminBookings', component: BookingModal },
     lounge: { icon: 'fas fa-video', textKey: 'adminLounge', component: LoungeModal },
     licenses: { opens: true, icon: 'fas fa-key', textKey: 'adminLicenses', component: LicensesModal },
     license: { textKey: 'adminGiftLicense', component: LicenseGiftModal },
     pricing: { opens: true, textKey: 'licensePricingButton', component: LicensePricingModal },
     offer: { textKey: 'licenseNewOffer', component: LicenseOfferModal },
-    toolsSync: { icon: 'fas fa-rotate', textKey: 'adminToolsSync', component: ToolsSyncModal },
-    unavailability: { icon: 'fas fa-calendar-times', textKey: 'adminUnavailability', component: UnavailabilityModal },
-    override: { icon: 'fas fa-toggle-on', textKey: 'adminManualOverride', component: ManualOverrideModal },
+    toolsSync: { opens: true, icon: 'fas fa-rotate', textKey: 'adminToolsSync', component: ToolsSyncModal },
     projects: { opens: true, icon: 'fas fa-folder-open', textKey: 'adminProjects', component: ProjectListModal },
     project: { textKey: 'adminCreateProjects', component: CreateProjectModal },
     skills: { icon: 'fas fa-layer-group', textKey: 'adminSkills', component: SkillsModal },
+    reviews: { icon: 'fas fa-star', textKey: 'adminReviews', component: ReviewsModal },
     cities: { opens: true, icon: 'fas fa-map-location-dot', textKey: 'adminCities', component: CitiesModal },
     city: { textKey: 'adminCityForm', component: CityFormModal },
     cityFaqs: { opens: true, textKey: 'adminCityFaqs', component: CityFaqsModal },
     cityFaq: { textKey: 'adminCityFaq', component: CityFaqModal },
     texts: { icon: 'fas fa-pen-to-square', textKey: 'adminTexts', component: TextsModal },
     settings: { icon: 'fas fa-id-card', textKey: 'adminSettings', component: SettingsModal },
+    telegram: { icon: 'fab fa-telegram', textKey: 'adminTelegram', component: TelegramModal },
+    google: { icon: 'fab fa-google', textKey: 'adminGoogle', component: GoogleBusinessModal },
     password: { icon: 'fas fa-key', textKey: 'adminPassword', component: PasswordModal },
     env: { icon: 'fas fa-cog', textKey: 'adminEnvironment', component: EnvModal },
 }
 
-// Cards of the dashboard, by task (code: prefix of the cards, TR-01...); the settings only when unfolded
-const GROUPS = [
-    { key: 'adminGroupWork', code: 'TR', tools: ['billing', 'einvoice', 'clients', 'missions', 'licenses', 'toolsSync'] },
-    { key: 'adminGroupSite', code: 'SI', tools: ['projects', 'skills', 'cities', 'texts', 'calendar', 'bookings', 'lounge', 'unavailability', 'override'] },
-    { key: 'adminGroupSettings', code: 'RE', tools: ['settings', 'numbering', 'clauses', 'rates', 'password', 'env'], folded: true },
-]
 const showSettings = ref(false)
 const shownGroups = computed(() => GROUPS.filter(group => !group.folded || showSettings.value))
-
-// The four things made the most: straight to the new document, mission or client
-const QUICK = [
-    { key: 'adminQuickQuote', icon: 'fas fa-file-signature', tool: 'billing', props: { create: 'quote' }, primary: true },
-    { key: 'adminQuickInvoice', icon: 'fas fa-file-invoice', tool: 'billing', props: { create: 'invoice' } },
-    { key: 'adminQuickMission', icon: 'fas fa-plus', tool: 'mission', props: {} },
-    { key: 'adminQuickClient', icon: 'fas fa-user-plus', tool: 'client', props: {} },
-]
 
 // A line of "To do": its document at its next step, or a new invoice of the missions of its client (ticked at once)
 const openTodo = (item: Record<string, any>, e: Event) => item.id
@@ -186,6 +181,17 @@ const openTool = (id: string, e: Event, props = {}) => {
     active.value = id
 }
 
+// A button of the guide under the tools: its tool, or the settings unfolded and shown
+const settingsToggle = ref<HTMLElement | null>(null)
+const openFromGuide = async (key: string, e: Event) => {
+    const target = GUIDE_TOOLS[key]
+    if (target) return openTool(target.tool, e, target.props)
+    showSettings.value = true
+    await nextTick()
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    settingsToggle.value?.scrollIntoView({ block: 'end', behavior: smooth ? 'smooth' : 'instant' })
+}
+
 // A list opens its form (New / Edit): the list comes back when the form closes
 const openFrom = (from: string, id: string, props: Record<string, unknown> = {}) => {
     returnTo.value = [...returnTo.value, from]
@@ -200,8 +206,16 @@ const closeTool = () => {
     returnTo.value = returnTo.value.slice(0, -1)
     toolProps.value = {}
     active.value = back
-    if (!back) refreshTodo.value++
+    if (back) return
+    refreshTodo.value++
+    checkGoogle()
 }
+
+// Google listing: a red line while a copy of the closings fails; its window opens on the way back from the page of Google
+const { problem: googleProblem, check: checkGoogle } = useGoogleListing(result => {
+    toolProps.value = { result }
+    active.value = 'google'
+})
 
 // Logs out (useAuth redirects to the login page)
 const signOut = async () => {
@@ -214,9 +228,6 @@ const signOut = async () => {
     await afterMessage()
     goToPage('/')
 }
-
-// How the admin works, in a few steps (adminSection1Title... in plugins/translations/pages/admin/dashboard.js)
-const adminSections = Array.from({ length: 5 }, (_, i) => ({ titleKey: `adminSection${i + 1}Title`, contentKey: `adminSection${i + 1}Content` }))
 </script>
 
 <style scoped>

@@ -20,7 +20,7 @@ import IconButton from '@/components/ui/Button/IconButton.vue'
 import EditableTable from '@/components/ui/Table/EditableTable.vue'
 import { useBookingAdmin } from '@/composables/useBookingAdmin'
 import { useLang } from '@/composables/useLang'
-import { MODE_KEYS, dayKeyOf, longDay, timeOf, visitorZone } from '@/utils/booking'
+import { MODE_KEYS, dayKeyOf, dayTitle, longDay, timeOf, visitorZone } from '@/utils/booking'
 import { showConfirm, showResult } from '@/utils/dialog'
 import { withTrailingSlash } from '@/utils/pathHelpers'
 
@@ -32,9 +32,10 @@ const { bookings, cancelBooking } = useBookingAdmin()
 const zone = ref('UTC')
 onMounted(() => { zone.value = visitorZone() })
 
-const whenOf = (b: Record<string, any>) => {
+// The day has its capital in the table (start of the line), not inside the question of the confirmation
+const whenOf = (b: Record<string, any>, dayOf = dayTitle) => {
     const locale = lang.current.value
-    return `${longDay(dayKeyOf(b.start, zone.value), locale, true)} · ${timeOf(b.start, locale, zone.value)} - ${timeOf(b.end, locale, zone.value)}`
+    return `${dayOf(dayKeyOf(b.start, zone.value), locale, true)} · ${timeOf(b.start, locale, zone.value)} - ${timeOf(b.end, locale, zone.value)}`
 }
 
 // Address of a video room of the site (the same rule as the emails: /room/<token>/)
@@ -54,7 +55,7 @@ const statusOf = (b: Record<string, any>) => t(b.status === 'cancelled' ? 'booki
 
 // On a phone: the date as the title of the card, the rest under it
 const columns = computed(() => [
-    { key: 'start', label: t('bookingWhen'), disabled: true, formatter: whenOf },
+    { key: 'start', label: t('bookingWhen'), disabled: true, formatter: (b: Record<string, any>) => whenOf(b) },
     { key: 'typeName', label: t('bookingKind'), disabled: true, mobile: 'labeled', formatter: (b: Record<string, any>) => `${b.typeName} · ${t(MODE_KEYS[b.mode] ?? '')}` },
     { key: 'name', label: t('bookingContact'), disabled: true, mobile: 'labeled', formatter: (b: Record<string, any>) => [b.name, b.email, b.phone].filter(Boolean).join(' · ') },
     { key: 'status', label: t('bookingStatus'), disabled: true, mobile: 'tag', formatter: statusOf },
@@ -67,7 +68,7 @@ const columns = computed(() => [
 ])
 
 const cancel = async (item: Record<string, any>) => {
-    if (!(await showConfirm(t('bookingCancelConfirm', { name: item.name, when: whenOf(item) }), { okLabel: t('bookingCancelAction') }))) return
+    if (!(await showConfirm(t('bookingCancelConfirm', { name: item.name, when: whenOf(item, longDay) }), { okLabel: t('bookingCancelAction') }))) return
     const res = await cancelBooking(item.id)
     await showResult(res, t('bookingCancelledOk'), t('bookingCancelFailed'))
 }

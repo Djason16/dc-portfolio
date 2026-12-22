@@ -2,7 +2,7 @@
 export default {
     fr: {
         addMission: "Ajouter une mission",
-        viewMissions: "Voir les missions",
+        viewMissions: "Missions",
         searchMissions: "Rechercher une mission",
         noMissionsFound: "Aucune mission trouvée.",
         client: "Client",
@@ -38,7 +38,7 @@ export default {
     },
     en: {
         addMission: "Add mission",
-        viewMissions: "View missions",
+        viewMissions: "Assignments",
         searchMissions: "Search missions",
         noMissionsFound: "No missions found.",
         client: "Client",

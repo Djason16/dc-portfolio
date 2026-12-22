@@ -25,7 +25,7 @@ type Box = { x: number, y: number, w: number, h: number }
 // Something to draw: a ground, a word, an image or a link
 type Item = Box & (
     | { type: 'rect', fill: Rgba, alpha: number, round?: boolean }
-    | { type: 'text', text: string, font: string, size: number, spacing: number, fill: Rgba, alpha: number, base: number, angle: number, center?: boolean }
+    | { type: 'text', text: string, font: string, size: number, spacing: number, fill: Rgba, alpha: number, base: number, angle: number, center?: boolean, space?: boolean }
     | { type: 'image', el: HTMLImageElement, alpha: number }
     | { type: 'link', url: string }
 )
@@ -92,6 +92,9 @@ const collect = (root: HTMLElement) => {
 
     const text = (node: Text, style: CSSStyleDeclaration, alpha: number, angle = 0) => {
         const content = node.textContent ?? ''
+        // A text that starts with a space ("<b>Total</b> due"): the space belongs to the word before it
+        const last = items.findLast(item => item.type === 'text')
+        if (/^\s/.test(content) && last?.type === 'text' && !last.center) last.space = true
         if (!content.trim()) return
         const fill = color(style.color)
         if (!fill) return
@@ -99,35 +102,43 @@ const collect = (root: HTMLElement) => {
         const size = px(style.fontSize)
         const spacing = style.letterSpacing === 'normal' ? 0 : px(style.letterSpacing)
         const upper = style.textTransform === 'uppercase'
-        const range = doc.createRange()
         const base = baselineOf(doc, style, font) * size
-        const push = (piece: string, r: DOMRect) => items.push({ type: 'text', ...box(r), text: upper ? piece.toUpperCase() : piece, font, size, spacing, fill,
-            alpha: alpha * fill[3], base, angle })
-        for (const word of content.matchAll(/\S+/g)) {
-            const index = word.index ?? 0
-            range.setStart(node, index)
-            range.setEnd(node, index + word[0].length)
-            const rects = [...range.getClientRects()].filter(r => r.width)
-            if (!rects.length) continue
-            if (rects.length === 1) { push(word[0], rects[0]!); continue }
+        const push = (piece: string, r: DOMRect, space = false) => items.push({ type: 'text', ...box(r), text: upper ? piece.toUpperCase() : piece, font, size, spacing, fill,
+            alpha: alpha * fill[3], base, angle, space })
+        // Every word in an inline box of its own (the sheet is a copy, thrown away afterwards): its place is exact in every browser.
+        // Safari rounds the place of a selected text to whole pixels: each word a little too wide, the words touched on an iPhone
+        const holder = doc.createElement('pdf-text')
+        const parts = content.split(/(\s+)/).filter(Boolean)
+        const words: { word: HTMLElement, space: boolean }[] = []
+        parts.forEach((part, i) => {
+            if (!part.trim()) return void holder.append(part)
+            const word = holder.appendChild(doc.createElement('pdf-word'))
+            word.textContent = part
+            words.push({ word, space: i < parts.length - 1 })
+        })
+        node.replaceWith(holder)
+        words.forEach(({ word, space }) => {
+            const whole = word.textContent ?? ''
+            const rects = [...word.getClientRects()].filter(r => r.width)
+            if (rects.length < 2) { if (rects[0]) push(whole, rects[0], space); return }
             // A word cut over several lines (a long link): each piece on its own line, where the page shows it
-            let piece = '', start = 0, line: DOMRect | null = null
-            for (let i = 0; i < word[0].length; i++) {
-                range.setStart(node, index + i)
-                range.setEnd(node, index + i + 1)
-                const r = range.getClientRects()[0]
+            const range = doc.createRange()
+            let piece = '', line = 0, top: number | null = null
+            for (let c = 0; c < whole.length; c++) {
+                range.setStart(word.firstChild!, c)
+                range.setEnd(word.firstChild!, c + 1)
+                // Safari gives the first letter of a line an empty place at the end of the line before too: skipped
+                const r = [...range.getClientRects()].find(r => r.width)
                 if (!r) continue
-                if (line && Math.abs(r.top - line.top) > 1) {
-                    range.setStart(node, index + start); range.setEnd(node, index + i)
-                    push(piece, range.getClientRects()[0] || line)
-                    piece = ''; start = i
+                if (top !== null && Math.abs(r.top - top) > 1 && rects[line + 1]) {
+                    push(piece, rects[line++]!)
+                    piece = ''
                 }
-                if (!piece) line = r
-                piece += word[0][i]
+                top = r.top
+                piece += whole[c]
             }
-            range.setStart(node, index + start); range.setEnd(node, index + word[0].length)
-            if (piece && (range.getClientRects()[0] || line)) push(piece, (range.getClientRects()[0] || line)!)
-        }
+            if (piece) push(piece, rects[line]!, space)
+        })
     }
 
     // A ::before / ::after: its ground (cards of the parties, dots, small dashes) or its word (the draft mark)
@@ -167,7 +178,7 @@ const collect = (root: HTMLElement) => {
         if (!behind('::before')) pseudo(el, r, '::before', own)
         if (el instanceof HTMLImageElement && el.complete && el.naturalWidth) items.push({ type: 'image', ...r, el, alpha: own })
         if (el instanceof HTMLAnchorElement && el.href && !el.href.startsWith('javascript')) items.push({ type: 'link', ...r, url: el.href })
-        for (const child of el.childNodes) {
+        for (const child of [...el.childNodes]) {
             if (child instanceof Element) walk(child, own)
             else if (child instanceof Text) text(child, style, own)
         }
@@ -263,7 +274,9 @@ const drawSheet = (pdf: jsPDF, root: HTMLElement, before: number) => {
                 const x = item.x - half * Math.cos(turn) + drop * Math.sin(turn)
                 const yy = y + half * Math.sin(turn) + drop * Math.cos(turn)
                 pdf.text(item.text, x, yy, { charSpace: item.spacing, angle: -item.angle, baseline: 'alphabetic' })
-            } else pdf.text(item.text, item.x, y + item.base, { charSpace: fit, baseline: 'alphabetic' })
+            // The space after a word is written too (it draws nothing): without it a PDF reader has to guess where the words
+            // end, and some glue them together (copy, search, phones, conversion to Word)
+            } else pdf.text(item.space ? `${item.text} ` : item.text, item.x, y + item.base, { charSpace: fit, baseline: 'alphabetic' })
         } else if (item.type === 'image') {
             if (!images.has(item.el.src)) images.set(item.el.src, imageData(item.el))
             opacity(item.alpha)

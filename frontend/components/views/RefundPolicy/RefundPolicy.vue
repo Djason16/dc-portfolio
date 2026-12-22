@@ -1,6 +1,6 @@
 <!-- Content of the refund policy page (texts: plugins/translations/pages/refundPolicy.js) -->
 <template>
-    <OtherSectionLayout pageTitleKey="refundPolicyTitle" pageSubtitleKey="refundPolicyIntro"
+    <LegalLayout pageTitleKey="refundPolicyTitle" pageSubtitleKey="refundPolicyIntro"
         :sections="refundPolicySections"
         :dynamicData="{
             name: site.name,
@@ -10,7 +10,7 @@
 
 <script setup lang="ts">
 import { useSite } from '@/composables/useSite'
-import OtherSectionLayout from '@/components/ui/SectionLayout/OtherSectionLayout.vue'
+import LegalLayout from '@/components/ui/SectionLayout/LegalLayout.vue'
 
 const site = useSite()
 

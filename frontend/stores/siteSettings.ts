@@ -31,12 +31,16 @@ export const useSiteSettingsStore = defineStore('siteSettings', {
             socialLinks: '',
             // Photo of "About me" uploaded from the admin (empty: public/images/about-me.webp)
             aboutPhoto: '',
+            // CV in PDF uploaded from the admin, served at /cv (empty: no CV, its link is hidden)
+            cvFile: '',
             // Consumer mediator printed in the terms (CGV)
             mediatorName: '',
             mediatorAddress: '',
             mediatorUrl: '',
             // Numbers of the documents (JSON, utils/numbering.js; empty: DE-2026-0001, FA-..., CO-...)
             numbering: '',
+            // Status of the owner for the legal interest rate: 'individual', else professional (admin > Rates), admin only
+            creditorType: '',
             // Library of contract clauses (JSON [{ id, title, text }], utils/contractClauses.ts; empty: the starting one), admin only
             contractClauses: '',
         },

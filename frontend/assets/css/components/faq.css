@@ -1,83 +1,157 @@
-/* Home page: FAQ, one part per trade, like the « fiche » pages of the zone (city-sheet.css): number and label in a narrow
-   column that stays in sight, the questions on two columns in the wide one */
-.faq-section .faq-part {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    gap: 3rem;
-    padding: 3.5rem 0;
-    border-top: 1px solid var(--line);
-}
-
-/* The rule of the header is already above the first part */
-.faq-section .section-head {
-    margin-bottom: 0;
-}
-
-.faq-section .section-head + .faq-part {
-    border-top: none;
-}
-
-.faq-section .faq-part:last-child {
-    padding-bottom: 0;
-}
-
-.faq-section .faq-part__mark {
-    position: sticky;
-    top: 6rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    color: var(--accent);
-}
-
-.faq-section .faq-part__label {
-    margin: 0;
-}
-
-.faq-section .faq-part__icon {
-    margin-right: 0.55rem;
-    color: var(--accent);
-}
-
-.faq-section .faq-part__items {
+/* Home page: FAQ, one card per trade, two per line, its questions inside (FaqList); on a phone, a conversation instead (faq-chat.css) */
+.faq-section .faq-cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.5rem 4rem;
+    gap: 1.5rem;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.faq-section .faq-part__question {
-    margin: 0 0 0.75rem;
+.faq-section .faq-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.5rem 1.75rem 0.5rem;
+    box-sizing: border-box;
+    background: var(--panel);
+}
+
+.faq-section .faq-card,
+.faq-card .faq-card__icon {
+    transition: background-color var(--motion-base) var(--ease), color var(--motion-base) var(--ease);
+}
+
+/* While it comes in: its own entrance (reveal-sections.css) */
+.faq-section .faq-card.reveal:not(.is-settled) {
+    transition: opacity var(--reveal-duration) var(--ease), transform var(--reveal-duration) var(--ease);
+}
+
+/* Under the mouse: the light of the review cards */
+@media (hover: hover) and (pointer: fine) {
+    .faq-section .faq-card:hover {
+        background: rgba(255, 255, 255, 0.07);
+    }
+
+    .faq-card:hover .faq-card__icon {
+        background: var(--mint);
+        color: var(--ink-900);
+    }
+}
+
+/* Number and name on the left, icon on the right */
+.faq-card .faq-card__head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0;
+    padding: 0 0 1.1rem;
+}
+
+.faq-card .faq-card__name {
+    margin: 0;
     color: var(--fg);
+}
+
+.faq-card .faq-card__icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    aspect-ratio: 1;
+    margin-left: auto;
+    background: rgba(126, 230, 168, 0.12);
+    color: var(--mint);
+    font-size: 1.05rem;
+}
+
+/* The end of the last card: another question, the booking */
+.faq-card .faq-card__other {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: auto;
+    padding: 1.25rem 0 1rem;
+    border-top: 1px solid var(--line);
+}
+
+.faq-card .faq-card__text {
+    flex: 1 1 12rem;
+    margin: 0;
+    color: var(--fg-muted);
+}
+
+/* The questions, smaller than on the pages of the zone and without their number: the card has its own */
+.faq-section .faq-card .faq-list {
+    --number-width: 0rem;
+    --column-gap: 0rem;
+    --row-inset: 0rem;
+}
+
+.faq-section .faq-card .faq-list__item:last-child {
+    border-bottom: none;
+}
+
+.faq-section .faq-card .faq-list__number {
+    display: none;
+}
+
+.faq-section .faq-card .faq-list__button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+    /* The room of two lines: every row of every card the same height */
+    min-height: 3.9rem;
+    padding-block: 0.6rem;
+}
+
+.faq-section .faq-card .faq-list__question {
+    font-size: var(--font-display-xs);
     text-wrap: balance;
 }
 
-.faq-section .faq-part__answer {
-    margin: 0;
-    color: var(--fg-muted);
-    line-height: 1.55;
+.faq-section .faq-card .faq-list__icon {
+    width: 0.9rem;
+    height: 0.9rem;
 }
 
-@media (max-width: 1024px) {
-    .faq-section .faq-part {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 1.75rem;
-        padding: 2.75rem 0;
-    }
+.faq-section .faq-card .faq-list__answer {
+    padding-right: 2rem;
+    padding-bottom: 1.25rem;
+}
 
-    .faq-section .faq-part__mark {
-        position: static;
-        flex-direction: row;
-        align-items: baseline;
+@media (max-width: 900px) {
+    .faq-section .faq-cards {
         gap: 1rem;
     }
+
+    .faq-section .faq-card {
+        padding: 1.15rem 1.25rem 0.4rem;
+    }
+
+    .faq-section .faq-card .faq-list__button {
+        min-height: 3.6rem;
+    }
+
+    .faq-section .faq-card .faq-list__answer {
+        padding-right: 0;
+    }
 }
 
+/* Computer: every question on one line, its size follows the width of the card */
+@media (min-width: 1025px) {
+    .faq-section .faq-card {
+        container-type: inline-size;
+    }
+
+    .faq-section .faq-card .faq-list__question {
+        font-size: clamp(0.76rem, 3.4cqi, var(--font-display-xs));
+    }
+}
+
+/* Phone: the conversation takes their place */
 @media (max-width: 600px) {
-    .faq-section .faq-part__items {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 2rem;
+    .faq-section .faq-cards {
+        display: none;
     }
 }

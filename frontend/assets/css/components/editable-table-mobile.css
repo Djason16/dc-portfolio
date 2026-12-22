@@ -6,12 +6,7 @@
 @media (max-width: 768px) {
     /* No height of their own: the modal scrolls them with the rest */
     .editable-table-wrapper {
-        max-height: none;
         overflow: visible;
-    }
-
-    .editable-table-wrapper.has-scroll {
-        padding-right: 0;
     }
 
     .editable-table-wrapper .editable-table {
@@ -96,6 +91,12 @@
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
+    }
+
+    /* A name with its explanation under it: both whole, never cut */
+    .editable-table-wrapper .editable-table .table-row .cell-value:has(.cell-hint) {
+        display: block;
+        overflow: visible;
     }
 
     /* No number on a phone: the first value is the title of the card, the whole width, room left for the buttons */

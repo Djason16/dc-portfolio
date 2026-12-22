@@ -33,6 +33,7 @@
 </template>
 
 <script setup lang="ts">
+import './city-ribbon.css'
 import type { PropType } from 'vue'
 import CityCounter from './CityCounter.vue'
 import { useLang } from '@/composables/useLang'

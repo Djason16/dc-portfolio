@@ -53,8 +53,10 @@ const imagesLoaded = (doc: Document) => Promise.all([...doc.images].map(img => i
 const fontsLoaded = async (doc: Document) => {
     await Promise.allSettled([...doc.fonts].map(face => face.load()))
     await doc.fonts.ready
-    // Two frames: the page laid out again with the fonts loaded
-    await new Promise(done => doc.defaultView?.requestAnimationFrame(() => doc.defaultView?.requestAnimationFrame(done)))
+    // The page laid out again with the fonts loaded: asked for by reading a size. Never requestAnimationFrame here: Safari
+    // draws almost no frame of a page out of sight, the PDF took 20 seconds
+    await new Promise(done => setTimeout(done, 50))
+    void doc.body.offsetHeight
 }
 
 // The button clicked shows it is loading while the PDF is drawn (utils/busyButton.ts)

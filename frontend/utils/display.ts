@@ -3,7 +3,7 @@
 // Empty value shown as "-"
 export const displayValue = (value: unknown) => value ?? '-'
 
-// Time zone of the owner (admin → Agenda, dc_calendar_settings): the day of today and the hour of the tasks follow it.
+// Time zone of the owner (admin → Availability, dc_calendar_settings): the day of today and the hour of the tasks follow it.
 // Europe/Paris until it is read (server: server/helpers/TimeZoneHelper.js; browser: plugins/site-settings.js)
 let timeZone = 'Europe/Paris'
 export const setTimeZone = (zone: string) => {
@@ -50,3 +50,8 @@ export const alignRows = (rows: PartyRow[]): PartyRow[] => {
  * @returns a CSS size, e.g. "11.4px"
  */
 export const partyNameSize = (name: string): string => `${Math.max(9.5, Math.min(13, 13 * 26 / Math.max(1, String(name || '').length))).toFixed(1)}px`
+
+// Signs and units never alone at the start of a line ("? ", ": ", "13 km", "30 min"), a verb never cut from its pronoun
+// ("peut-il", "sera-t-il", "parlons-en"): shown texts only
+export const keepTogether = (text: string) => text.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (km|min|h)\b/g, '$1\u00a0$2')
+    .replace(/-(?=(?:t-)?(?:je|tu|ils?|elles?|on|nous|vous|ce)\b|(?:ils?|elles?|on)\b|(?<=(?:ons|ez)-)en\b)/gi, '-\u2060')

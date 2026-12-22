@@ -61,7 +61,7 @@ export const RoomHelper = {
 
     /** ICE servers of the .env (STUN_URLS, TURN_URLS, TURN_USERNAME, TURN_CREDENTIAL), in the format of RTCPeerConnection. */
     iceServers(): IceServer[] {
-        const config = useRuntimeConfig()
+        const config = useLiveConfig()
         const stun = list(config.stunUrls)
         const servers: IceServer[] = [{ urls: stun.length ? stun : DEFAULT_STUN }]
         const turn = list(config.turnUrls)

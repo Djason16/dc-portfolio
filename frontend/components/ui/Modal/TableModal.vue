@@ -1,7 +1,7 @@
 <template>
     <!-- Modal with a table: optional filters and search bar, the table in the slot (it scrolls, the bar and the buttons stay), extra buttons before "Close" -->
     <ModalDialog :show="show" :title="title" @close="emit('close')">
-        <div class="table-modal" :style="{ maxWidth, minWidth }">
+        <div class="table-modal modal-clip" :style="{ maxWidth, minWidth }">
             <div v-if="searchPlaceholder || $slots.filters" class="search-bar">
                 <slot name="filters" />
                 <input v-if="searchPlaceholder" v-model="search" type="search" :placeholder="searchPlaceholder" :title="searchPlaceholder"
@@ -45,7 +45,7 @@ const search = defineModel('search', { type: String, default: '' })
 .table-modal {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: var(--modal-gap);
     width: 100%;
     min-height: 0;
     flex: 1 1 auto;
@@ -93,19 +93,6 @@ const search = defineModel('search', { type: String, default: '' })
     flex-shrink: 0;
     gap: 1rem;
     margin-top: auto;
-}
-
-/* Tablet and phone: the buttons the whole width of the modal, sharing it equally */
-@media (max-width: 1024px) {
-    .modal-footer {
-        width: 100%;
-    }
-
-    .modal-footer > :deep(*) {
-        flex: 1 1 0;
-        min-width: max-content;
-        justify-content: center;
-    }
 }
 
 /* Tablet upright and phone: one scroll only, the one of the modal (a scroll inside a scroll hid the bottom of the list) */

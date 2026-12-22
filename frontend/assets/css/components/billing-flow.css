@@ -4,7 +4,7 @@
  */
 /* Well apart from the state and amounts above it */
 .billing-flow {
-    margin-top: 1.5rem;
+    margin-top: var(--modal-gap);
 }
 
 .billing-flow__steps {
@@ -135,7 +135,7 @@
 .billing-flow__received-fields {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem 1.5rem;
+    gap: var(--modal-gap) 1.5rem;
     width: 100%;
 }
 

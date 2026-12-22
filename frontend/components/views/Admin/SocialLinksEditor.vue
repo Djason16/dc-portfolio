@@ -100,7 +100,7 @@ defineExpose({ load, collect })
     flex-direction: column;
     align-items: flex-start;
     gap: 0.75rem;
-    padding-top: 1.25rem;
+    padding-top: var(--modal-gap);
     border-top: 1px solid var(--line);
 }
 

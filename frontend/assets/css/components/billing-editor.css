@@ -35,16 +35,17 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: end;
-    gap: 0.75rem 1rem;
-    margin-top: 0.25rem;
+    gap: var(--modal-gap) 1rem;
+    /* With the gap of the fields: as far from the field above as everywhere else */
+    margin-top: calc(var(--modal-gap) - 0.5rem);
 }
 
 .editor-lines__numbers label {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
     min-width: 0;
     color: var(--fg-muted);
+    line-height: 1.2;
 }
 
 /* Names of the fields on one line: the fields stay level */

@@ -74,7 +74,7 @@ export const LicenseStripe = {
         if (!price) return null
         // The best offer running now for this tool (Stripe coupons with metadata dc_product, LicenseOffers.ts)
         const coupon = (await LicenseOffers.best(product))?.id ?? null
-        const frontend = useRuntimeConfig().public.frontendDomain
+        const frontend = useLiveConfig().public.frontendDomain
         const metadata = { dc_product: product, dc_lang: lang }
         // No consumer mediator set in admin > Settings (required to sell to consumers, art. L.612-1 of the French Consumer Code):
         // sales are for professionals only, the customer says so and gives his business name or SIRET. Filled in: open to everyone

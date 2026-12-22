@@ -4,10 +4,11 @@
         a numbered row per item, thin rules, the column names in small spaced capitals, the row under the mouse marked in mint.
         A click on a cell with a pencil edits it (TableCell). Columns with detail: true are not on the row: the arrow of the row
         opens them under it (short rows, no scrolling sideways). per-page: pages instead of a scrollbar (TablePager).
-        Optional delete / download buttons; an item with _section: 'Title' is a title row that splits the table into groups.
+        Optional delete / download buttons; an item with _section: 'Title' is a title row that splits the table into groups
+        (_note: words beside it, _tone: 'ok', 'failed' or 'off').
     -->
     <div class="editable-table-block">
-        <div ref="tableWrapper" :class="{ 'has-scroll': hasScroll, 'is-paged': perPage > 0 }" class="editable-table-wrapper">
+        <div ref="tableWrapper" :class="{ 'is-paged': perPage > 0 }" class="editable-table-wrapper modal-scroll">
             <table class="editable-table">
                 <thead>
                     <tr class="text-label">
@@ -21,7 +22,8 @@
                     <template v-for="(item, index) in pageItems" :key="item[itemKey]">
                         <!-- Title row of a group -->
                         <tr v-if="item._section" class="table-section">
-                            <td :colspan="span" class="eyebrow">{{ item._section }}</td>
+                            <td :colspan="span" class="eyebrow">{{ item._section }}<small v-if="item._note" class="table-section__note text-body-s"
+                                :class="`is-${item._tone}`">{{ item._note }}</small></td>
                         </tr>
                         <template v-else>
                             <tr class="table-row text-body-s" :class="{ 'is-open': isOpen(item) }" :style="{ '--i': index }">
@@ -102,7 +104,7 @@ const props = defineProps({
 const emit = defineEmits(['update', 'delete', 'download'])
 const { getTranslation: t } = useLang()
 const editingItem = ref<any>(null), editingField = ref(''), editValue = ref('')
-const tableWrapper = ref<HTMLElement | null>(null), hasScroll = ref(false)
+const tableWrapper = ref<HTMLElement | null>(null)
 const page = ref(1)
 // Side the rows of a new page come from: 'next' (from the right), 'prev' (from the left), none at the opening
 const turn = ref<any>(null)
@@ -110,7 +112,6 @@ watch(page, (now, before) => { turn.value = now > before ? 'next' : 'prev' })
 // Rows of a page that fit in the place given to the table (measured), at most perPage
 const fitting = ref(props.perPage)
 const opened = ref(new Set<string>())
-let observer: MutationObserver | null = null
 
 // Columns on the row, and the ones opened under it
 const mainColumns = computed(() => props.columns.filter(col => !col.detail))
@@ -130,7 +131,7 @@ const toggle = (item: Record<string, any>) => {
     opened.value = next
 }
 
-// Helpers: a column option can be a value or a function of the row (disabled, inputType)
+// Helpers: a column option can be a value or a function of the row (disabled, inputType, options)
 const isFieldDisabled = (item: Record<string, any>, col: Record<string, any>) => typeof col.disabled === 'function' ? col.disabled(item) : col.disabled
 const inputTypeOf = (item: Record<string, any>, col: Record<string, any>) => (typeof col.inputType === 'function' ? col.inputType(item) : col.inputType) || 'text'
 // Value shown in a cell (the column's formatter when it has one), empty ("-", greyed out), and its tooltip
@@ -148,7 +149,7 @@ const cellAttrs = (item: Record<string, any>, col: Record<string, any>) => ({
     title: getCellTitle(item, col),
 })
 const cellProps = (item: Record<string, any>, col: Record<string, any>) => ({
-    col, display: getCellValue(item, col), empty: isEmpty(item, col), disabled: isFieldDisabled(item, col),
+    col: typeof col.options === 'function' ? { ...col, options: col.options(item) } : col, display: getCellValue(item, col), empty: isEmpty(item, col), disabled: isFieldDisabled(item, col),
     editing: isEditing(item, col.key), inputType: inputTypeOf(item, col),
 })
 
@@ -186,17 +187,6 @@ const handleFileChange = (event: Event, col: Record<string, any>) => {
     cancelEdit()
 }
 
-// Observe scroll (a table without pages): room is kept for the scrollbar
-const checkScroll = () => tableWrapper.value && (hasScroll.value = tableWrapper.value.scrollHeight > tableWrapper.value.clientHeight)
-const createObserver = () => {
-    if (!tableWrapper.value) return
-    destroyObserver()
-    observer = new MutationObserver(() => setTimeout(checkScroll, 50))
-    observer.observe(tableWrapper.value, { childList: true, subtree: true, characterData: true })
-    checkScroll()
-}
-const destroyObserver = () => { observer?.disconnect(); observer = null }
-
 // In pages: as many rows as the place of the table holds (no scrollbar), measured once the rows are shown
 const fit = async () => {
     if (!props.perPage) return
@@ -212,19 +202,14 @@ const fit = async () => {
     const rowHeight = Math.max(...rows.map(r => r.offsetHeight))
     fitting.value = Math.max(1, Math.floor((wrapper.clientHeight - head - pager) / rowHeight))
 }
-const onResize = () => { checkScroll(); fit() }
 
 // Measured before the first picture of the table: never a scrollbar showing for a moment
-onMounted(() => { fit(); window.addEventListener('resize', onResize) })
-onBeforeUnmount(() => {
-    window.removeEventListener('resize', onResize)
-    destroyObserver()
-})
+onMounted(() => { fit(); window.addEventListener('resize', fit) })
+onBeforeUnmount(() => window.removeEventListener('resize', fit))
 
 // A new search or a row removed: back to the first page, the rows that fit measured again (right after the table is
 // drawn, before it shows)
 watch(() => props.items.length, () => { page.value = 1; fit() }, { flush: 'post' })
-watch(() => props.items.length, len => len > 0 ? setTimeout(createObserver, 100) : (destroyObserver(), hasScroll.value = false), { immediate: true })
 
 defineExpose({ cancelEdit })
 </script>

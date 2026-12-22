@@ -1,7 +1,7 @@
 <!-- Kinds tab of the admin tool Bookings: a short form adds a kind of appointment, the table below changes (click a cell) or deletes them.
      The English name and description follow the French ones a moment after typing (MyMemory), still editable. -->
 <template>
-    <div class="booking-kinds-admin">
+    <div class="booking-kinds-admin modal-scroll">
         <section class="kind-add">
             <p class="eyebrow">{{ t('bookingKindAddTitle') }}</p>
             <form class="kind-add__form" @submit.prevent="add">
@@ -101,7 +101,7 @@ const remove = async (item: Record<string, any>) => {
 .booking-kinds-admin {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: var(--modal-gap);
 }
 
 /* The form: two fields per line on a computer, one on a phone; the button and the hint under them */
@@ -109,7 +109,7 @@ const remove = async (item: Record<string, any>) => {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    padding-bottom: 1.75rem;
+    padding-bottom: var(--modal-gap);
     border-bottom: 1px solid var(--line);
 }
 
@@ -120,13 +120,13 @@ const remove = async (item: Record<string, any>) => {
 .kind-add__form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem 1.5rem;
+    gap: var(--modal-gap) 1.5rem;
 }
 
 .kind-add__form .form-group {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--field-gap);
     margin: 0;
     color: var(--fg-muted);
 }

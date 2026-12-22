@@ -9,7 +9,8 @@
 .app-dialog .app-dialog__input {
     width: 100%;
     height: 2.75rem;
-    padding: 0 0.25rem;
+    /* The text starts under the first letter of its name */
+    padding: 0;
     box-sizing: border-box;
     border: none;
     border-bottom: 1px solid var(--field-line);
@@ -42,6 +43,10 @@
 .morph-modal select[multiple] {
     height: auto;
     padding: 0.25rem;
+}
+
+.morph-modal select[multiple] option {
+    padding: 0.4rem 0.75rem;
 }
 
 .morph-modal input[type="file"] {

@@ -5,7 +5,7 @@ import type { H3Event } from 'h3'
  *   GET /api/versions   { versions: { dc_skills: 4, dc_projects: 9, ... } }
  * Public: a visitor gets the tables of the public pages, the admin every table.
  */
-const PUBLIC_TABLES = ['dc_projects', 'dc_skills', 'dc_settings', 'dc_texts', 'dc_unavailability', 'dc_availability_override', 'dc_calendar_settings']
+const PUBLIC_TABLES = ['dc_projects', 'dc_skills', 'dc_reviews', 'dc_settings', 'dc_texts', 'dc_unavailability', 'dc_availability_override', 'dc_calendar_settings']
 
 export default class VersionsController extends Controller {
     static publicActions = ['getAll']

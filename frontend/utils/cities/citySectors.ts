@@ -16,13 +16,15 @@ type SectorText = {
     keyword: string
     // Title of its block (h3)
     title: string
+    // Shorter title for the bars and the cards, one line each (the title when it is short enough)
+    short?: string
     advice: ((inCity: string) => string)[]
 }
 
 const SECTORS: Record<string, SectorText> = {
     A: {
         icon: 'fa-solid fa-seedling',
-        label: "l'agriculture", of: "de l'agriculture", keyword: 'site internet producteur local', title: 'Agriculteurs et producteurs',
+        label: "l'agriculture", of: "de l'agriculture", keyword: 'site internet producteur local', title: 'Agriculteurs et producteurs', short: 'Producteurs',
         advice: [
             (at) => `Vente directe, cueillette, paniers : un site simple avec vos produits, vos horaires et un formulaire de commande aide les habitants ${at} et autour à vous trouver sans passer par une plateforme.`,
             (at) => `Pour une exploitation, le site sert surtout à dire quoi, où et quand : produits de saison, jours de vente à la ferme ou sur les marchés ${at}, et un moyen simple de réserver.`,
@@ -54,7 +56,7 @@ const SECTORS: Record<string, SectorText> = {
     },
     H: {
         icon: 'fa-solid fa-truck',
-        label: 'le transport', of: 'du transport', keyword: 'site internet transporteur', title: 'Transport et logistique',
+        label: 'le transport', of: 'du transport', keyword: 'site internet transporteur', title: 'Transport et logistique', short: 'Transport',
         advice: [
             () => `Transporteurs, taxis, déménageurs : un site rapide sur téléphone, avec les trajets, les tarifs indicatifs si vous le souhaitez et une demande de devis ou de réservation, suffit souvent à remplir le planning.`,
             (at) => `Pour une entreprise de transport ${at}, le site doit rassurer vite : flotte, zones desservies, assurances, contact direct, et un formulaire qui recueille les bonnes informations dès la première demande.`,
@@ -62,7 +64,7 @@ const SECTORS: Record<string, SectorText> = {
     },
     I: {
         icon: 'fa-solid fa-utensils',
-        label: "l'hôtellerie-restauration", of: "de l'hôtellerie-restauration", keyword: 'site internet restaurant', title: 'Restaurants et hébergements',
+        label: "l'hôtellerie-restauration", of: "de l'hôtellerie-restauration", keyword: 'site internet restaurant', title: 'Restaurants et hébergements', short: 'Restaurants et hôtels',
         advice: [
             (at) => `Un restaurant ou un hôtel ${at} est choisi sur téléphone : menu lisible, photos légères, réservation en quelques gestes et informations pratiques (accès, stationnement) en évidence.`,
             () => `Pour la restauration et l'hébergement, réserver directement sur votre site plutôt que par une plateforme vous laisse la relation avec le client et évite une partie des commissions.`,
@@ -70,7 +72,7 @@ const SECTORS: Record<string, SectorText> = {
     },
     J: {
         icon: 'fa-solid fa-laptop-code',
-        label: 'le numérique', of: 'du numérique', keyword: 'site internet entreprise numérique', title: 'Informatique et communication',
+        label: 'le numérique', of: 'du numérique', keyword: 'site internet entreprise numérique', title: 'Informatique et communication', short: 'Informatique et com.',
         advice: [
             () => `Dans les métiers du numérique, le site est votre carte de visite technique : il doit être rapide, propre et à jour, car vos clients savent reconnaître un travail soigné.`,
             (at) => `Studios, agences ou indépendants du numérique ${at} : un portfolio bien construit, des études de cas et un tunnel de prise de contact simple valent mieux qu'une longue liste de services.`,
@@ -94,7 +96,7 @@ const SECTORS: Record<string, SectorText> = {
     },
     M: {
         icon: 'fa-solid fa-briefcase',
-        label: 'les professions de conseil', of: 'des professions de conseil', keyword: 'site internet profession libérale', title: 'Conseil, bureaux d\'études, professions libérales',
+        label: 'les professions de conseil', of: 'des professions de conseil', keyword: 'site internet profession libérale', title: 'Conseil, bureaux d\'études, professions libérales', short: 'Conseil et libéraux',
         advice: [
             (at) => `Avocats, experts-comptables, architectes, bureaux d'études ${at} : un site clair sur vos domaines, vos méthodes et vos références aide les bons clients à vous choisir avant même le premier rendez-vous.`,
             () => `Pour une activité de conseil ou d'expertise, quelques articles utiles et une prise de rendez-vous en ligne montrent votre savoir-faire mieux qu'une plaquette, et vous font trouver sur Google.`,
@@ -118,7 +120,7 @@ const SECTORS: Record<string, SectorText> = {
     },
     Q: {
         icon: 'fa-solid fa-stethoscope',
-        label: 'la santé', of: 'de la santé', keyword: 'site internet cabinet santé', title: 'Santé et action sociale',
+        label: 'la santé', of: 'de la santé', keyword: 'site internet cabinet santé', title: 'Santé et action sociale', short: 'Santé et social',
         advice: [
             (at) => `Cabinets, praticiens et structures d'accompagnement ${at} : un site accessible, lisible par tous, avec vos horaires, l'accès au cabinet et un lien de prise de rendez-vous, répond déjà à la plupart des appels.`,
             () => `Dans la santé, la sobriété et l'accessibilité comptent : textes clairs, bon contraste, pages lisibles par les lecteurs d'écran, et aucune donnée de santé collectée sans nécessité.`,
@@ -126,7 +128,7 @@ const SECTORS: Record<string, SectorText> = {
     },
     R: {
         icon: 'fa-solid fa-masks-theater',
-        label: 'les loisirs', of: 'des loisirs', keyword: 'site internet association loisirs', title: 'Culture, sport et loisirs',
+        label: 'les loisirs', of: 'des loisirs', keyword: 'site internet association loisirs', title: 'Culture, sport et loisirs', short: 'Culture et loisirs',
         advice: [
             (at) => `Clubs, salles, compagnies et lieux culturels ${at} : un agenda à jour, la billetterie ou les inscriptions en ligne et des photos qui donnent envie font vivre votre activité toute l'année.`,
             () => `Pour une activité de loisirs, un site facile à mettre à jour vous-même (événements, horaires, actualités) évite qu'il vieillisse et garde votre public informé.`,
@@ -134,7 +136,7 @@ const SECTORS: Record<string, SectorText> = {
     },
     S: {
         icon: 'fa-solid fa-scissors',
-        label: 'les services de proximité', of: 'des services de proximité', keyword: 'site internet coiffeur artisan', title: 'Services de proximité et associations',
+        label: 'les services de proximité', of: 'des services de proximité', keyword: 'site internet coiffeur artisan', title: 'Services de proximité et associations', short: 'Services de proximité',
         advice: [
             (at) => `Coiffeurs, instituts, réparateurs, associations ${at} : un site léger avec vos services, vos tarifs si vous le souhaitez et une réservation en ligne remplace avantageusement une simple page sur les réseaux sociaux.`,
             () => `Pour un service de proximité, l'essentiel est d'être trouvé au bon moment : fiche Google à jour, site rapide sur téléphone, bouton d'appel et prise de rendez-vous en ligne.`,
@@ -150,7 +152,7 @@ export const sectorLabel = (section: string) => SECTORS[section]?.label ?? ''
 export const sectorOf = (section: string) => SECTORS[section]?.of ?? ''
 export const sectorIcon = (section: string) => SECTORS[section]?.icon ?? ''
 export const sectorKeyword = (section: string) => SECTORS[section]?.keyword ?? ''
-export const sectorTitle = (section: string) => SECTORS[section]?.title ?? ''
+export const sectorShortTitle = (section: string) => SECTORS[section]?.short ?? SECTORS[section]?.title ?? ''
 export const sectorAdvice = (section: string, variant: number, inCityText: string) => {
     const options = SECTORS[section]?.advice ?? []
     return options.length ? (options[variant % options.length] as (at: string) => string)(inCityText) : ''

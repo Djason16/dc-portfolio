@@ -4,8 +4,8 @@
     align-items: flex-end;
     justify-content: space-between;
     gap: 3rem;
-    padding-bottom: 3rem;
-    margin-bottom: 5rem;
+    padding-bottom: 2.5rem;
+    margin-bottom: 3.5rem;
     border-bottom: 1px solid var(--line);
     text-align: left;
 }
@@ -18,10 +18,12 @@
 
 .section-head .section-head__title {
     max-width: 16ch;
+    text-wrap: balance;
 }
 
 .section-head .section-head__text {
     max-width: 22rem;
+    text-wrap: pretty;
     margin: 0;
     color: var(--fg-muted);
 }
@@ -32,5 +34,18 @@
         align-items: flex-start;
         gap: 1.5rem;
         margin-bottom: 3rem;
+    }
+}
+
+/* Phone: everything is under each other, so half the room is enough around the rule */
+@media (max-width: 600px) {
+    .section-head {
+        gap: 0.9rem;
+        padding-bottom: 1.5rem;
+        margin-bottom: 1.75rem;
+    }
+
+    .section-head .section-head__main {
+        gap: 0.8rem;
     }
 }

@@ -1,0 +1,28 @@
+/*
+ * Vertical rhythm of the pages to read (payment, admin: guide-list.css; legal pages: legal-page.css, legal-document.css): one value per kind
+ * of gap, the same on both sides of a line.
+ *   --flow-part   between two parts, and between a part and a line across the page
+ *   --flow-title  between a title and what it introduces
+ *   --flow-row    above and under the text of a row
+ */
+:root {
+    --flow-part: 3rem;
+    --flow-title: 1.75rem;
+    --flow-row: 1.4rem;
+}
+
+@media (max-width: 1024px) {
+    :root {
+        --flow-part: 2.5rem;
+        --flow-title: 1.5rem;
+        --flow-row: 1.25rem;
+    }
+}
+
+@media (max-width: 600px) {
+    :root {
+        --flow-part: 2rem;
+        --flow-title: 1.25rem;
+        --flow-row: 1.1rem;
+    }
+}

@@ -93,14 +93,9 @@
     opacity: 0;
 }
 
-/* Phone: buttons as wide as the box */
+/* Phone: less room in the box */
 @media (max-width: 540px) {
     .app-dialog .app-dialog__box {
         padding: 1.5rem;
-    }
-
-    .app-dialog .app-dialog__actions .custom-button {
-        flex: 1;
-        justify-content: center;
     }
 }

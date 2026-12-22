@@ -43,6 +43,10 @@ const toggle = (index: number) => { open.value = open.value === index ? -1 : ind
 
 <style scoped>
 .faq-list {
+    /* Same width for every number, so the questions start on one line and each answer right under its question */
+    --number-width: 1.75rem;
+    --column-gap: 1.25rem;
+    --row-inset: 0.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -60,12 +64,12 @@ const toggle = (index: number) => { open.value = open.value === index ? -1 : ind
 /* The whole row is the button: number, question, icon */
 .faq-list__button {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: var(--number-width) minmax(0, 1fr) auto;
     align-items: center;
-    gap: 1.25rem;
+    gap: var(--column-gap);
     width: 100%;
     min-height: 44px;
-    padding: 1.4rem 0.25rem;
+    padding: 1.4rem var(--row-inset);
     border: none;
     background: none;
     color: var(--fg);
@@ -147,7 +151,7 @@ const toggle = (index: number) => { open.value = open.value === index ? -1 : ind
 .faq-list__answer {
     max-width: 75ch;
     margin: 0;
-    padding: 0 2.75rem 1.6rem calc(1.25rem + 2ch);
+    padding: 0 2.75rem 1.6rem calc(var(--row-inset) + var(--number-width) + var(--column-gap));
     color: var(--fg-muted);
 }
 
@@ -159,13 +163,19 @@ const toggle = (index: number) => { open.value = open.value === index ? -1 : ind
 }
 
 @media (max-width: 600px) {
+    .faq-list {
+        --number-width: 1.5rem;
+        --column-gap: 0.75rem;
+        --row-inset: 0rem;
+    }
+
     .faq-list__button {
-        gap: 0.9rem;
-        padding: 1.1rem 0;
+        padding-block: 1.1rem;
     }
 
     .faq-list__answer {
-        padding: 0 0 1.3rem;
+        padding-right: 0;
+        padding-bottom: 1.3rem;
     }
 }
 

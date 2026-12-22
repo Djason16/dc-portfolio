@@ -8,8 +8,10 @@ import adminDashboard from './pages/admin/dashboard'
 import adminDocuments from './pages/admin/documents'
 import adminMissions from './pages/admin/missions'
 import adminProjects from './pages/admin/projects'
+import adminReviews from './pages/admin/reviews'
 import adminSettings from './pages/admin/settings'
 import adminEnvironment from './pages/admin/environment'
+import adminGoogleBusiness from './pages/admin/googleBusiness'
 import adminTimezonesAfricaAmericas from './pages/admin/timezonesAfricaAmericas'
 import adminTimezonesAsiaEuropeOceania from './pages/admin/timezonesAsiaEuropeOceania'
 import adminContracts from './pages/admin/contracts'
@@ -23,6 +25,7 @@ import adminBillingDocument from './pages/admin/billingDocument'
 import adminEinvoice from './pages/admin/einvoice'
 import homePage from './pages/index'
 import faq from './pages/faq'
+import reviews from './pages/reviews'
 import skills from './pages/skills'
 import legal from './pages/legal'
 import login from './pages/login'
@@ -40,8 +43,8 @@ import adminCities from './pages/admin/cities'
 
 import { LANGUAGES, fillText } from './languages'
 
-// The texts of the home page and of its FAQ, together in admin > Texts
-const home = { fr: { ...homePage.fr, ...faq.fr }, en: { ...homePage.en, ...faq.en } }
+// The texts of the home page, of its FAQ and of its reviews, together in admin > Texts
+const home = { fr: { ...homePage.fr, ...faq.fr, ...reviews.fr }, en: { ...homePage.en, ...faq.en, ...reviews.en } }
 
 // Languages of the site: languages.ts (kept apart, the browser gets the texts after the page: plugins/lang.ts)
 export { LANGUAGES }
@@ -55,7 +58,7 @@ export { LANGUAGES }
 export const TRANSLATIONS: Record<string, Record<string, string>>[] = [
     common, preferences, seo, socials,
     home, skills, legal, privacy, terms, refundPolicy, withdrawal, licenses, book, room, lounge, cities, payMe, login,
-    adminDashboard, adminClients, adminMissions, adminDocuments, adminContracts, adminBilling, adminBillingContracts, adminBillingSchedule, adminBillingDocument, adminEinvoice, adminCalendar, adminTimezonesAfricaAmericas, adminTimezonesAsiaEuropeOceania, adminProjects, adminSettings, adminEnvironment, adminBooking, adminLounge, adminLicenses, adminCities,
+    adminDashboard, adminClients, adminMissions, adminDocuments, adminContracts, adminBilling, adminBillingContracts, adminBillingSchedule, adminBillingDocument, adminEinvoice, adminCalendar, adminTimezonesAfricaAmericas, adminTimezonesAsiaEuropeOceania, adminProjects, adminReviews, adminSettings, adminEnvironment, adminGoogleBusiness, adminBooking, adminLounge, adminLicenses, adminCities,
 ]
 
 /*
@@ -71,7 +74,7 @@ export const EDITABLE_TRANSLATIONS: Record<string, Record<string, Record<string,
  * @param changed texts changed from the admin ({ fr: { key: 'text' } }), used first
  */
 export const translate = (language: string, key: string, values: Record<string, string | number> = {}, changed: Record<string, Record<string, string>> = {}): string =>
-    fillText(changed[language]?.[key] || (textOf(language, key) ?? key), values)
+    fillText(changed[language]?.[key] || (textOf(language, key) ?? key), values, language)
 
 // Every text of a language in one table, made on first use (the first file that has a key wins, like before)
 const merged: Record<string, Record<string, string>> = {}

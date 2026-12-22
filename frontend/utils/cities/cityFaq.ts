@@ -1,4 +1,4 @@
-import type { City, CityFaqEntry, CityFaqTemplate } from './cityTypes'
+import type { City, CityFaqTemplate, CityFaqEntry } from './cityTypes'
 import type { CityWords } from './cityText'
 import { fillPlaceholders, hashOf, pick, placeholdersOf, shuffle } from './cityText'
 import { DATA_FAQ } from './cityVariantsLocal'

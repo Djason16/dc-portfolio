@@ -6,7 +6,7 @@
         <article class="sheet">
             <CitySheetHero :crumbs="[{ label: t('cityHome'), to: '/' }, { label: t('cityZone') }]" :kicker="kicker" long
                 :title="{ before: t('zoneBefore'), name: t('zoneTitle'), after: joinNames(groups.map(group => group.name)) }"
-                :lead="!cities.length ? t('zoneLeadEmpty') : base ? t('zoneLead', { base: baseText }) : t('zoneLeadNoBase')" :facts="facts" :facts-label="t('zoneTitle')">
+                :lead="!cities.length ? t('zoneLeadEmpty', place) : base ? t('zoneLead', { base: baseText, ...place }) : t('zoneLeadNoBase', place)" :facts="facts" :facts-label="t('zoneTitle')">
                 <template #actions>
                     <HeroButton primary iconClass="fas fa-calendar-check" :label="t('cityBook')" :title="t('cityBookTitle')" href="/book/" />
                     <HeroButton v-if="site.email" iconClass="fas fa-envelope" :label="t('cityWrite')" :title="t('cityWriteTitle', { email: site.email })"
@@ -16,7 +16,6 @@
 
             <section v-reveal class="sheet__part" aria-labelledby="zone-trades">
                 <div class="sheet__side">
-                    <span class="sheet__number text-numeral" aria-hidden="true">01</span>
                     <span class="eyebrow"><i class="fa-solid fa-briefcase sheet__icon text-normal" aria-hidden="true"></i>{{ t('zoneTradesLabel') }}</span>
                 </div>
                 <div class="sheet__body">
@@ -34,7 +33,6 @@
             <section class="zone-explorer" aria-labelledby="zone-cities">
                 <header v-reveal class="zone-explorer__head">
                     <div class="sheet__side zone-explorer__side">
-                        <span class="sheet__number text-numeral" aria-hidden="true">02</span>
                         <span class="eyebrow"><i class="fa-solid fa-city sheet__icon text-normal" aria-hidden="true"></i>{{ t('zoneCitiesLabel') }}</span>
                     </div>
                     <div class="sheet__body">
@@ -54,11 +52,10 @@
 
                 <!-- The list, and the map that stays in sight beside it: the town under the mouse or the focus lights up on it -->
                 <div v-if="cities.length" class="zone-explorer__grid">
-                    <ol class="zone-index" @mouseleave="active = ''">
+                    <ol class="zone-index">
                         <li v-for="(city, i) in cities" v-show="!filter || city.department_code === filter" :key="city.slug" v-reveal class="zone-index__item">
                             <NuxtLink :to="`/creation-site-internet/${city.slug}/`" :title="t('zoneCityLink', { name: city.name })" class="zone-index__link"
-                                @mouseenter="active = city.name" @focus="active = city.name" @blur="active = ''">
-                                <span class="zone-index__number eyebrow" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
+                                @mouseenter="active = city.name" @focus="active = city.name" @blur="active = ''" @mouseleave="active = ''">
                                 <span class="zone-index__name">
                                     <span class="text-display-s">{{ city.name }}</span>
                                     <span class="zone-index__code text-label">{{ city.postal_code }} · {{ city.department_name }}</span>
@@ -103,6 +100,7 @@ import { useLang } from '@/composables/useLang'
 import { useSite } from '@/composables/useSite'
 import { api } from '@/utils/api'
 import { formatDuration, formatKm, formatNumber, inCity, joinNames } from '@/utils/cities/cityText'
+import { workArea } from '@/utils/workArea'
 import { applyLocalSeo } from '@/utils/citySeo'
 import { breadcrumbSchema, localityOf, serviceSchema } from '@/utils/schema'
 
@@ -133,6 +131,8 @@ const mapPoints = computed(() => withBase(cities.value, data.value?.base))
 
 // Base town: the one the distances were measured from, else the town of the billing address
 const base = computed(() => cities.value.find(city => city.base_town)?.base_town || localityOf(site.invoiceAddress ?? '')?.locality || '')
+// Region of the address and « everywhere in France » in the texts
+const place = computed(() => workArea(site.area, lang.current.value))
 const baseText = computed(() => lang.current.value === 'fr' ? inCity(base.value) : `in ${base.value}`)
 
 // Departments from the base town: the nearest city of each by road first (the one of the base town at 0), the order of the
@@ -171,12 +171,12 @@ const distanceOf = (city: ZoneCity) => city.base_town && city.base_town === city
 // <head>: the service with every published city as its area served
 const siteValues = site as unknown as Record<string, string>
 applyLocalSeo(siteValues, {
-    title: t('seoZoneTitle', { name: site.name }), description: t('seoZoneDescription', { name: site.name }),
-    keywords: ['création site internet Oise', 'développeur web Oise', 'montage vidéo Oise', 'dépannage informatique Oise', 'création site internet Paris', ...cities.value.map(city => `création site internet ${city.name}`)].join(', '),
+    title: t('seoZoneTitle', { name: site.name, ...place.value }), description: t('seoZoneDescription', { name: site.name, ...place.value }),
+    keywords: [...['création site internet', 'développeur web', 'montage vidéo', 'dépannage informatique'].map(trade => `${trade} ${place.value.region}`), ...groups.value.map(group => `création site internet ${group.name}`), ...cities.value.map(city => `création site internet ${city.name}`)].join(', '),
     path: '/zone-intervention', business: t('seoIndexDescription', { name: site.name }),
 }, [
     serviceSchema(siteValues, {
-        id: '/zone-intervention/#service', name: t('zoneBefore'), description: t('seoZoneDescription', { name: site.name }),
+        id: '/zone-intervention/#service', name: t('zoneBefore'), description: t('seoZoneDescription', { name: site.name, ...place.value }),
         places: cities.value.map(city => ({ name: city.name, department: city.department_name })),
     }),
     breadcrumbSchema(siteValues, [{ name: 'Accueil', path: '/' }, { name: "Zone d'intervention", path: '/zone-intervention' }]),

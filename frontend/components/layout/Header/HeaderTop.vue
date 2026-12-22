@@ -39,6 +39,7 @@
 <script setup lang="ts">
 import AppImage from '@/components/ui/Image/AppImage.vue'
 import { useLang } from '@/composables/useLang'
+import { useHomeSections } from '@/composables/useHomeSections'
 import { useSite } from '@/composables/useSite'
 import { withTrailingSlash } from '@/utils/pathHelpers'
 import { pageChanging, waitFor } from '@/utils/scroll'
@@ -59,26 +60,7 @@ const siteName = computed(() => site.name || 'Djason CHERY')
 // Only show homepage links on the root route
 const isHomePage = computed(() => router.currentRoute.value.path === '/')
 
-// Every section of the home page, in order (full screen menu of tablets and phones, section on screen)
-const homeNavItems = [
-    { id: 'projects', translationKey: 'lastProjects', label: 'Projects' },
-    { id: 'about-me', translationKey: 'aboutMe', label: 'About Me' },
-    { id: 'skills', translationKey: 'skillsTitle', label: 'Skills' },
-    { id: 'services', translationKey: 'servicesTitle', label: 'Services' },
-    { id: 'tools', translationKey: 'toolsLabel', label: 'Tools' },
-    { id: 'faq', translationKey: 'faqNav', label: 'FAQ' },
-    { id: 'contact', translationKey: 'contactLabel', label: 'Contact' }
-]
-
-// Links of the header: short names, "Profile" for both About me and Skills (the links of a wide bar stay easy to read)
-const headerItems = [
-    { id: 'projects', translationKey: 'navProjects', sections: ['projects'] },
-    { id: 'about-me', translationKey: 'navProfile', sections: ['about-me', 'skills'] },
-    { id: 'services', translationKey: 'servicesTitle', sections: ['services'] },
-    { id: 'tools', translationKey: 'navTools', sections: ['tools'] },
-    { id: 'faq', translationKey: 'faqNav', sections: ['faq'] },
-    { id: 'contact', translationKey: 'contactLabel', sections: ['contact'] }
-]
+const { sections: homeNavItems, headerLinks: headerItems } = useHomeSections()
 
 // Section in the middle of the screen: its link is highlighted
 // Full screen menu of tablets and phones
@@ -93,7 +75,7 @@ const watchSections = async () => {
     observer = null
     activeSection.value = ''
     if (!isHomePage.value) return
-    const ids = homeNavItems.map(item => item.id)
+    const ids = homeNavItems.value.map(item => item.id)
     await waitFor(() => !pageChanging() && ids.every(id => document.getElementById(id)))
     if (!isHomePage.value || observer) return
     observer = new IntersectionObserver(entries => {
@@ -102,6 +84,7 @@ const watchSections = async () => {
     ids.forEach(id => { const el = document.getElementById(id); if (el) observer?.observe(el) })
 }
 onMounted(watchSections)
-watch(isHomePage, watchSections)
+// Also when a section comes or goes (the reviews turned on or off)
+watch([isHomePage, () => homeNavItems.value.length], watchSections)
 onUnmounted(() => observer?.disconnect())
 </script>

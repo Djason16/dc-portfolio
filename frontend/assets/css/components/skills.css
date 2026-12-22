@@ -1,11 +1,19 @@
 /* Home page: skills (Skills): its header, then one group of cards per category */
-.skills-section {
+.skills-section,
+.skills-section__all {
     display: flex;
     flex-direction: column;
     gap: 6rem;
     text-align: left;
 }
 
+/* Its cards as far from the header as in the other sections: the gap of the section is larger */
 .skills-section .section-head {
-    margin-bottom: 0;
+    margin-bottom: -2.5rem;
+}
+
+/* Button showing every tool: in the middle, 3rem under the cards like the buttons of the other sections */
+.skills-section .skills-section__toggle {
+    align-self: center;
+    margin-top: -3rem;
 }

@@ -61,8 +61,11 @@ export default defineNuxtPlugin(async (nuxtApp) => {
         getTranslation: (key: string, values?: Record<string, string | number>) => {
             const changed = useSiteTextsStore().changed[current.value]?.[key]
             const text = changed || textOf(current.value, key)
-            return fillText(text ?? (all.value ? key : ''), values)
+            return fillText(text ?? (all.value ? key : ''), values, current.value)
         },
+
+        // Every text is there: awaited before a window opened by the address of the page (its texts are not in the HTML)
+        ready: loadAll,
 
         // remember = keep the language for the next visit (only allowed with functional cookies);
         // the page only has the texts of its language: every text first

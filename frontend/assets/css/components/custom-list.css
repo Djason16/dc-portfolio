@@ -1,53 +1,55 @@
-/* Numbered titles and texts of a page (CustomList): the number on top, then the title on the left and its text on the right,
-   both starting on the same line; a thin rule above each */
+/* Titles and texts of a page (CustomList), on the lines of the services of the home page: two columns, a thin line around each */
 .custom-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin: 0;
     padding: 0;
+    border-top: 1px solid var(--line);
     list-style: none;
 }
 
 .custom-list .custom-list__item {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-rows: auto auto;
-    gap: 0.9rem 4rem;
-    align-items: baseline;
-    padding: 2.75rem 0;
-    border-top: 1px solid var(--line);
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    align-content: start;
+    gap: 1.25rem;
+    padding: 1.75rem 2.5rem 1.75rem 0;
+    border-bottom: 1px solid var(--line);
 }
 
-.custom-list .custom-list__item:first-child {
-    padding-top: 0;
-    border-top: none;
+.custom-list .custom-list__item:nth-child(even) {
+    padding: 1.75rem 0 1.75rem 2.5rem;
+    border-left: 1px solid var(--line);
 }
 
-/* The last one: no room under it (the page or the section has its own) */
-.custom-list .custom-list__item:last-child {
-    padding-bottom: 0;
-}
-
-/* The number and the title take their own cells of the grid: the text lines up with the title */
-.custom-list .custom-list__head {
-    display: contents;
-}
-
-.custom-list .custom-list__number {
+/* An odd number: the last one on the whole width */
+.custom-list .custom-list__item:last-child:nth-child(odd) {
     grid-column: 1 / -1;
 }
 
-.custom-list .custom-list__title,
-.custom-list .custom-list__content {
-    grid-row: 2;
+/* The mint square of the reviews and of the FAQ */
+.custom-list .custom-list__icon {
+    display: grid;
+    place-items: center;
+    align-self: start;
+    aspect-ratio: 1;
+    background: rgba(126, 230, 168, 0.12);
+    color: var(--mint);
+    font-size: 1.05rem;
 }
 
+/* On one line, the title starts at the middle of its square */
 .custom-list .custom-list__title {
-    margin: 0;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin: 0 0 0.35rem;
     color: var(--fg);
+    text-wrap: balance;
 }
 
 .custom-list .custom-list__content {
-    /* About 80 characters per line at most: the font is narrow (60ch of its zero), a width in rem alone lets lines run long */
-    max-width: min(44rem, 60ch);
+    max-width: 65ch;
     margin: 0;
     color: var(--fg-muted);
 }
@@ -56,14 +58,56 @@
     color: var(--fg);
 }
 
-/* Tablet and phone: the text under its title */
-@media (max-width: 768px) {
-    .custom-list .custom-list__item {
-        grid-template-columns: 1fr;
-        padding: 2.25rem 0;
+/* Three of them: one column each, the icon on top */
+@media (min-width: 1025px) {
+    .custom-list:has(> :nth-child(3):last-child) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .custom-list .custom-list__content {
-        grid-row: 3;
+    .custom-list:has(> :nth-child(3):last-child) .custom-list__item {
+        grid-column: auto;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.75rem;
+        padding: 1.75rem 2rem;
+        border-left: 1px solid var(--line);
+    }
+
+    .custom-list:has(> :nth-child(3):last-child) .custom-list__item:first-child {
+        padding-left: 0;
+        border-left: none;
+    }
+
+    .custom-list:has(> :nth-child(3):last-child) .custom-list__icon {
+        width: 2.75rem;
+    }
+}
+
+/* Tablet upright and phone: one column */
+@media (max-width: 900px) {
+    .custom-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .custom-list .custom-list__item,
+    .custom-list .custom-list__item:nth-child(even) {
+        padding: 1.5rem 0;
+        border-left: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .custom-list .custom-list__item,
+    .custom-list .custom-list__item:nth-child(even) {
+        grid-template-columns: 2.25rem minmax(0, 1fr);
+        gap: 0.9rem;
+        padding: 1.2rem 0;
+    }
+
+    .custom-list .custom-list__icon {
+        font-size: 0.9rem;
+    }
+
+    .custom-list .custom-list__title {
+        min-height: 2.25rem;
     }
 }

@@ -1,6 +1,15 @@
 // Texts of the legal notice page (pages/legal.vue)
 export default {
     fr: {
+        legalPages: "Pages légales",
+        legalSummary: "Sommaire",
+        legalArticle: "Article {{n}}",
+        legalPrint: "Imprimer ou enregistrer en PDF",
+        legalPrinted: "Version imprimée le",
+        legalProgress: "{{n}} sur {{total}}",
+        legalCopy: "Copier le modèle",
+        legalCopied: "Modèle copié",
+        legalCopyFailed: "Copie impossible : sélectionnez le texte",
         legalTitle: "Mentions légales",
         legalIntro: "Les informations obligatoires sur ce site, conformément à la loi pour la confiance dans l'économie numérique du 21 juin 2004.",
         legalSection1Title: "1. Qui édite ce site ?",
@@ -23,6 +32,15 @@ export default {
         legalSection9Content: "Ce site est conçu et développé par {{name}}, développeur web, avec [DC Scaffold](https://tools.djason-chery.dev/fr/scaffold/ \"Découvrir DC Scaffold (nouvel onglet)\"), son outil de création de projets web.",
     },
     en: {
+        legalPages: "Legal pages",
+        legalSummary: "Contents",
+        legalArticle: "Article {{n}}",
+        legalPrint: "Print or save as PDF",
+        legalPrinted: "Printed on",
+        legalProgress: "{{n}} of {{total}}",
+        legalCopy: "Copy the model",
+        legalCopied: "Model copied",
+        legalCopyFailed: "Copy not possible: select the text",
         legalTitle: "Legal Notice",
         legalIntro: "The mandatory information about this website, in accordance with the French law for confidence in the digital economy of June 21, 2004.",
         legalSection1Title: "1. Who publishes this site?",

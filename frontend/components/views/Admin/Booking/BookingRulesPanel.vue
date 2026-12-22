@@ -1,7 +1,7 @@
 <!-- Rules tab of the admin tool Bookings: open or closed, notice, horizon, break between two appointments, gap between two starts
      (one row, a click on a value changes it) -->
 <template>
-    <div class="booking-rules">
+    <div class="booking-rules modal-scroll">
         <EditableTable :items="items" :columns="columns" :show-actions="false" :empty-message="t('loading')" @update="update" />
         <p class="booking-rules__hint text-body-s">{{ t('bookingRulesHint') }}</p>
     </div>
@@ -44,12 +44,29 @@ const update = async ({ field, value }: { field: string, value: any }) => {
 .booking-rules {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--modal-gap);
 }
 
 .booking-rules__hint {
     max-width: 60ch;
     margin: 0;
     color: var(--fg-muted);
+}
+
+/* Long column names on two lines: the table never scrolls sideways */
+.booking-rules :deep(.editable-table-wrapper .editable-table th) {
+    white-space: normal;
+    vertical-align: bottom;
+}
+
+/* Phone and tablet: the whole name of a rule, on two lines when needed */
+@media (max-width: 768px) {
+    .booking-rules :deep(.editable-table-wrapper .editable-table td) {
+        grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    }
+
+    .booking-rules :deep(.editable-table-wrapper .editable-table td::before) {
+        white-space: normal;
+    }
 }
 </style>

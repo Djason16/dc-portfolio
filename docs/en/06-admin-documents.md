@@ -24,6 +24,7 @@ The most useful first:
 | Cards, buttons, groups | `components/views/Admin/Admin.vue` (`TOOLS`, `QUICK`, `GROUPS`; texts `adminGroup*`, `adminHint_*`, `adminTodo*` in `plugins/translations/pages/admin/dashboard.ts`); `AdminTodo.vue` (style `admin-todo.css`) |
 | Projects | `ProjectListModal.vue` (compact rows), `CreateProjectModal.vue` (new and edit), `components/ui/Form/TagPicker.vue` (skills) |
 | Skills | `SkillsModal.vue`, `composables/useSkills.ts`, `server/controllers/SkillsController.ts` |
+| Client reviews | `Reviews/ReviewsModal.vue` (display and Google listing, reviews added), `composables/useReviewsAdmin.ts`, `server/controllers/ReviewsController.ts` |
 | Bookings | `Booking/BookingModal.vue`, three tabs: *Appointments* (the last 30 days and to come, cancel one: the visitor gets an email; an appointment in the video room of the site has a *Join the video room* button until 30 minutes after its end, which opens the host link in a new tab, and its two links in the details), *Kinds* (add, change in place, hide with *Offered*, delete; name and description in French and English, length, mode phone / video / in person, place or link), *Rules* (open or closed, notice in hours, horizon in days, break between two appointments, gap between two starts); `composables/useBookingAdmin.ts`, `server/controllers/Booking*Controller.ts`, tables `dc_booking_types`, `dc_bookings`, `dc_booking_settings` |
 | My video room | `LoungeModal.vue`: the personal video room `/room/` (see The site) open or closed, its address to copy, *Enter my room* (you are its host there); `server/controllers/LoungeController.ts`, tables `dc_lounge*` |
 
@@ -45,7 +46,7 @@ Like an invoicing tool: every quote and invoice is **stored** (table `dc_documen
    - online (Stripe, automatic debit): the client gets *Paiement reçu* at once with the *Download my invoice* button (`/pay-me/?doc=<link of the invoice>&pdf=1`: the same PDF, drawn in their browser, `GET /api/stripe/document-file`), you get *Nouveau paiement*. One PDF engine only: the one of the browser (the server draws none); a sending that failed is done again by the automatic task (`options.mailPending`).
 8. **On its own** (`server/plugins/billing-tasks.ts` → `BillingTasksHelper`: 90 s after the start then every 30 minutes; *Run now*: `POST /api/documents/tasks`, last run: `GET /api/documents/tasks`, kept in `dc_settings.billingTasksLastRun`):
    - the invoices not sent yet are sent again;
-   - once a day from 9 am, in the **time zone of the agenda** (admin → Calendar; `TimeZoneHelper`, `utils/display.ts` `todayIso`: it also sets the date of the documents), the reminders of `ReminderHelper` (templates `ReminderMails.ts`), each one once (`options.reminders`): unpaid invoice on its date then 7 days later; next step of a signed quote 3 days before, on the day then 7 days later (not with the automatic debit, which has its own emails); quote ending soon (3 days before the end) to the client; quote sent and not signed after 7 days, for you.
+   - once a day from 9 am, in the **time zone of the agenda** (admin → Availability; `TimeZoneHelper`, `utils/display.ts` `todayIso`: it also sets the date of the documents), the reminders of `ReminderHelper` (templates `ReminderMails.ts`), each one once (`options.reminders`): unpaid invoice on its date then 7 days later; next step of a signed quote 3 days before, on the day then 7 days later (not with the automatic debit, which has its own emails); quote ending soon (3 days before the end) to the client; quote sent and not signed after 7 days, for you.
    Online, the application must run all the time (it does not sleep at Infomaniak).
 9. **PDF** at any time, downloaded at once (no print window): the sheet of the preview drawn into an A4 PDF, real text that can be selected, in the fonts of the site, in the ink of the site, with the French notices (late penalties, €40 fee for professionals, VAT not applicable when no line has VAT).
 
@@ -114,8 +115,8 @@ its amounts and its payment plan, gets its number when finalized (`CO-2026-0001`
 Its articles are in `components/views/Documents/ContractContainer/` (style `contract-container.css`, the same sheet as the invoices);
 `utils/contractDocument.ts` turns the stored contract into the props of the template.
 
-**Interest rate**: quotes, invoices and contracts use the legal rate of the issue date for the kind of client (admin → Rates,
-one rate per half-year, professional and individual). The editor shows it, and warns when the rate of the half-year is missing;
+**Interest rate**: quotes, invoices and contracts use the legal rate of the issue date (admin → Rates, one rate per half-year), the one of the
+status chosen in “You invoice as” (professional by default), whoever the client is: the law looks at who is owed the money. The editor shows it, and warns when the rate of the half-year is missing;
 the PDF prints the penalties (three times the legal rate). The rate is kept with the document once finalized.
 
 ## 06 bis — Licences of the DC tools (admin → Work → DC licences)
@@ -151,6 +152,29 @@ French reform: receiving e-invoices is mandatory since 2026-09-01, issuing them 
 - **Before B2C e-reporting:** set the VAT regime of the company in Super PDP (franchise: `vat_exemption`), otherwise the platform answers « Le régime de TVA doit être paramétré au niveau de l'entreprise ».
 - **Check a file:** `pip install factur-x` then `facturx-pdfextractxml file.pdf out.xml` and `facturx-xmlcheck out.xml`; full check (PDF/A + Schematron EN 16931 and French rules): Mustang CLI `java -jar Mustang-CLI.jar --action validate --source file.pdf` (Java 11+).
 
+## 06 quater — Google listing (admin → Settings → Google listing)
+
+The hours of the week and the closings of **admin → Availability** can be copied to your Google listing by themselves.
+The site leads: nothing comes back from Google to the site. The hours of the week on Google are replaced by those of the site (one range
+a day); the special hours typed by hand on Google stay. A week without one open day is not sent. Without the two keys of the
+`.env`, all of it is off and the admin only reminds you to make the change on Google. Code: `frontend/server/helpers/GoogleBusinessHelper.ts`.
+
+To do once:
+
+1. **Ask Google for the access**: a listing verified and active for more than 60 days, a Google Cloud project, then the
+   [form](https://support.google.com/business/contact/api_default) (« Application for Basic API Access ») with the account that manages the listing.
+   Accepted = a quota of 300 requests a minute in Google Cloud (0 before).
+2. In this Google Cloud project, enable **My Business Business Information API**.
+3. **OAuth consent screen**: external type, then set it **in production**. Left in « Testing », the access stops after 7 days.
+   Google may show « unverified app »: it is your own site, you can go on.
+4. Create an **OAuth client ID** « Web application » with the return address shown in admin → Settings → Google listing
+   (`https://your-site/api/google-business/callback`).
+5. Put `GOOGLE_BUSINESS_CLIENT_ID` and `GOOGLE_BUSINESS_CLIENT_SECRET` in **admin → Environment** (applied at once).
+6. In **Google listing**: **Link Google**, then choose the listing. An account can manage several: nothing is sent before this choice.
+
+When Google refuses a copy, the change stays saved on the site, a red line shows at the top of the admin and the site tries again
+every 30 minutes. The permission is kept encrypted in the database (`dc_google_business`), with a key made from the client secret.
+
 ## 07 — Changing a template
 
 Edit the components of `components/views/Documents/` freely, but **keep their CSS classes**:
@@ -159,4 +183,4 @@ Their **texts** (labels, notices, articles of the contracts) are changed without
 
 ---
 
-<p align="center"><sub><a href="05-api.md">← 05 — The API</a> &nbsp;·&nbsp; <a href="README.md">Documentation</a> &nbsp;·&nbsp; <a href="07-security.md">07 — Security →</a></sub></p>
+<p align="center"><sub><a href="05-api.md">← 05 — The API</a> &nbsp;·&nbsp; <a href="README.md">Documentation</a> &nbsp;·&nbsp; <a href="07-telegram.md">07 — Telegram and e-mails →</a></sub></p>

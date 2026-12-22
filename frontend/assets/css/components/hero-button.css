@@ -11,6 +11,9 @@
     display: inline-flex;
     align-items: center;
     gap: 1rem;
+    /* A link counts its padding outside its height by default, a button does not: the 44 px of touch screens
+       (touch-targets.css) made the links far taller */
+    box-sizing: border-box;
     width: fit-content;
     padding: 1.05rem 1.9rem;
     border: none;

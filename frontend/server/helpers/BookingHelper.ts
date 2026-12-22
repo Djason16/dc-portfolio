@@ -1,9 +1,10 @@
+import { isOverrideOn } from '~/utils/availability'
 import { DatabaseHelper } from '../utils/DatabaseHelper'
 
 /*
  * Free slots of the booking page, worked out from what the admin already sets elsewhere:
- *   the week (admin > Calendar: dc_calendar_settings, hours in the owner's zone), minus the holidays (dc_unavailability),
- *   minus everything while the manual status is busy or unavailable (dc_availability_override),
+ *   the week (admin > Availability: dc_calendar_settings, hours in the owner's zone), minus the holidays (dc_unavailability),
+ *   minus the days until the end of a manual status busy or unavailable (dc_availability_override),
  *   minus the bookings already made (with a free time around each one), never too soon (notice) nor too far (horizon).
  *
  *   const slots = await BookingHelper.freeSlots(type, from, to)   ['2026-11-20T09:00:00.000Z', ...]
@@ -86,10 +87,6 @@ export const BookingHelper = {
         const end = Math.min(toMs, now + rules.horizonDays * DAY)
         if (!rules.enabled || !(duration > 0) || start >= end) return []
 
-        // The manual status of the admin wins: busy or unavailable, nothing can be booked while it is on
-        const override = await DatabaseHelper.fetchOne('SELECT enabled, status FROM dc_availability_override LIMIT 1')
-        if (override?.enabled && override.status !== 'available') return []
-
         const calendar = await DatabaseHelper.fetchOne('SELECT timezone, schedule FROM dc_calendar_settings LIMIT 1')
         if (!calendar) return []
         const zone = validZone(calendar.timezone) ?? 'Europe/Paris'
@@ -97,6 +94,9 @@ export const BookingHelper = {
 
         const firstDay = dateIn(start, zone), lastDay = dateIn(end, zone)
         const holidays = await DatabaseHelper.fetchAll('SELECT start_date, end_date FROM dc_unavailability WHERE end_date >= ? AND start_date <= ?', [firstDay, lastDay])
+        // The manual status of the admin, busy or unavailable: nothing can be booked until the end of its last day (no last day: nothing at all)
+        const override = await DatabaseHelper.fetchOne('SELECT enabled, status, until_date FROM dc_availability_override LIMIT 1')
+        const isForced = (day: string) => Boolean(override) && override!.status !== 'available' && isOverrideOn({ enabled: override!.enabled, untilDate: override!.until_date }, day)
         const isHoliday = (day: string) => holidays.some(p => String(p.start_date).slice(0, 10) <= day && String(p.end_date).slice(0, 10) >= day)
 
         // Bookings around the range, each one widened by the free time kept before and after it
@@ -109,7 +109,7 @@ export const BookingHelper = {
         for (let day = firstDay; day <= lastDay; day = nextDate(day)) {
             const hours = schedule[String(new Date(`${day}T12:00:00Z`).getUTCDay())]
             const open = minutesOf(hours?.start), close = minutesOf(hours?.end)
-            if (open === null || close === null || close <= open || isHoliday(day)) continue
+            if (open === null || close === null || close <= open || isHoliday(day) || isForced(day)) continue
             const dayEnd = zonedToUtc(day, hours!.end!, zone)
             for (let at = zonedToUtc(day, hours!.start!, zone); at + length <= dayEnd; at += step) {
                 if (at < start || at >= end) continue

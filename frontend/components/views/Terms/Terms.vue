@@ -1,12 +1,12 @@
 <!-- Content of the terms and conditions page (texts: plugins/translations/pages/terms.js) -->
 <template>
-    <OtherSectionLayout pageTitleKey="termsTitle" pageSubtitleKey="termsIntro" :sections="termsSections" :dynamicData="providerInfo" />
+    <LegalLayout pageTitleKey="termsTitle" pageSubtitleKey="termsIntro" :sections="termsSections" :dynamicData="providerInfo" />
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSite } from '@/composables/useSite'
-import OtherSectionLayout from '@/components/ui/SectionLayout/OtherSectionLayout.vue'
+import LegalLayout from '@/components/ui/SectionLayout/LegalLayout.vue'
 
 const site = useSite()
 

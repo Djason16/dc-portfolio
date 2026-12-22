@@ -1,33 +1,34 @@
-<!-- Titles and texts of a page (translation keys), numbered, with clickable emails, phone numbers and links -->
+<!-- Titles and texts of a page (translation keys) with clickable emails, phone numbers and links: two columns split by a thin line, like
+     the services of the home page, an icon in its mint square for each (utils/sectionIcons.ts). Legal pages: LegalLayout.vue -->
 <template>
-    <ol class="custom-list">
-        <li v-for="(item, i) in items" :key="item.titleKey" v-reveal class="custom-list__item">
-            <div class="custom-list__head">
-                <span class="custom-list__number eyebrow">{{ padIndex(i) }}</span>
-                <component :is="titleTag" class="custom-list__title text-display-s">
+    <ul v-if="items.length" class="custom-list">
+        <li v-for="(item, i) in items" :key="item.titleKey" v-reveal class="custom-list__item" :style="{ '--reveal-delay': `calc(var(--reveal-stagger) * ${i % 2})` }">
+            <span class="custom-list__icon" aria-hidden="true"><i :class="sectionIcon(item.titleKey)"></i></span>
+            <div>
+                <component :is="titleTag" class="custom-list__title text-display-xs">
                     <span v-html="processText(withoutNumber(t(item.titleKey, item.dynamicData || dynamicData)), item.dynamicData || dynamicData)"></span>
                 </component>
+                <p class="custom-list__content text-body">
+                    <span v-html="processText(t(item.contentKey, item.dynamicData || dynamicData), item.dynamicData || dynamicData)"></span>
+                </p>
             </div>
-
-            <p class="custom-list__content text-body">
-                <span v-html="processText(t(item.contentKey, item.dynamicData || dynamicData), item.dynamicData || dynamicData)"></span>
-            </p>
         </li>
-    </ol>
+    </ul>
 </template>
 
 <script setup lang="ts">
 import type { PropType } from 'vue'
-import { padIndex } from '@/utils/display'
 import { useLang } from '@/composables/useLang'
+import { keepTogether } from '@/utils/display'
+import { sectionIcon } from '@/utils/sectionIcons'
 import { linkify } from '@/utils/text'
 
 const lang = useLang()
 const { getTranslation: t } = lang
 // Texts with clickable emails, phone numbers and links (utils/text.js)
 const processText = (txt: string, vars?: Record<string, string>) => linkify(txt, vars, lang.getTranslation)
-// "4. Title" -> "Title": the list already numbers its items
-const withoutNumber = (txt: unknown) => String(txt ?? '').replace(/^\s*\d+\s*[.)-]\s*/, '')
+// "4. Title" -> "Title"
+const withoutNumber = (txt: unknown) => keepTogether(String(txt ?? '').replace(/^\s*\d+\s*[.)-]\s*/, ''))
 
 defineProps({
     // { titleKey, contentKey, dynamicData? }

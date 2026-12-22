@@ -1,11 +1,11 @@
 <!-- Online payment with Stripe Checkout: a one-time payment or a 12-month subscription (web development);
      opened from the payment link of a quote or an invoice (?doc=...): that document and its amount (PayDocument) -->
 <template>
-    <OtherSectionLayout pageTitleKey="payMeTitle" pageSubtitleKey="payMeIntro" :sections="payMeSections"
+    <OtherSectionLayout pageTitleKey="payMeTitle" pageSubtitleKey="payMeIntro" :guide="PAY_GUIDE"
         :dynamicData="{ name: site.name, email: site.email, phone: site.phone, refundPolicyUrl: '/refund-policy' }">
         <template #custom-content>
             <PayDocument v-if="docToken" v-reveal :token="docToken" :auto-pdf="route.query.pdf === '1'" class="stripe-payment-form" />
-            <div v-else v-reveal class="stripe-payment-form">
+            <div v-else v-reveal class="stripe-payment-form page-form">
                 <!-- One-time payment or annual plan: the form changes with a fade and a short rise -->
                 <Transition name="swap" mode="out-in">
                     <div :key="mode">
@@ -35,7 +35,7 @@
                     </div>
                 </Transition>
 
-                <MessageBox :message="translatedMessage" />
+                <MessageBox :message="translatedMessage" margin="var(--flow-title) 0 0" />
 
                 <!-- A consumer can withdraw online (art. L.221-21 of the French Consumer Code) -->
                 <p class="pay-withdrawal text-body-s">
@@ -58,6 +58,7 @@ import { useMessage } from '@/composables/useMessage'
 import { useSite } from '@/composables/useSite'
 import { api } from '@/utils/api'
 import { withTrailingSlash } from '@/utils/pathHelpers'
+import { PAY_GUIDE } from '@/utils/pageGuides'
 
 const lang = useLang()
 const { getTranslation: t } = lang
@@ -154,7 +155,6 @@ const startCheckout = async () => {
     }, 1000)
 }
 
-const payMeSections = Array.from({ length: 10 }, (_, i) => ({ titleKey: `payMeSection${i + 1}Title`, contentKey: `payMeSection${i + 1}Content` }))
 </script>
 
 <style scoped>
@@ -164,19 +164,15 @@ const payMeSections = Array.from({ length: 10 }, (_, i) => ({ titleKey: `payMeSe
     margin-top: 2rem
 }
 
-/* Label above its field (FormInput), like the forms of the admin */
+/* Label above its field (FormInput); its gaps: page-form.css */
 .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
     max-width: 480px;
-    margin-bottom: 1.5rem;
 }
 
 /* Annual plan: the amount of each month, on a mint mark */
 .pay-monthly {
     max-width: 480px;
-    margin: 0.5rem 0 2rem;
+    margin: 0 0 var(--flow-title);
     padding: 0.9rem 1.1rem;
     border-left: 2px solid var(--accent);
     background: var(--panel);
@@ -185,7 +181,7 @@ const payMeSections = Array.from({ length: 10 }, (_, i) => ({ titleKey: `payMeSe
 
 /* Link to the online withdrawal, under the form */
 .pay-withdrawal {
-    margin: 2rem 0 0;
+    margin: var(--flow-title) 0 0;
     color: var(--fg-muted);
 }
 

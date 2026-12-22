@@ -35,7 +35,7 @@ type Connection = ReturnType<typeof mysql.createConnection>
 // SHA-256 of the key of DC Sentinel (BACKUP_KEY_SHA256, read at build time or when the server starts), null when it is
 // missing or not 64 hexadecimal characters: backup off
 const keyHash = (): Buffer | null => {
-    const hex = String(useRuntimeConfig().backupKeySha256 || process.env.BACKUP_KEY_SHA256 || '').trim().toLowerCase()
+    const hex = String(useLiveConfig().backupKeySha256 || process.env.BACKUP_KEY_SHA256 || '').trim().toLowerCase()
     return /^[0-9a-f]{64}$/.test(hex) ? Buffer.from(hex, 'hex') : null
 }
 
@@ -116,7 +116,7 @@ export const BackupHelper = {
 
     /** Full SQL dump of the database, compressed with gzip (built in memory: the database of the site stays small). */
     async dumpGzip(): Promise<{ database: string, gzip: Buffer }> {
-        const { db: settings } = useRuntimeConfig()
+        const { db: settings } = useLiveConfig()
         if (!settings.host) throw new Error('MySQL is not configured: set DB_HOST, DB_NAME, DB_USER and DB_PASS in the .env file')
         const connection = mysql.createConnection({
             host: settings.host,

@@ -1,6 +1,6 @@
 import type { City, CityContext, CityPage, CitySection } from './cityTypes'
 import { buildFaq } from './cityFaq'
-import { sectorAdvice, sectorIcon, sectorTitle, topSectors } from './citySectors'
+import { sectorAdvice, sectorIcon, sectorShortTitle, topSectors } from './citySectors'
 import { formatKm, hashOf, isBase, meetsInPerson, pick, shuffle, wordsOf } from './cityText'
 import { COMPANIES, ECONOMY_TITLE, H1, LEAD, POPULATION, SECTORS_INTRO, SECTORS_LINE, SECTORS_TITLE, SOURCE } from './cityVariantsIntro'
 import { METHOD, METHOD_TITLE, OFFER, OFFER_TITLE, SERVICES, TRAVEL, TRAVEL_TITLE } from './cityVariantsWork'
@@ -42,7 +42,7 @@ export const buildCityPage = (city: City, context: CityContext, owner: string): 
         id: 'sectors',
         title: text('sectors-title', SECTORS_TITLE),
         paragraphs: [text('sectors-intro', SECTORS_INTRO)].filter(Boolean),
-        items: top.map(sector => ({ title: sectorTitle(sector.section), icon: sectorIcon(sector.section), text: sectorAdvice(sector.section, hashOf(`${slug}:advice:${sector.section}`), w.at) })),
+        items: top.map(sector => ({ title: sectorShortTitle(sector.section), icon: sectorIcon(sector.section), text: sectorAdvice(sector.section, hashOf(`${slug}:advice:${sector.section}`), w.at) })),
     } : null
 
     // Four of the services, in an order of this city, each in one of its wordings

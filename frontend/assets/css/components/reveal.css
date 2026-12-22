@@ -13,6 +13,8 @@
  *   v-reveal="'index'"  a row of an editorial index: its number fades in, its big name rises from behind the
  *                       line of the row, then its text fades in and its arrow slides forward (the tools); 'wipe': their header
  *   v-reveal="'unfold'" a card unfolding from its top edge (the skills)
+ *   v-reveal="'stars'"  a review laid down on the page: its stars light up one by one, then its words and its name; 'settle': the
+ *                       header and the foot of the reviews
  *   v-reveal="'meet-left'" / "'meet-right'" two sides coming together (the FAQ)
  * Each section of the home page has its own, so the page never feels the same from top to bottom.
  * Lists set --reveal-delay on their items to come one after the other. Once wholly out of

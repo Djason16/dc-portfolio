@@ -103,7 +103,7 @@ export const PayLinkHelper = {
         const doc = await payableOf(token)
         if (!doc) return null
         const { autopay, ...options } = doc.options || {}
-        const { bankIban, bankBic } = useRuntimeConfig()
+        const { bankIban, bankBic } = useLiveConfig()
         return { document: { ...doc, options }, bank: { iban: bankIban || null, bic: bankBic || null } }
     },
 
@@ -117,9 +117,10 @@ export const PayLinkHelper = {
         const owed = (invoice: Document) => { const { paid, remaining } = paymentState(invoice, invoice.netToPay); return agreedNext(invoice, paid)?.amount ?? remaining }
         if (doc.type === 'invoice') {
             // A schedule agreed since: every installment shown (paid, now, later), the one of now to pay, what is left in all
+            // (one installment only, a new due date: shown as a plain invoice)
             const { paid, remaining } = paymentState(doc, doc.netToPay)
             const schedule = agreedScheduleOf(doc), next = agreedNext(doc, paid)
-            if (schedule && next) {
+            if (schedule && next && schedule.steps.length > 1) {
                 const count = schedule.steps.length
                 const steps = schedule.steps.map((s, i) => ({ key: `agreed-${i + 1}`, kind: 'installment', label: `${i + 1}/${count}`, amount: round2(s.amount), dueDate: s.date, paid: i + 1 < next.index }))
                 return { ...base, amount: next.amount, remaining, step: `agreed-${next.index}`, stepKind: 'installment', steps, canAutopay: false, autopay: null }

@@ -1,0 +1,67 @@
+/* Ribbon of figures: thin rules drawing from the left, the figures counting up */
+.sheet__ribbon {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    margin: 3.5rem 0 0;
+    border-block: 1px solid var(--line);
+}
+
+/* Label, figure and note on the rows of the ribbon (subgrid): the figures and the notes stay face to face */
+.sheet__fact {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    gap: 0.4rem;
+    padding: 1.75rem 1.5rem;
+    border-left: 1px solid var(--line);
+    animation: sheet-rise var(--reveal-duration) var(--ease) both;
+    animation-delay: calc(0.6s + var(--i) * var(--reveal-stagger));
+}
+
+.sheet__fact:first-child {
+    border-left: none;
+    padding-left: 0;
+}
+
+.sheet__fact dd {
+    margin: 0;
+}
+
+/* On two lines, a label starts at the same height as the others */
+.sheet__fact-label {
+    display: flex;
+    align-items: flex-start;
+}
+
+/* Narrow columns: smaller figures, each one on a single line */
+@media (max-width: 1200px) {
+    .sheet__fact .text-display-m {
+        font-size: calc(var(--font-display-m) * 0.8);
+    }
+}
+
+@media (max-width: 600px) {
+    .sheet__fact,
+    .sheet__fact:first-child {
+        padding: 1.25rem 0;
+        border-left: none;
+        border-top: 1px solid var(--line);
+    }
+
+    .sheet__fact:first-child {
+        border-top: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .sheet__ribbon {
+        margin-top: 2.25rem;
+    }
+}
+
+/* Computer: titles of the cards on one line, no hole above their text */
+@media (min-width: 1025px) {
+    .sheet__item h3 {
+        font-size: clamp(0.78rem, 1.02vw, 1rem);
+    }
+}

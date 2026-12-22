@@ -16,9 +16,8 @@
             </ul>
         </nav>
 
-        <section v-for="(section, s) in page.sections" :id="`part-${section.id}`" :key="section.id" class="sheet__part" :aria-labelledby="`sheet-${section.id}`">
+        <section v-for="section in page.sections" :id="`part-${section.id}`" :key="section.id" class="sheet__part" :aria-labelledby="`sheet-${section.id}`">
             <div v-reveal class="sheet__side">
-                <span class="sheet__number text-numeral" aria-hidden="true">{{ padIndex(s) }}</span>
                 <span class="eyebrow"><i :class="[sectionIcon(section.id), 'sheet__icon', 'text-normal']" aria-hidden="true"></i>{{ t(`citySection_${section.id}`) }}</span>
             </div>
             <div v-reveal="'group'" class="sheet__body">
@@ -49,17 +48,16 @@
 
         <section id="part-faq" v-reveal class="sheet__part" aria-labelledby="sheet-faq">
             <div class="sheet__side">
-                <span class="sheet__number text-numeral" aria-hidden="true">?</span>
                 <span class="eyebrow"><i class="fa-solid fa-circle-question sheet__icon text-normal" aria-hidden="true"></i>{{ t('citySection_faq') }}</span>
             </div>
             <div class="sheet__body">
                 <h2 id="sheet-faq" class="text-display-m">{{ page.faqTitle }}</h2>
-                <FaqList :items="page.faq" id-prefix="sheet-faq" />
+                <CityFaq :items="page.faq" />
             </div>
         </section>
 
         <section v-reveal class="sheet__cta" aria-labelledby="sheet-cta">
-            <h2 id="sheet-cta" class="text-display-l">{{ page.ctaTitle }}</h2>
+            <h2 id="sheet-cta" class="text-display-l">{{ keepTogether(page.ctaTitle) }}</h2>
             <p class="text-body-l">{{ page.ctaText }}</p>
             <div class="sheet__actions"><slot name="actions" /></div>
         </section>
@@ -71,14 +69,14 @@ import './city-sheet.css'
 import './city-extras.css'
 import type { PropType } from 'vue'
 import { computed } from 'vue'
-import FaqList from '@/components/ui/Faq/FaqList.vue'
 import CityBars from './CityBars.vue'
+import CityFaq from './CityFaq.vue'
 import CityNearby from './CityNearby.vue'
 import CitySheetHero from './CitySheetHero.vue'
 import CityTrip from './CityTrip.vue'
 import { useLang } from '@/composables/useLang'
-import { padIndex } from '@/utils/display'
-import { isBase, keepTogether, meetsInPerson } from '@/utils/cities/cityText'
+import { keepTogether } from '@/utils/display'
+import { isBase, meetsInPerson } from '@/utils/cities/cityText'
 import type { City, CityPage } from '@/utils/cities/cityTypes'
 
 const props = defineProps({

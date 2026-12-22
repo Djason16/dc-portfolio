@@ -2,7 +2,7 @@
 .einvoice {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: var(--modal-gap);
 }
 
 .einvoice__muted { color: var(--fg-muted); margin: 0; }
@@ -37,15 +37,14 @@
 .einvoice__mode span { display: flex; flex-direction: column; gap: 0.25rem; }
 .einvoice__mode small { color: var(--fg-muted); }
 
-.einvoice__form,
-.einvoice .form-group {
+.einvoice__form {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--modal-gap);
 }
 
-.einvoice .form-group { gap: 0.4rem; flex: 1; min-width: 0; }
-.einvoice .row-group { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+.einvoice .form-group { flex: 1; min-width: 0; }
+.einvoice .row-group { display: flex; gap: var(--modal-gap) 1.25rem; flex-wrap: wrap; }
 .einvoice .row-group > .form-group { flex: 1 1 12rem; }
 
 .einvoice__list {

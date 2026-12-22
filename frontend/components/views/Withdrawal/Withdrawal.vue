@@ -1,9 +1,9 @@
 <!-- Online withdrawal of a consumer (art. L.221-21 of the French Consumer Code, since 19 June 2026): a short form sent to
 /api/withdrawals (an acknowledgement by email at once), then the rules and the model withdrawal form (texts: plugins/translations/pages/withdrawal.js) -->
 <template>
-    <OtherSectionLayout pageTitleKey="withdrawalTitle" pageSubtitleKey="withdrawalPageIntro" :sections="sections" :dynamicData="providerInfo">
+    <LegalLayout pageTitleKey="withdrawalTitle" pageSubtitleKey="withdrawalPageIntro" :sections="sections" :dynamicData="providerInfo">
         <template #custom-content>
-            <div v-reveal class="withdrawal-form">
+            <div class="withdrawal-form page-form">
                 <Transition name="swap" mode="out-in">
                     <!-- Sent: what happens now -->
                     <div v-if="sent" key="sent" class="withdrawal-form__done">
@@ -26,10 +26,10 @@
                     </form>
                 </Transition>
 
-                <MessageBox :message="translatedMessage" />
+                <MessageBox :message="translatedMessage" margin="var(--flow-title) 0 0" />
             </div>
         </template>
-    </OtherSectionLayout>
+    </LegalLayout>
 </template>
 
 <script setup lang="ts">
@@ -37,7 +37,7 @@ import { computed, reactive, ref } from 'vue'
 import HeroButton from '@/components/ui/Button/HeroButton.vue'
 import FormInput from '@/components/ui/Form/FormInput.vue'
 import MessageBox from '@/components/ui/Message/MessageBox.vue'
-import OtherSectionLayout from '@/components/ui/SectionLayout/OtherSectionLayout.vue'
+import LegalLayout from '@/components/ui/SectionLayout/LegalLayout.vue'
 import { useLang } from '@/composables/useLang'
 import { useMessage } from '@/composables/useMessage'
 import { useSite } from '@/composables/useSite'
@@ -88,17 +88,9 @@ const sections = Array.from({ length: 4 }, (_, i) => ({ titleKey: `withdrawalSec
     max-width: 520px;
 }
 
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
-}
-
 /* Long text: the same line under the text as the other fields */
 .withdrawal-form__message {
     width: 100%;
-    padding: 0.6rem 0;
     box-sizing: border-box;
     border: none;
     border-bottom: 1px solid var(--field-line);

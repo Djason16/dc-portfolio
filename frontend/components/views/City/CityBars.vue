@@ -4,7 +4,7 @@
     <dl v-if="sectors.length > 1" class="city-bars" :aria-label="label">
         <div v-for="(sector, i) in sectors" :key="sector.section" v-reveal="'bar'" class="city-bars__row"
             :style="{ '--part': sector.count / max, '--reveal-delay': `calc(var(--reveal-stagger) * ${i})` }">
-            <dt class="city-bars__name text-label"><i :class="[sectorIcon(sector.section), 'sheet__icon']" aria-hidden="true"></i>{{ sectorTitle(sector.section) }}</dt>
+            <dt class="city-bars__name text-label"><i :class="[sectorIcon(sector.section), 'sheet__icon']" aria-hidden="true"></i>{{ sectorShortTitle(sector.section) }}</dt>
             <dd class="city-bars__track" aria-hidden="true"><span class="city-bars__fill"></span></dd>
             <dd class="city-bars__count text-display-xs"><CityCounter :value="formatNumber(sector.count)" /></dd>
         </div>
@@ -15,7 +15,7 @@
 import type { PropType } from 'vue'
 import { computed } from 'vue'
 import CityCounter from './CityCounter.vue'
-import { sectorIcon, sectorTitle, topSectors } from '@/utils/cities/citySectors'
+import { sectorIcon, sectorShortTitle, topSectors } from '@/utils/cities/citySectors'
 import { formatNumber } from '@/utils/cities/cityText'
 import type { City } from '@/utils/cities/cityTypes'
 

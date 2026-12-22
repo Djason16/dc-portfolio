@@ -2,41 +2,44 @@
     <!-- Skills added from the admin: shown on the home page in their group, and offered for the projects.
          A short form on top adds one; the table below changes (click a cell) or deletes them. -->
     <TableModal :show="show" :title="t('skillsAdminTitle')" max-width="1200px" @close="emit('close')">
-        <!-- A new skill: its name and group, its two descriptions, then the button -->
-        <section class="skill-add">
-            <p class="eyebrow">{{ t('skillAddTitle') }}</p>
-            <form class="skill-add__form" @submit.prevent="add">
-                <div class="form-group">
-                    <label for="skill-name">{{ t('skillName') }}</label>
-                    <input id="skill-name" v-model="form.name" type="text" required maxlength="120" />
-                </div>
-                <div class="form-group">
-                    <label for="skill-group">{{ t('skillGroup') }}</label>
-                    <select id="skill-group" v-model="form.group_id">
-                        <option v-for="g in groupOptions" :key="g.value" :value="g.value">{{ g.label }}</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="skill-fr">{{ t('skillDescriptionFr') }}</label>
-                    <input id="skill-fr" v-model="form.description_fr" type="text" />
-                </div>
-                <!-- Filled from the French a moment after typing (MyMemory), still editable -->
-                <div class="form-group">
-                    <label for="skill-en">{{ t('skillDescriptionEn') }}
-                        <span v-if="auto.status.description_fr" class="auto-translate">{{ t(auto.status.description_fr === 'done' ? 'translateDone' : 'translating') }}</span></label>
-                    <input id="skill-en" v-model="form.description_en" type="text" />
-                </div>
-                <div class="skill-add__end">
-                    <HeroButton type="submit" primary iconClass="fas fa-plus" :label="t('skillAdd')" :disabled="saving" />
-                    <p class="skill-add__hint text-body-s">{{ t('skillsAdminHint') }}</p>
-                </div>
-            </form>
-        </section>
+        <!-- The form and the table scroll together, the button stays -->
+        <div class="skills-admin modal-scroll">
+            <!-- A new skill: its name and group, its two descriptions, then the button -->
+            <section class="skill-add">
+                <p class="eyebrow">{{ t('skillAddTitle') }}</p>
+                <form class="skill-add__form" @submit.prevent="add">
+                    <div class="form-group">
+                        <label for="skill-name">{{ t('skillName') }}</label>
+                        <input id="skill-name" v-model="form.name" type="text" required maxlength="120" />
+                    </div>
+                    <div class="form-group">
+                        <label for="skill-group">{{ t('skillGroup') }}</label>
+                        <select id="skill-group" v-model="form.group_id">
+                            <option v-for="g in groupOptions" :key="g.value" :value="g.value">{{ g.label }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="skill-fr">{{ t('skillDescriptionFr') }}</label>
+                        <input id="skill-fr" v-model="form.description_fr" type="text" />
+                    </div>
+                    <!-- Filled from the French a moment after typing (MyMemory), still editable -->
+                    <div class="form-group">
+                        <label for="skill-en">{{ t('skillDescriptionEn') }}
+                            <span v-if="auto.status.description_fr" class="auto-translate">{{ t(auto.status.description_fr === 'done' ? 'translateDone' : 'translating') }}</span></label>
+                        <input id="skill-en" v-model="form.description_en" type="text" />
+                    </div>
+                    <div class="skill-add__end">
+                        <HeroButton type="submit" primary iconClass="fas fa-plus" :label="t('skillAdd')" :disabled="saving" />
+                        <p class="skill-add__hint text-body-s">{{ t('skillsAdminHint') }}</p>
+                    </div>
+                </form>
+            </section>
 
-        <!-- The skills added: changed in place (click a value), or deleted -->
-        <p class="skill-list__title eyebrow">{{ t('skillsAddedTitle') }} · {{ customSkills.length }}</p>
-        <EditableTable :items="customSkills" :columns="columns" :actions-label="t('actions')" :delete-label="t('delete')"
-            :empty-message="t('skillsNone')" @update="handleUpdate" @delete="remove" />
+            <!-- The skills added: changed in place (click a value), or deleted -->
+            <p class="skill-list__title eyebrow">{{ t('skillsAddedTitle') }} · {{ customSkills.length }}</p>
+            <EditableTable :items="customSkills" :columns="columns" :actions-label="t('actions')" :delete-label="t('delete')"
+                :empty-message="t('skillsNone')" @update="handleUpdate" @delete="remove" />
+        </div>
     </TableModal>
 </template>
 
@@ -99,12 +102,18 @@ watch(() => props.show, open => open && fetchSkills(), { immediate: true })
 </script>
 
 <style scoped>
+.skills-admin {
+    display: flex;
+    flex-direction: column;
+    gap: var(--modal-gap);
+}
+
 /* The form: two fields per line on a computer, one on a phone; the button and the hint under them */
 .skill-add {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    padding-bottom: 1.75rem;
+    padding-bottom: var(--modal-gap);
     border-bottom: 1px solid var(--line);
 }
 
@@ -116,7 +125,7 @@ watch(() => props.show, open => open && fetchSkills(), { immediate: true })
 .skill-add__form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem 1.5rem;
+    gap: var(--modal-gap) 1.5rem;
 }
 
 .skill-add__form .form-group {
@@ -140,10 +149,6 @@ watch(() => props.show, open => open && fetchSkills(), { immediate: true })
 .skill-add .auto-translate {
     margin-left: 0.5rem;
     color: var(--accent);
-}
-
-.skill-list__title {
-    margin-top: 0.5rem;
 }
 
 @media (max-width: 600px) {

@@ -22,7 +22,7 @@
         </div>
 
         <div class="hero__bar text-label">
-            <!-- Availability of the moment (admin > Calendar / Unavailability) -->
+            <!-- Availability of the moment (admin > Availability) -->
             <p class="hero__status" role="status" aria-live="polite">
                 <span class="hero__dot" :class="`is-${currentAvailability}`" aria-hidden="true"></span>
                 {{ t(currentAvailability) }}

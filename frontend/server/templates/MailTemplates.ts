@@ -1,4 +1,4 @@
-import { formatDate } from '~/utils/formatDate'
+import { addDays, closingText, dayText, isClosedOn } from '~/utils/availability'
 import { whatsappNumberOf } from '~/utils/socialNetworks'
 import { MailLayout } from './MailLayout'
 
@@ -6,7 +6,7 @@ import { MailLayout } from './MailLayout'
  * HTML of the emails of the site, sent with MailHelper.send():
  *   MailTemplates.otp({ code, adminName, locale, config })                                       login code
  *   MailTemplates.passwordReset({ userEmail, link, adminName, locale, config })                  forgotten password (link)
- *   MailTemplates.agenda({ timezone, schedule, unavailability, ..., adminName, locale, config, settings })  weekly schedule (settings: SettingsHelper.all())
+ *   MailTemplates.agenda({ timezone, schedule, today, closings, ..., adminName, locale, config, settings })  next 7 days, closings taken out (settings: SettingsHelper.all())
  * Every email uses the same shell, styles and colors (MailLayout.js).
  */
 
@@ -79,8 +79,8 @@ const renderPasswordResetEmail = ({ userEmail, link, adminName = 'Admin', locale
     })
 }
 
-// Agenda email — sent to active clients with the current weekly schedule (frequency may vary, not always Monday)
-const renderAgendaEmail = ({ timezone, schedule, unavailability = [], isCurrentlyUnavailable = false, availabilityStatus = 'available', hasOverride = false, message = '', adminName = 'Admin', locale = 'fr', config, settings = {} }: { timezone: string, schedule: Record<string, any>[], unavailability?: { start_date: string, end_date: string }[], isCurrentlyUnavailable?: boolean, availabilityStatus?: string, hasOverride?: boolean, message?: string, adminName?: string, locale?: string, config: Record<string, any>, settings?: Record<string, any> }) => {
+// Agenda email — sent to active clients with the schedule of the next 7 days, dated, closed on the days of a closing (frequency may vary, not always Monday)
+const renderAgendaEmail = ({ timezone, schedule, today, closings = [], isCurrentlyUnavailable = false, availabilityStatus = 'available', hasOverride = false, message = '', adminName = 'Admin', locale = 'fr', config, settings = {} }: { timezone: string, schedule: Record<string, any>[], today: string, closings?: Record<string, any>[], isCurrentlyUnavailable?: boolean, availabilityStatus?: string, hasOverride?: boolean, message?: string, adminName?: string, locale?: string, config: Record<string, any>, settings?: Record<string, any> }) => {
   const TEXT = {
     fr: {
       title: 'Mon planning de la semaine',
@@ -93,13 +93,15 @@ const renderAgendaEmail = ({ timezone, schedule, unavailability = [], isCurrentl
       instructionOverrideBusy: "Je reste disponible sur les horaires ci-dessus, mais pensez à me relancer si vous n'avez pas de retour rapidement.",
       regards: 'À bientôt',
       siteNote: `Envoyé depuis mon site ${config.public.frontendDomain}`,
-      days: { 0: 'Dimanche', 1: 'Lundi', 2: 'Mardi', 3: 'Mercredi', 4: 'Jeudi', 5: 'Vendredi', 6: 'Samedi' },
       closed: 'Fermé',
       unavailableIcon: '!',
       busyIcon: '~',
       // Dated unavailability (real absence period, e.g. vacation)
       unavailableTitleDated: "Indisponible cette semaine",
-      unavailableRange: (start: string, end: string) => `Du ${start} au ${end} inclus`,
+      closingToday: "Aujourd'hui",
+      closingUntil: "Jusqu'au {{end}} inclus",
+      closingDay: "Le {{day}}",
+      closingRange: "Du {{start}} au {{end}} inclus",
       unavailableNoteDated: "Je vous recontacterai dès que possible dès mon retour.",
       // Manual override (point-in-time status only, no dates, no schedule)
       unavailableTitleOverride: "Indisponible pour le moment",
@@ -118,13 +120,15 @@ const renderAgendaEmail = ({ timezone, schedule, unavailability = [], isCurrentl
       instructionOverrideBusy: "I'm still available during the hours above, but feel free to follow up if you don't hear back quickly.",
       regards: 'Cheers',
       siteNote: `Sent from my site ${config.public.frontendDomain}`,
-      days: { 0: 'Sunday', 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday' },
       closed: 'Closed',
       unavailableIcon: '!',
       busyIcon: '~',
       // Dated unavailability (real absence period, e.g. vacation)
       unavailableTitleDated: "Unavailable this week",
-      unavailableRange: (start: string, end: string) => `From ${start} to ${end} (inclusive)`,
+      closingToday: "Today",
+      closingUntil: "Until {{end}} included",
+      closingDay: "{{day}}",
+      closingRange: "From {{start}} to {{end}} included",
       unavailableNoteDated: "I'll get back to you as soon as I'm back.",
       // Manual override (point-in-time status only, no dates, no schedule)
       unavailableTitleOverride: "Unavailable right now",
@@ -136,7 +140,7 @@ const renderAgendaEmail = ({ timezone, schedule, unavailability = [], isCurrentl
 
   const t = TEXT[locale as keyof typeof TEXT] || TEXT.fr
   const isBusy = availabilityStatus === 'busy'
-  const hasDatedUnavailability = unavailability.length > 0
+  const hasDatedUnavailability = isClosedOn(closings, today)
 
   // Builds today's date label — e.g. "Samedi 22 août 2026" / "Saturday, August 22, 2026"
   const localeCode = locale === 'en' ? 'en-US' : 'fr-FR'
@@ -155,12 +159,14 @@ const renderAgendaEmail = ({ timezone, schedule, unavailability = [], isCurrentl
   else if (isCurrentlyUnavailable && hasDatedUnavailability) instruction = t.instructionDatedUnavailable
   else if (isBusy) instruction = t.instructionOverrideBusy
 
-  // Builds the weekly schedule rows
-  const scheduleRows = Object.keys(t.days).map(i => {
-    const day = (schedule as unknown as Record<string, { start: string, end: string } | null> | undefined)?.[i]
+  // Builds the rows of the next 7 days, today first: each with its date, closed on the days of a closing
+  const scheduleRows = Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(today, i)
+    const day = isClosedOn(closings, date) ? null : schedule?.[new Date(`${date}T12:00:00Z`).getUTCDay()]
+    const label = dayText(date, locale)
     return `
       <tr>
-        <td class="schedule-day">${(t.days as Record<string, string>)[i]}</td>
+        <td class="schedule-day">${label.charAt(0).toUpperCase() + label.slice(1)}</td>
         <td class="${day ? 'schedule-hours' : 'schedule-closed'}">${day ? `${day.start} - ${day.end}` : t.closed}</td>
       </tr>`
   }).join('')
@@ -181,6 +187,13 @@ const renderAgendaEmail = ({ timezone, schedule, unavailability = [], isCurrentl
       <p class="unavailable-note">${t.busyNote}</p>
     </div>` : ''
 
+  // Dates of the closings, one line each
+  const closingDates = closings.map(closing => {
+    const { key, values } = closingText(closing, today, locale)
+    const text = Object.entries(values).reduce((line, [name, value]) => line.replace(`{{${name}}}`, value), String(t[key as keyof typeof t]))
+    return `<p class="unavailable-dates">${text}</p>`
+  }).join('')
+
   // Builds unavailability banner — two distinct cases depending on whether it's a dated absence or a status override
   let unavailabilityBlock = ''
   if (isCurrentlyUnavailable && hasOverride) {
@@ -197,7 +210,7 @@ const renderAgendaEmail = ({ timezone, schedule, unavailability = [], isCurrentl
     <div class="unavailable-banner">
       <div class="unavailable-icon">${t.unavailableIcon}</div>
       <p class="unavailable-title">${t.unavailableTitleDated}</p>
-      ${unavailability.map(u => `<p class="unavailable-dates">${t.unavailableRange(formatDate(u.start_date, locale), formatDate(u.end_date, locale))}</p>`).join('')}
+      ${closingDates}
       <p class="unavailable-note">${t.unavailableNoteDated}</p>
     </div>`
   }

@@ -50,9 +50,11 @@
     margin: 0;
 }
 
-/* Bars of the sectors */
+/* Bars of the sectors: every row the same height */
 .city-bars {
-    margin: 1rem 0 0;
+    display: grid;
+    grid-auto-rows: 1fr;
+    margin: 1rem 0 -0.9rem;
 }
 
 .city-bars__row {
@@ -66,7 +68,7 @@
 
 .city-bars__name {
     display: flex;
-    align-items: baseline;
+    align-items: center;
 }
 
 .city-bars dd {
@@ -153,13 +155,19 @@
 }
 
 /* The towns around, on the whole width of the page */
-.city-nearby {
+.sheet__part .city-nearby {
     grid-column: 1 / -1;
+    /* The gap of the part is already the one of the zone page, between its header and its list */
     margin-top: 0;
 }
 
+/* Its label does not follow the scroll: it would go over the list */
+.sheet__part:has(> .city-nearby) .sheet__side {
+    position: static;
+}
+
 .city-nearby .city-nearby__link {
-    grid-template-columns: 2rem minmax(0, 1fr) auto 1.5rem;
+    grid-template-columns: minmax(0, 1fr) auto 1.5rem;
     min-height: 4.5rem;
 }
 
@@ -168,7 +176,7 @@
 }
 
 .city-nearby .city-nearby__end {
-    grid-column: 4;
+    grid-column: 3;
 }
 
 .sheet__part--wide .city-trip {
@@ -207,6 +215,10 @@
 }
 
 @media (max-width: 1024px) {
+    .sheet__part .city-nearby {
+        margin-top: 1.75rem;
+    }
+
     .sheet__items--three {
         grid-template-columns: minmax(0, 1fr);
         gap: 0;
@@ -215,11 +227,11 @@
 
 @media (max-width: 900px) {
     .city-nearby .city-nearby__link {
-        grid-template-columns: 2.5rem minmax(0, 1fr) 1.5rem;
+        grid-template-columns: minmax(0, 1fr) 1.5rem;
     }
 
     .city-nearby .city-nearby__end {
-        grid-column: 3;
+        grid-column: 2;
     }
 }
 
@@ -230,6 +242,7 @@
     }
 
     .city-bars__row {
+        grid-template-rows: 1fr auto;
         grid-template-columns: minmax(0, 1fr) auto;
         gap: 0.6rem 1rem;
     }

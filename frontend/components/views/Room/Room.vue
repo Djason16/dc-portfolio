@@ -41,7 +41,7 @@ Texts: plugins/translations/pages/room.ts -->
     <Teleport to="body">
         <RoomCall v-if="inCall && call && room" :media="media" :status="call.status.value" :offline="call.offline.value" :remote-stream="call.remoteStream.value"
             :remote-state="call.remoteState.value" :chat="chat" :linked="call.linked.value" :connection="call.connection"
-            :name="room.otherName" :title="`${room.typeName} · ${when}`" @leave="leave" />
+            :name="room.otherName" :title="`${room.typeName} · ${whenWith(longDay)}`" @leave="leave" />
     </Teleport>
 </template>
 
@@ -57,7 +57,7 @@ import { useRoomCall } from '@/composables/useRoomCall'
 import { useRoomChat } from '@/composables/useRoomChat'
 import { useSite } from '@/composables/useSite'
 import { api } from '@/utils/api'
-import { dayKeyOf, longDay, timeOf, visitorZone } from '@/utils/booking'
+import { dayKeyOf, dayTitle, longDay, timeOf, visitorZone } from '@/utils/booking'
 import { withTrailingSlash } from '@/utils/pathHelpers'
 
 const props = defineProps({ token: { type: String, required: true } })
@@ -101,11 +101,13 @@ onMounted(() => {
 })
 
 const at = (iso: string) => ({ day: longDay(dayKeyOf(iso, zone.value), lang.current.value), time: timeOf(iso, lang.current.value, zone.value) })
-const when = computed(() => {
+// The day has its capital at the start of the line, not after the name of the appointment (title of the call)
+const whenWith = (dayOf: typeof longDay) => {
     if (!room.value) return ''
     const { start, end } = room.value, locale = lang.current.value
-    return `${longDay(dayKeyOf(start, zone.value), locale, true)} · ${timeOf(start, locale, zone.value)} - ${timeOf(end, locale, zone.value)} (${zone.value})`
-})
+    return `${dayOf(dayKeyOf(start, zone.value), locale, true)} · ${timeOf(start, locale, zone.value)} - ${timeOf(end, locale, zone.value)} (${zone.value})`
+}
+const when = computed(() => whenWith(dayTitle))
 
 // Why the room cannot be used now, or nothing when it is open
 const closedText = computed(() => {

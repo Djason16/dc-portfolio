@@ -58,7 +58,7 @@ export const AutopayHelper = {
                 const client = autopay.email || doc.client?.email
                 if (client) {
                     const settings = await SettingsHelper.all()
-                    const link = `${useRuntimeConfig().public.frontendDomain}/pay-me/?doc=${token}`
+                    const link = `${useLiveConfig().public.frontendDomain}/pay-me/?doc=${token}`
                     const sent = await MailHelper.send({ to: client, replyTo: settings.email || undefined, ...AutopayMails.upcoming({
                         number: doc.number, title: doc.title, amount: next.amount, date: next.step.dueDate, card: autopay.card, step: stepName(next.step, doc), link,
                     }, settings) }).then(() => true, error => (console.error('Debit notice not sent:', error.message), false))
@@ -93,13 +93,14 @@ export const AutopayHelper = {
         if (autopay.errorFor !== failure) {
             await PayLinkHelper.saveAutopay(id, { error: res.code, errorFor: failure })
             const settings = await SettingsHelper.all()
-            const link = `${useRuntimeConfig().public.frontendDomain}/pay-me/?doc=${token}`
+            const link = `${useLiveConfig().public.frontendDomain}/pay-me/?doc=${token}`
             const info = { number: doc.number, title: doc.title, amount: next.amount, link, reason: res.code }
             const client = autopay.email || doc.client?.email
             await Promise.allSettled([
                 client && MailHelper.send({ to: client, ...AutopayMails.failedClient(info, settings) }),
                 MailHelper.send({ to: settings.email || MailHelper.adminAddress(), ...AutopayMails.failedOwner(info, settings) }),
             ])
+            TelegramHelper.notify('autopayFailed', `Prélèvement refusé : ${TelegramHelper.euros(next.amount)}\n${doc.number}, ${doc.title}${doc.client?.name ? `\nClient : ${doc.client.name}` : ''}\nMotif : ${res.code}`)
         }
         return { id, refused: res.code }
     },

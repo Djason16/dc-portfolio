@@ -53,7 +53,9 @@ export default defineNuxtPlugin(nuxtApp => {
         const showVisible = () => {
             for (const el of document.querySelectorAll('.reveal:not(.is-revealed)')) {
                 const box = el.getBoundingClientRect()
-                if (box.top < window.innerHeight && box.bottom > 0) reveal(el)
+                // Not the cards of a sliding line still beside the screen (slide-line.css): they would never leave, so never come in again
+                const beside = box.left >= window.innerWidth || box.right <= 0
+                if (box.top < window.innerHeight && box.bottom > 0 && !beside) reveal(el)
             }
         }
         lastY = window.scrollY

@@ -72,7 +72,7 @@ export default class AuthController extends Controller {
         await this.insert('INSERT INTO dc_otp (id, user_id, code, expires_at) VALUES (?, ?, ?, ?)',
             [DatabaseHelper.newId(), user.id, code, new Date(Date.now() + OTP_LIFETIME).toISOString()])
 
-        const config = useRuntimeConfig()
+        const config = useLiveConfig()
         const adminName = (await SettingsHelper.all()).name
         try {
             await MailHelper.send({
@@ -85,6 +85,8 @@ export default class AuthController extends Controller {
             console.error('[MAIL] Sending OTP failed:', error)
             return ResponseHelper.serverError(event, 'errorSendingOtp')
         }
+        // Also on Telegram when the owner set it to yes (admin > Settings > Telegram): the same code, same 10 minutes
+        TelegramHelper.notify('loginCode', `Code de connexion : ${code}\nIl expire dans 10 minutes.`)
 
         // Password checked, code sent: the session is created by verify-otp
         return ResponseHelper.success(event, { otpRequired: true, userId: user.id })
@@ -133,7 +135,7 @@ export default class AuthController extends Controller {
         const { email, securityAnswer, locale = 'fr' } = await this.body(event)
         if (!email || !securityAnswer) return ResponseHelper.validationError(event, 'missingFields')
 
-        const config = useRuntimeConfig()
+        const config = useLiveConfig()
         if (!config.securityAnswer) return ResponseHelper.serverError(event, 'securityQuestionNotConfigured')
 
         // The answer is the same for every account: limited per IP and for the whole site

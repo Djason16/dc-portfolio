@@ -1,8 +1,8 @@
 <p align="center"><img src="../assets/docs-en.png" alt="Documentation" width="100%" /></p>
 
-# 08 — Deployment
+# 09 — Deployment
 
-**DOC-08** &nbsp;·&nbsp; [← Documentation](README.md)
+**DOC-09** &nbsp;·&nbsp; [← Documentation](README.md)
 
 The site and the API are one Node.js application, hosted on **Infomaniak** (HTTPS included).
 
@@ -21,32 +21,47 @@ the local database. It can be imported again: a table that exists is kept, a row
 ## 02 — Build
 
 ```bash
-npm run build      # or start.bat → B
+npm run build      # or start.bat → B, on your PC only
 ```
 
-This creates `.output/`, the optimized production build. It reads `.env.production`.
+This creates `.output/`, the optimized production build. It reads `.env.production` for the public address only: no secret is written into `.output/`, the server reads them in the `.env.production` sent with it.
 
-## 03 — Upload
+## 03 — Upload (Infomaniak)
 
-Upload into `sites/your-site` (SFTP or the deployment of Infomaniak):
+Infomaniak only gives SFTP access during the installation: every new version **resets the site**, which erases all its files on the server.
+The MySQL database is not touched. Visitors see a maintenance page meanwhile.
+
+**Before**: copy any value changed live (admin → Environment) into your local `.env.production`, the one on the server is erased.
+
+1. Infomaniak Manager → the site → **Avancé** (Advanced) → **Node.js** tab → **Réinitialiser** (Reset)
+2. Tick the box that confirms the warnings, then **Réinitialiser le site**
+3. Installation method: **SFTP** → **Sélectionner** (Select). The page shows a **temporary** host, user and password (port 22)
+4. Connect with an SFTP client (WinSCP, FileZilla) and upload, from `frontend/`:
 
 ```
 .output/            production build
-package.json        dependencies
-package-lock.json   lock file
+package.json        start command
+package-lock.json   exact versions of the modules
 .env.production     environment variables
 ```
 
-Nothing has to be kept on the server between two versions: the data and the images of the projects are in the MySQL database.
-On the first start, the site creates the missing tables and the admin account.
-Then fill in **admin → My info** (name, contact, legal details, social links).
+5. Once the upload is done, go back to the page → **Installer** (Install)
+6. Fill in the settings below, then confirm with the button at the bottom right
+7. "Votre site a été créé avec succès" → **Accéder au dashboard du site**: Node.js must be **Actif** (active)
+8. On the site: log in to the admin, then **Environment** → test the services
+
+On its first start, the site creates the missing tables and the admin account.
+The very first time, then fill in **admin → My info** (name, contact, legal notice, social networks).
 
 ## 04 — Node.js settings (Infomaniak)
 
 | Setting | Value |
 | ------- | ----- |
-| Start command | `npm run start` |
-| Port | `3000` |
+| Node.js version | `24` |
+| Use a build command | **unticked**: the site is already built in `.output/` |
+| Run command | `npm run start` |
+| Listening port | `3000` |
+| Run the application after the installation | **on** |
 
 ## 05 — Back up and restore the database
 
@@ -75,4 +90,4 @@ To restore one: unzip it (7-Zip), then phpMyAdmin from the Manager → **Import*
 
 ---
 
-<p align="center"><sub><a href="07-security.md">← 07 — Security</a> &nbsp;·&nbsp; <a href="README.md">Documentation</a> &nbsp;·&nbsp; <a href="09-troubleshooting.md">09 — Troubleshooting →</a></sub></p>
+<p align="center"><sub><a href="08-security.md">← 08 — Security</a> &nbsp;·&nbsp; <a href="README.md">Documentation</a> &nbsp;·&nbsp; <a href="10-troubleshooting.md">10 — Troubleshooting →</a></sub></p>

@@ -1,0 +1,266 @@
+/* Home page: client reviews (Reviews, ReviewCard): cards all of the same size, the name at the bottom of each one */
+.reviews-section {
+    text-align: left;
+}
+
+.reviews-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* A review opened: it grows alone, its neighbours keep their size */
+.reviews-list:has([aria-expanded="true"]) {
+    align-items: start;
+}
+
+.reviews-list--1 { grid-template-columns: minmax(0, 1fr); }
+.reviews-list--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.review-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    height: 100%;
+    margin: 0;
+    padding: 1.35rem 1.5rem;
+    box-sizing: border-box;
+    background: var(--panel);
+}
+
+/* Under the mouse: the light of the other cards of the site (card-grid.css). Only once the card has come in: before, its
+   transition is the one of its entrance (reveal-sections.css) */
+.review-card.is-settled,
+.review-card__source,
+.review-card__initials {
+    transition: background-color var(--motion-base) var(--ease), color var(--motion-base) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .review-card.is-settled:hover {
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .review-card:hover .review-card__source {
+        color: var(--accent);
+    }
+
+    .review-card:hover .review-card__initials {
+        background: var(--mint);
+        color: var(--ink-900);
+    }
+}
+
+/* Three per line: the middle one set lower, like the skills and the projects */
+@media (min-width: 1301px) {
+    .reviews-list--3 {
+        padding-bottom: 2.5rem;
+    }
+
+    .reviews-list--3 > :nth-child(3n + 2) {
+        position: relative;
+        top: 2.5rem;
+    }
+}
+
+/* The mark on the left, where it comes from on the right: the words start at the same height with or without a mark */
+.review-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    min-height: 1.5rem;
+}
+
+.review-card__stars {
+    display: inline-flex;
+    gap: 0.25rem;
+    color: var(--mint);
+}
+
+.review-card__stars .is-off {
+    opacity: 0.25;
+}
+
+.review-card__source {
+    color: var(--fg-muted);
+}
+
+.review-card .review-card__text {
+    --more-height: 2rem;
+    flex: 1;
+    /* Always the room of three lines and « Read more »: every card the same size, whatever its words (an open one grows alone) */
+    min-height: calc(3lh + var(--more-height));
+    margin: 0;
+    color: var(--fg);
+}
+
+.review-card__text p {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.review-card__text .is-cut {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+.review-card__more {
+    display: block;
+    height: var(--more-height);
+    min-height: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--mint);
+    cursor: pointer;
+}
+
+/* Who wrote it, under a line: the initials on the left, the name above the date */
+.review-card .review-card__author {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    gap: 0.2rem 0.9rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+}
+
+.review-card__initials {
+    display: grid;
+    grid-row: 1 / 3;
+    place-items: center;
+    width: 2.75rem;
+    aspect-ratio: 1;
+    background: rgba(126, 230, 168, 0.12);
+    color: var(--mint);
+}
+
+.review-card__author a {
+    /* Easy to touch, the name does not move */
+    padding-block: 6px;
+    margin-block: -6px;
+    color: inherit;
+}
+
+/* Its line right under the letters, not at the bottom of the area to touch */
+.review-card__author a::after {
+    bottom: 4px;
+}
+
+.review-card .review-card__role {
+    color: var(--fg-muted);
+}
+
+/* A review alone: its mark and its author on the left, its words on the right on lines easy to read */
+@media (min-width: 901px) {
+    .reviews-list--1 .review-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        grid-template-rows: auto 1fr;
+        gap: 1.5rem 3rem;
+        padding: 2rem;
+    }
+
+    .reviews-list--1 .review-card__head {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 1rem;
+    }
+
+    .reviews-list--1 .review-card__text {
+        grid-row: 1 / -1;
+        grid-column: 2;
+    }
+
+    /* It has the room: three more lines */
+    .reviews-list--1 .review-card__text .is-cut {
+        -webkit-line-clamp: 6;
+        line-clamp: 6;
+    }
+
+    .reviews-list--1 .review-card__author {
+        align-self: end;
+        padding-top: 0;
+        border-top: none;
+    }
+}
+
+/* The origin of the reviews on the left, the buttons on the right */
+.reviews-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+    margin-top: 3rem;
+}
+
+.reviews-foot .reviews-foot__note {
+    flex: 1 1 20rem;
+    max-width: 70ch;
+    margin: 0;
+    color: var(--fg-muted);
+}
+
+.reviews-foot__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.reviews-foot__actions:empty {
+    display: none;
+}
+
+/* Phone: the marks of the sliding line are already between the cards and this */
+@media (max-width: 600px) {
+    .reviews-foot {
+        margin-top: 1.5rem;
+    }
+}
+
+/* Tablet and small computer: two per line, the last one on the whole line when it is alone */
+@media (max-width: 1300px) {
+    .reviews-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    /* A review alone keeps the whole width, on a phone too */
+    .reviews-list--1 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reviews-list > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .review-card {
+        padding: 1.15rem 1.25rem;
+    }
+}
+
+/* Phone: one line that slides (slide-line.css); once a card is there, the parts of the others are too */
+@media (max-width: 600px) {
+    .reviews-list > :last-child:nth-child(odd) {
+        grid-column: auto;
+    }
+
+    .reviews-list:has(.is-settled) .reveal--stars > *,
+    .reviews-list:has(.is-settled) .fa-star:not(.is-off) {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}

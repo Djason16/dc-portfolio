@@ -1,0 +1,54 @@
+/* Phone: a list of cards on one line that slides under the finger, to the edges of the screen, the next card showing a little
+   (useSlideLine, SlideMarks.vue): client reviews */
+.slide-marks {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    ul.slide-line.slide-line {
+        display: grid;
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: 86%;
+        gap: 0.75rem;
+        margin-inline: calc(var(--page-gutter) * -1);
+        padding-inline: var(--page-gutter);
+        scroll-padding-inline: var(--page-gutter);
+        overflow: auto hidden;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .slide-line::-webkit-scrollbar {
+        display: none;
+    }
+
+    .slide-line > * {
+        scroll-snap-align: start;
+    }
+
+    /* Once a card is there, the others are too: nothing comes in while the finger slides */
+    .slide-line:has(.is-settled) .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .slide-marks {
+        display: flex;
+        gap: 0.4rem;
+        margin-top: 1.1rem;
+    }
+
+    .slide-marks span {
+        width: 1.5rem;
+        height: 3px;
+        background: rgba(255, 255, 255, 0.18);
+        transition: background-color var(--motion-fast) var(--ease);
+    }
+
+    .slide-marks .is-current {
+        background: var(--mint);
+    }
+}

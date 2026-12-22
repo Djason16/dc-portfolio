@@ -2,7 +2,7 @@
 export default {
     fr: {
         addClient: "Ajouter un client",
-        viewClients: "Voir les clients",
+        viewClients: "Clients",
         searchClients: "Rechercher un client",
         noClientsFound: "Aucun client trouvé.",
         name: "Nom",
@@ -51,7 +51,7 @@ export default {
     },
     en: {
         addClient: "Add client",
-        viewClients: "View clients",
+        viewClients: "Clients",
         searchClients: "Search clients",
         noClientsFound: "No clients found.",
         name: "Name",

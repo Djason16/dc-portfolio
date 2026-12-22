@@ -1,0 +1,174 @@
+/*
+ * A legal page printed or saved as PDF: an A4 document, black on white. Letterhead, title, then the number of each article in the margin
+ * and its text beside it; name of the site and page numbers at the foot of every page
+ */
+@page legal {
+    size: A4;
+    margin: 16mm 18mm 20mm;
+
+    @bottom-left {
+        content: "djason-chery.dev";
+        color: #555;
+        font: 8pt "Barlow Condensed", arial, sans-serif;
+    }
+
+    @bottom-right {
+        content: counter(page) " / " counter(pages);
+        color: #555;
+        font: 8pt "Barlow Condensed", arial, sans-serif;
+    }
+}
+
+@media print {
+    body:has(.legal-page) :is(header:has(.header-top), footer, .loader-wrapper, .app-toasts, .floating-btn, .cookie-banner, .legal-page__tabs, .legal-summary, .legal-page__print, .legal-page__panel, .legal-model .custom-button) {
+        display: none !important;
+    }
+
+    html:has(.legal-page),
+    body:has(.legal-page),
+    body:has(.legal-page) * {
+        background: #fff !important;
+        color: #111 !important;
+        box-shadow: none !important;
+    }
+
+    /* On the body: what follows the document would otherwise start another, empty page */
+    body:has(.legal-page) {
+        page: legal;
+        /* The size of the paper, not of the screen: an iPhone prints 100vw as the width of the phone */
+        width: auto;
+        height: auto;
+        overflow: visible;
+    }
+
+    /* No room kept for the bars of the screen: it would add an empty page */
+    body:has(.legal-page),
+    body:has(.legal-page) .app-shell__page {
+        min-height: 0;
+        margin: 0;
+    }
+
+    .legal-page,
+    .legal-page .page-layout__inner,
+    .legal-page .legal-page__sheet {
+        max-width: none;
+        margin: 0;
+        padding: 0 !important;
+        container-type: normal;
+    }
+
+    .legal-page .legal-page__grid {
+        display: block;
+    }
+
+    /* Not yet scrolled to on the screen: shown all the same */
+    .legal-page .reveal,
+    .legal-page .reveal * {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .legal-page .legal-page__letterhead {
+        display: grid;
+        grid-template-columns: 1fr auto auto auto;
+        gap: 9mm;
+        align-items: start;
+        padding-bottom: 5mm;
+        border-bottom: 1.5pt solid #111;
+    }
+
+    .legal-page .legal-page__letterhead p {
+        margin: 0;
+        font-size: 8.5pt;
+        line-height: 1.45;
+    }
+
+    .legal-page .legal-page__letterhead .text-display-s {
+        font-size: 12pt;
+        line-height: 1.1;
+    }
+
+    .legal-page .legal-page__head {
+        padding: 10mm 0 8mm;
+    }
+
+    .legal-page .legal-page__title {
+        font-size: 21pt;
+        line-height: 1.08;
+    }
+
+    .legal-page .legal-page__intro {
+        max-width: 130mm;
+        margin-top: 4mm;
+        font-size: 11pt;
+        line-height: 1.45;
+    }
+
+    .legal-page .legal-page__article,
+    .legal-page .legal-page__article:last-child {
+        /* Not a grid: Safari would cut a line of text between two pages */
+        display: block;
+        position: relative;
+        padding: 6mm 0 6mm 26mm;
+        border-top: 0.5pt solid #bbb;
+    }
+
+    .legal-page .legal-page__article > .legal-page__number {
+        position: absolute;
+        top: 6mm;
+        left: 0;
+        margin: 0;
+        color: #555 !important;
+        font-size: 8.5pt;
+        line-height: 13pt;
+    }
+
+    .legal-page .legal-page__subtitle {
+        margin: 0 0 3mm;
+        font-size: 11pt;
+        line-height: 13pt;
+        break-after: avoid;
+    }
+
+    .legal-page .legal-page__article > .text-body-l {
+        max-width: none;
+        font-size: 10.5pt;
+        line-height: 1.45;
+        orphans: 3;
+        widows: 3;
+    }
+
+    .legal-page .legal-page__article > .text-body-l + .text-body-l {
+        margin-top: 2.2mm;
+    }
+
+    /* Model form: a frame to fill by hand, on the same page as its title */
+    .legal-page .legal-page__article:has(.legal-model) {
+        break-inside: avoid;
+    }
+
+    .legal-page .legal-model {
+        max-width: none;
+        margin-top: 4mm;
+        padding: 6mm;
+        border: 0.5pt solid #999;
+        break-inside: avoid;
+    }
+
+    .legal-page .legal-model__line {
+        margin: 0 0 6mm;
+        font-size: 10.5pt;
+        line-height: 1.45;
+    }
+
+    .legal-page .legal-model__line:last-of-type {
+        margin-bottom: 0;
+    }
+
+    .legal-page .legal-model__line--blank::after {
+        border-bottom: 0.5pt solid #777;
+        opacity: 1;
+    }
+}

@@ -17,11 +17,21 @@ export default class InterestRatesController extends Controller {
         return ResponseHelper.success(event, { rates })
     }
 
+    // What is wrong with a rate (key of a text), null when it can be saved: one rate at most per type of client and per day
+    private async problemOf(body: Record<string, any>, id = '') {
+        if (RequestHelper.missing(body, ['rate', 'valid_from', 'valid_until']).length) return 'rateMissing'
+        if (!TYPES.includes(body.type)) return 'rateMissing'
+        if (!(Number(body.rate) > 0 && Number(body.rate) < 1)) return 'rateWrong'
+        const [from, until] = [body.valid_from, body.valid_until].map(day => String(day).slice(0, 10)) as [string, string]
+        if (![from, until].every(day => /^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(Date.parse(day))) || from > until) return 'rateDatesWrong'
+        const same = await this.fetchAll('SELECT id FROM dc_interest_rates WHERE type = ? AND id <> ? AND valid_from <= ? AND valid_until >= ?', [body.type, id, until, from])
+        return same.length ? 'rateOverlap' : null
+    }
+
     async create(event: H3Event) {
         const body = await this.body(event)
-        if (RequestHelper.missing(body, ['rate', 'valid_from', 'valid_until']).length)
-            return ResponseHelper.validationError(event, 'Rate, valid_from, and valid_until are required')
-        if (!TYPES.includes(body.type)) return ResponseHelper.validationError(event, 'Type must be professional or individual')
+        const problem = await this.problemOf(body)
+        if (problem) return ResponseHelper.validationError(event, problem)
 
         const id = DatabaseHelper.newId()
         await this.insert('INSERT INTO dc_interest_rates (id, rate, type, valid_from, valid_until) VALUES (?, ?, ?, ?, ?)',
@@ -31,9 +41,8 @@ export default class InterestRatesController extends Controller {
 
     async update(event: H3Event, args: RouteArgs) {
         const body = await this.body(event)
-        if (RequestHelper.missing(body, ['rate', 'valid_from', 'valid_until']).length)
-            return ResponseHelper.validationError(event, 'Rate, valid_from, and valid_until are required')
-        if (!TYPES.includes(body.type)) return ResponseHelper.validationError(event, 'Type must be professional or individual')
+        const problem = await this.problemOf(body, args.id)
+        if (problem) return ResponseHelper.validationError(event, problem)
 
         const changed = await this.execute('UPDATE dc_interest_rates SET rate = ?, type = ?, valid_from = ?, valid_until = ? WHERE id = ?',
             [body.rate, body.type, body.valid_from, body.valid_until, args.id])

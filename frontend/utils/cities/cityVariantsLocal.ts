@@ -80,7 +80,7 @@ export const DATA_FAQ: { id: string, variants: ((w: CityWords, mode: 'near' | 'f
                         : `Le projet se mène surtout en visio : ${w.name} est à ${w.km} de ${w.base}, environ ${w.time} de route. Un déplacement reste possible pour un moment clé du projet.` },
             (w, mode) => mode === 'base' ? { q: `Peut-on se rencontrer ${w.at} ?`, a: `Bien sûr, c'est là que je suis installé. Nous pouvons nous voir chez vous ou échanger en visio, comme vous préférez.` }
                 : !w.km ? null
-                    : { q: `Faut-il se rencontrer pour créer un site ${w.at} ?`, a: mode === 'near'
+                    : { q: `Faut-il se rencontrer ${w.at} ?`, a: mode === 'near'
                         ? `Ce n'est pas obligatoire, mais c'est possible : environ ${w.time} de route me séparent de ${w.name}. Beaucoup de clients choisissent pourtant la visio, plus souple.`
                         : `Non : avec ${w.km} entre ${w.base} et ${w.name}, tout se fait très bien à distance, en visio et par e-mail, avec un site de test pour suivre l'avancement.` },
         ],
@@ -88,15 +88,15 @@ export const DATA_FAQ: { id: string, variants: ((w: CityWords, mode: 'near' | 'f
     {
         id: 'sectors',
         variants: [
-            (w) => w.sectors ? { q: `Travaillez-vous avec les entreprises de mon secteur ${w.at} ?`, a: `Oui. ${capitalize(w.at)}, les secteurs les plus présents sont ${w.sectors}. Chaque site est construit pour le métier de son client : vitrine, réservation, vente en ligne ou outil sur mesure.` } : null,
-            (w) => w.sectorsOf ? { q: `Mon activité relève ${w.sectorsOf.split(', ')[0]?.split(' et ')[0]} ${w.at} : quel site me conseillez-vous ?`, a: `Tout dépend de ce que vos clients doivent pouvoir faire : vous appeler, réserver, acheter ou demander un devis. Nous le définissons ensemble au premier échange, puis je vous propose une maquette.` } : null,
+            (w) => w.sectors ? { q: `Connaissez-vous mon secteur ${w.at} ?`, a: `Oui. ${capitalize(w.at)}, les secteurs les plus présents sont ${w.sectors}. Chaque site est construit pour le métier de son client : vitrine, réservation, vente en ligne ou outil sur mesure.` } : null,
+            (w) => w.sectorsOf ? { q: `Quel site pour mon activité ${w.at} ?`, a: `Tout dépend de ce que vos clients doivent pouvoir faire : vous appeler, réserver, acheter ou demander un devis. Nous le définissons ensemble au premier échange, puis je vous propose une maquette.` } : null,
         ],
     },
     {
         id: 'around',
         variants: [
             (w) => w.neighbours ? { q: `Intervenez-vous aussi ${w.around} ?`, a: `Oui, les communes voisines comme ${w.neighbours} font partie de ma zone d'intervention, dans les mêmes conditions.` } : null,
-            (w) => w.neighbours ? { q: `Mon entreprise n'est pas ${w.at} mais à côté, est-ce un problème ?`, a: `Pas du tout : les communes proches ${w.of}, comme ${w.neighbours}, sont dans ma zone, sur place ou en visio.` } : null,
+            (w) => w.neighbours ? { q: `Est-ce gênant d'être à côté ${w.of} ?`, a: `Pas du tout : les communes proches ${w.of}, comme ${w.neighbours}, sont dans ma zone, sur place ou en visio.` } : null,
         ],
     },
 ]

@@ -18,12 +18,12 @@ old address /api/licenses/manage (server/controllers/LicensesController.ts, serv
                             :disabled="busy" @click="openPortal" />
                         <HeroButton iconClass="fas fa-arrow-left" :label="t('licenseOtherKey')" :disabled="busy" @click="reset" />
                     </div>
-                    <MessageBox :message="translatedMessage" />
+                    <MessageBox :message="translatedMessage" margin="var(--flow-title) 0 0" />
                 </div>
 
                 <!-- The key -->
-                <form v-else-if="!license" key="form" v-reveal class="license-form" novalidate @submit.prevent="check">
-                    <div class="license-form__group text-label">
+                <form v-else-if="!license" key="form" v-reveal class="license-form page-form" novalidate @submit.prevent="check">
+                    <div class="form-group license-form__group text-label">
                         <label for="license-key">{{ t('licenseKeyLabel') }}</label>
                         <FormInput id="license-key" v-model="key" type="text" :placeholder="t('licenseKeyPlaceholder')" required
                             autocomplete="off" spellcheck="false" autocapitalize="characters" :aria-label="t('licenseKeyLabel')"
@@ -33,7 +33,7 @@ old address /api/licenses/manage (server/controllers/LicensesController.ts, serv
                         <HeroButton type="submit" primary iconClass="fas fa-key" :label="t(busy ? 'licenseChecking' : 'licenseCheck')" :disabled="busy" />
                         <HeroButton iconClass="fas fa-arrow-right" :label="t('licenseToolsSite')" :href="`${TOOLS_SITE}/${lang.current.value}/`" />
                     </div>
-                    <MessageBox :message="translatedMessage" />
+                    <MessageBox :message="translatedMessage" margin="var(--flow-title) 0 0" />
                 </form>
 
                 <!-- Its licence -->
@@ -58,7 +58,7 @@ old address /api/licenses/manage (server/controllers/LicensesController.ts, serv
                         <HeroButton iconClass="fas fa-download" :label="t('licenseDownload')" :href="`${TOOLS_SITE}/${lang.current.value}/download/`" />
                         <HeroButton iconClass="fas fa-arrow-left" :label="t('licenseOtherKey')" :disabled="busy" @click="reset" />
                     </div>
-                    <MessageBox :message="translatedMessage" />
+                    <MessageBox :message="translatedMessage" margin="var(--flow-title) 0 0" />
                 </div>
             </Transition>
         </template>

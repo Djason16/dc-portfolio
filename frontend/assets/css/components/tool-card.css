@@ -17,7 +17,7 @@
     overflow-wrap: anywhere;
 }
 
-/* Name, then one quiet line about the tool */
+/* At the bottom of the card, always square: the name, then one quiet line about the tool */
 .tool-card .tool-card__bottom {
     display: flex;
     flex-direction: column;
@@ -29,6 +29,40 @@
     color: var(--fg-muted);
     text-transform: none;
     letter-spacing: normal;
+}
+
+/* Phone: tighter, so every text fits in the square; the names all the same size, small enough for the longest one (« Environnement ») */
+@media (max-width: 600px) {
+    .admin-nav .tool-card {
+        padding: 0.75rem;
+    }
+
+    .tool-card .tool-card__content {
+        gap: 0.4rem;
+    }
+
+    .tool-card .tool-card__bottom {
+        gap: 0.3rem;
+    }
+
+    .admin-nav .tool-card .grid-card__name {
+        font-size: min(0.8rem, 8.5cqi);
+    }
+
+    .tool-card .tool-card__hint {
+        line-height: 1.25;
+    }
+}
+
+@media (max-width: 360px) {
+    .admin-nav .tool-card {
+        padding: 0.6rem;
+    }
+
+    .admin-nav .tool-card .tool-card__hint {
+        font-size: 0.75rem;
+        line-height: 1.2;
+    }
 }
 
 @media (hover: hover) and (pointer: fine) {

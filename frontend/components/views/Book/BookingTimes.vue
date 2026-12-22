@@ -4,7 +4,7 @@
         <p v-if="loading" class="booking-times__note text-body-s">{{ t('bookLoadingSlots') }}</p>
         <p v-else-if="monthEmpty" class="booking-times__note text-body-s">{{ t('bookNoSlotsMonth') }}</p>
         <template v-else-if="day">
-            <p :id="labelId" class="booking-times__day text-display-xs">{{ longDay(day, lang.current.value) }}</p>
+            <p :id="labelId" class="booking-times__day text-display-xs">{{ dayTitle(day, lang.current.value) }}</p>
             <ul class="booking-times__list" :aria-labelledby="labelId">
                 <li v-for="iso in slots" :key="iso">
                     <button type="button" class="booking-times__slot text-label" :class="{ 'is-selected': iso === selected }" :aria-pressed="iso === selected"
@@ -21,7 +21,7 @@
 <script setup lang="ts">
 import type { PropType } from 'vue'
 import { useLang } from '@/composables/useLang'
-import { longDay, timeOf } from '@/utils/booking'
+import { dayTitle, timeOf } from '@/utils/booking'
 
 defineProps({
     // 'YYYY-MM-DD' of the visitor, empty before a day is picked

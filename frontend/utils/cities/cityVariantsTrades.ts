@@ -23,7 +23,7 @@ export const TRADES: Wording[] = [
     (w) => `Je suis aussi monteur, spécialiste des effets visuels et réparateur informatique. Voici ce que cela change pour vous ${w.at}.`,
 ]
 
-export const VIDEO_TITLE = ['Post-production vidéo', 'Montage et effets visuels', 'Vidéo et VFX']
+export const VIDEO_TITLE = ['Post-production vidéo', 'Montage et effets', 'Vidéo et VFX']
 
 export const VIDEO: Wording[] = [
     () => `Montage de vos rushes, effets visuels, compositing, étalonnage et mixage : une vidéo claire et soignée, du premier plan à l'export.`,
@@ -32,7 +32,7 @@ export const VIDEO: Wording[] = [
     (w) => `Tout se fait à partir de vos fichiers, sans vous déplacer depuis ${w.name} : une version de prévisualisation à valider, puis le rendu final en haute définition.`,
 ]
 
-export const REPAIR_TITLE = ['Réparation informatique', 'Assistance informatique', 'Dépannage et conseil informatique']
+export const REPAIR_TITLE = ['Réparation informatique', 'Assistance informatique', 'Dépannage informatique']
 
 const REPAIR_NEAR: Wording[] = [
     (w) => `Panne, lenteur, composant à changer : j'interviens ${w.at} ou à distance, pour les particuliers comme pour les professionnels, avec un rapport d'intervention.`,

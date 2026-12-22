@@ -181,7 +181,7 @@ const finalizeContract = async (draft: BillingDocument) => {
 }
 const createContract = async () => {
     const made = await run(() => billing.createContract(props.doc.id, {
-        serviceType: serviceType.value, interestRate: getApplicableRate(props.doc.client?.type ?? '', todayIso()),
+        serviceType: serviceType.value, interestRate: getApplicableRate(todayIso()),
     }))
     if (made?.document) await finalizeContract(made.document)
 }

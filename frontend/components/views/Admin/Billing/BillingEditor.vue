@@ -170,9 +170,9 @@ const previewDoc = computed(() => isDraft.value ? draft : props.doc)
 const totals = computed(() => documentTotals(draft))
 if (!draft.options) draft.options = {}
 
-// Legal interest rate on the issue date, for the type of the client (a finalized document keeps the one it was made with)
+// Legal interest rate on the issue date (a finalized document keeps the one it was made with)
 const { getApplicableRate } = useInterestRates()
-const appliedRate = computed(() => isDraft.value ? getApplicableRate(clientInfo.value.type, draft.issueDate || undefined) : props.doc.options?.interestRate ?? null)
+const appliedRate = computed(() => isDraft.value ? getApplicableRate(draft.issueDate || undefined) : props.doc.options?.interestRate ?? null)
 const percent = (rate: number | string) => `${(Number(rate) * 100).toLocaleString(lang.current.value === 'fr' ? 'fr-FR' : 'en-GB', { maximumFractionDigits: 2 })} %`
 const previewWithRate = computed(() => isDraft.value ? { ...draft, options: { ...draft.options, interestRate: appliedRate.value } } : props.doc)
 

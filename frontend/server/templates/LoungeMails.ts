@@ -4,7 +4,7 @@ import type { Mail } from '../helpers/MailHelper'
  * E-mail to the owner when a visitor knocks at his personal room (/room/) while his page of the room is not open
  * (server/controllers/LoungeController.ts): one every 10 minutes at most. In French, like the other notices to the owner.
  */
-const siteUrl = () => String(useRuntimeConfig().public.frontendDomain || '').replace(/\/$/, '')
+const siteUrl = () => String(useLiveConfig().public.frontendDomain || '').replace(/\/$/, '')
 // Address of the personal room (pages/room/index.vue)
 export const loungeUrl = () => `${siteUrl()}/room/`
 

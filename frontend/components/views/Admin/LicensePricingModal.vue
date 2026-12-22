@@ -3,7 +3,7 @@
          then the running offers as plain lines with "Stop"; written in Stripe, the sales site and the checkout follow (5 minutes) -->
     <TableModal :show="show" :title="t('licensePricingTitle')" max-width="1100px" @close="emit('close')">
         <!-- Everything scrolls inside the modal (TableModal only scrolls a table by itself) -->
-        <div class="pricing-body">
+        <div class="pricing-body modal-scroll">
         <p class="pricing-note text-body-s">{{ t('licensePricingNote') }}</p>
 
         <ul class="pricing-cards">
@@ -96,14 +96,11 @@ useModalData(() => props.show, fetchPricing, [])
 <style scoped>
 .pricing-body {
     flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    padding-right: 0.5rem;
 }
 
 .pricing-note,
 .pricing-empty {
-    margin: 0 0 1.25rem;
+    margin: 0 0 var(--modal-gap);
     color: var(--fg-muted);
 }
 
@@ -115,17 +112,18 @@ useModalData(() => props.show, fetchPricing, [])
     margin: 0;
     padding: 0;
     list-style: none;
-    background: var(--line);
-    border: 1px solid var(--line);
+    border: 1px solid transparent;
 }
 
 .pricing-card {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--modal-gap);
     min-width: 0;
     padding: 1.25rem;
     background: var(--ink-900);
+    /* Its own line all around: an unfinished row leaves no gray hole */
+    box-shadow: 0 0 0 1px var(--line);
 }
 
 .pricing-card__label,
@@ -136,13 +134,13 @@ useModalData(() => props.show, fetchPricing, [])
 .pricing-card__fields {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--modal-gap);
 }
 
 .pricing-field {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: var(--field-gap);
     color: var(--fg-muted);
 }
 
@@ -173,7 +171,7 @@ useModalData(() => props.show, fetchPricing, [])
 }
 
 .pricing-label {
-    margin: 2.25rem 0 0.75rem;
+    margin: var(--modal-gap) 0 1rem;
 }
 
 .pricing-offers {

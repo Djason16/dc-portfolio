@@ -1,12 +1,12 @@
 <!-- Content of the legal notice page (texts: plugins/translations/pages/legal.js) -->
 <template>
-    <OtherSectionLayout pageTitleKey="legalTitle" pageSubtitleKey="legalIntro" :sections="legalSections" :dynamicData="providerInfo" />
+    <LegalLayout pageTitleKey="legalTitle" pageSubtitleKey="legalIntro" :sections="legalSections" :dynamicData="providerInfo" />
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSite } from '@/composables/useSite'
-import OtherSectionLayout from '@/components/ui/SectionLayout/OtherSectionLayout.vue'
+import LegalLayout from '@/components/ui/SectionLayout/LegalLayout.vue'
 
 const site = useSite()
 

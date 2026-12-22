@@ -2,7 +2,7 @@
 <template>
     <OtherSectionLayout pageTitleKey="loginTitle" pageSubtitleKey="loginSubtitle" :sections="loginSections">
         <template #custom-content>
-            <div v-reveal class="login-form-wrapper">
+            <div v-reveal class="login-form-wrapper page-form">
                 <!-- Each step of the login: the form changes with a fade and a short rise -->
                 <Transition name="swap" mode="out-in">
                     <div :key="step">
@@ -24,7 +24,7 @@
                     </div>
                 </Transition>
 
-                <MessageBox :message="translatedMessage" />
+                <MessageBox :message="translatedMessage" margin="var(--flow-title) 0 0" />
             </div>
         </template>
     </OtherSectionLayout>
@@ -125,13 +125,9 @@ const loginSections = Array.from({ length: 3 }, (_, i) => ({ titleKey: `loginSec
     margin-top: 2rem;
 }
 
-/* Label above its field (FormInput), like the forms of the admin */
+/* Label above its field (FormInput); its gaps: page-form.css */
 .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
     max-width: 480px;
-    margin-bottom: 1.5rem;
 }
 
 /* Submit and "other action" buttons */

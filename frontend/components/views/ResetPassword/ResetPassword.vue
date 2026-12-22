@@ -3,7 +3,7 @@ The link works one hour and only once (server/controllers/AuthController.ts rese
 <template>
     <OtherSectionLayout pageTitleKey="resetTitle" pageSubtitleKey="resetSubtitle" :sections="sections">
         <template #custom-content>
-            <form v-reveal class="reset-form" novalidate @submit.prevent="submit">
+            <form v-reveal class="reset-form page-form" novalidate @submit.prevent="submit">
                 <div v-for="f in FIELDS" :key="f.id" class="form-group text-label">
                     <label :for="f.id">{{ t(f.labelKey) }}</label>
                     <FormInput :id="f.id" v-model="form[f.model]" type="password" :placeholder="t(f.placeholderKey)" required
@@ -13,7 +13,7 @@ The link works one hour and only once (server/controllers/AuthController.ts rese
                     <HeroButton type="submit" primary iconClass="fas fa-key" :label="t(loading || done ? 'saving' : 'resetSubmit')" :disabled="loading || done" />
                     <HeroButton :label="t('backToLogin')" iconClass="fas fa-arrow-left" :disabled="loading" @click="goToPage('/login')" />
                 </div>
-                <MessageBox :message="translatedMessage" />
+                <MessageBox :message="translatedMessage" margin="var(--flow-title) 0 0" />
             </form>
         </template>
     </OtherSectionLayout>
@@ -63,14 +63,6 @@ const sections = Array.from({ length: 2 }, (_, i) => ({ titleKey: `resetSection$
 .reset-form {
     max-width: 480px;
     margin-top: 2rem;
-}
-
-/* Label above its field (FormInput), like the login page */
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
 }
 
 .reset-form__buttons {

@@ -15,7 +15,18 @@ let count = 0
 // Inside a modal (or a dialog over it), a part that can scroll moves as usual (its end never moves the page:
 // overscroll-behavior in modal-dialog.css); anything else would scroll the page and is ignored
 const canScroll = (el: HTMLElement) => el.scrollHeight > el.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)
+// The open list of a select (select-picker.css) is no element of the page: it scrolls when its choices are higher than it
+const listScrolls = (option: HTMLElement) => {
+    const list = option.closest('select')
+    const choices = list?.options
+    if (!list || !choices?.length) return false
+    const picker = getComputedStyle(list, '::picker(select)')
+    const room = parseFloat(picker.maxHeight) - parseFloat(picker.paddingTop) - parseFloat(picker.paddingBottom)
+    return choices[choices.length - 1]!.getBoundingClientRect().bottom - choices[0]!.getBoundingClientRect().top > room
+}
 const scrollsInside = (target: HTMLElement) => {
+    const option = target?.closest?.<HTMLElement>('select:not([multiple]) option')
+    if (option) return listScrolls(option)
     const box = target?.closest?.('.morph-modal, .app-dialog')
     if (!box) return false
     for (let el: HTMLElement | null = target; el && el !== box.parentElement; el = el.parentElement) if (canScroll(el)) return true
@@ -43,7 +54,17 @@ const unlock = () => {
 
 export const openModals = () => count
 
+// Width a scrollbar takes in this browser (0 when it floats over the content: Mac, phones), for modal-dialog.css
+const measureScrollbar = () => {
+    const probe = document.createElement('div')
+    probe.style.cssText = 'position:absolute;top:-99px;width:50px;height:50px;overflow-y:scroll'
+    document.body.append(probe)
+    document.documentElement.style.setProperty('--scrollbar', `${probe.offsetWidth - probe.clientWidth}px`)
+    probe.remove()
+}
+
 export const modalOpened = () => {
+    measureScrollbar()
     if (!count++) lock()
 }
 

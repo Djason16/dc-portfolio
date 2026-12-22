@@ -125,7 +125,7 @@ const inline = (html: string, site: string) => html
     .replace(/<h1>/g, `<h1 style="font-family:${theme.fontDisplay};font-stretch:125%;font-weight:600;text-transform:uppercase;color:${theme.colorTextPrimary};">`)
 
 // The frame of every email: the bar with the logo, the content, then the bar with the address of the site
-const emailShell = ({ title, locale, body, site = useRuntimeConfig().public.frontendDomain }: { title: string, locale: string, body: string, site?: string }) => inline(`
+const emailShell = ({ title, locale, body, site = useLiveConfig().public.frontendDomain }: { title: string, locale: string, body: string, site?: string }) => inline(`
 <!DOCTYPE html>
 <html lang="${locale}">
 <head>

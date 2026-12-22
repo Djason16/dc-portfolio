@@ -21,6 +21,10 @@
     height: fit-content;
     max-width: 90vw;
     max-height: 90vh;
+    /* The spaces of every modal, up and down: between two parts, two lines of fields, the content and the buttons;
+       and between the name of a field and the field (its own height already sets the text apart). The same as on the pages (utils/flow.css) */
+    --modal-gap: var(--flow-title);
+    --field-gap: 0rem;
     padding: 2.5rem;
     box-sizing: border-box;
     flex-direction: column;
@@ -40,7 +44,6 @@
         width: 92vw;
         max-width: 92vw;
         max-height: 92dvh;
-        min-height: 50dvh;
         padding: 1.75rem 2rem;
     }
 }
@@ -51,7 +54,6 @@
         width: 94vw;
         max-width: 94vw;
         max-height: 88dvh;
-        min-height: 0;
         padding: 1.1rem 1rem 1.2rem;
     }
 }
@@ -118,6 +120,85 @@
 
 .morph-modal.morph-modal--flush .modal-inner {
     max-height: 90vh
+}
+
+/*
+ * One way to scroll in every modal. The scrollbar stands in the margin of the box, always at the same distance of the
+ * content and of the edge (--scroll-room), so the content keeps its width and stays in line with the title and the buttons.
+ * On a computer, in a TableModal or a FormModal (.modal-clip), the list alone scrolls (.modal-scroll: a table, a list, the
+ * fields); elsewhere, and on a tablet upright or a phone, the whole content of the modal scrolls.
+ * --scrollbar: width of a scrollbar in this browser, 0 when it floats over the content (utils/modalStack.ts)
+ */
+.morph-modal {
+    --scroll-room: 26px;
+}
+
+.morph-modal .modal-inner,
+.morph-modal .modal-body,
+.morph-modal .modal-body .modal-clip {
+    width: auto;
+    margin-right: calc(-1 * var(--scroll-room));
+    padding-right: var(--scroll-room);
+}
+
+.morph-modal .modal-body {
+    padding-right: calc(var(--scroll-room) - var(--scrollbar, 0px));
+    scrollbar-gutter: stable;
+}
+
+@media (min-width: 769px) {
+    .morph-modal .modal-body:has(.modal-clip .modal-scroll) {
+        padding-right: var(--scroll-room);
+        scrollbar-gutter: auto;
+    }
+
+    .morph-modal .modal-clip .modal-scroll {
+        min-height: 0;
+        margin-right: calc(-1 * var(--scroll-room));
+        padding-right: calc(var(--scroll-room) - var(--scrollbar, 0px));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+    }
+
+    /* What it holds keeps its height: it scrolls, it is never squeezed */
+    .morph-modal .modal-clip .modal-scroll > * {
+        flex-shrink: 0;
+    }
+
+    /* A table inside a list that scrolls: never a second scroll, and the wheel over it moves the list */
+    .morph-modal .modal-clip .modal-scroll .modal-scroll {
+        overscroll-behavior: auto;
+        margin-right: 0;
+        padding-right: 0;
+        scrollbar-gutter: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .morph-modal .modal-body .modal-clip {
+        margin-right: 0;
+        padding-right: 0;
+    }
+
+    .morph-modal .modal-clip .modal-scroll {
+        overflow: visible;
+    }
+}
+
+@media (max-width: 600px) {
+    .morph-modal {
+        --scroll-room: 14px;
+    }
+}
+
+.morph-modal.morph-modal--flush {
+    --scroll-room: 0px;
+    --scrollbar: 0px;
+}
+
+.morph-modal.morph-modal--flush .modal-body {
+    scrollbar-gutter: auto;
 }
 
 /* Title and close button, a thin rule under them */
@@ -197,6 +278,13 @@
 .morph-modal.morph-modal--flush .close-btn {
     background: rgba(17, 20, 23, 0.7);
     backdrop-filter: blur(8px);
+}
+
+/* A field: its name, then the field right under it */
+.morph-modal .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--field-gap);
 }
 
 /* Labels of the fields in the label style of the site */

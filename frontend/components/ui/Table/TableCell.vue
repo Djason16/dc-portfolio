@@ -9,8 +9,8 @@
             </select>
         </div>
 
-        <!-- Select simple -->
-        <select v-else-if="col.type === 'select'" ref="input" v-model="value">
+        <!-- Select simple (a column of a select, or one row of it: inputType 'select') -->
+        <select v-else-if="col.type === 'select' || inputType === 'select'" ref="input" v-model="value">
             <option v-for="opt in col.options" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
         </select>
 

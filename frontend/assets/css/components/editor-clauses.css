@@ -2,8 +2,8 @@
 .editor-clauses {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding-top: 1.25rem;
+    gap: var(--modal-gap);
+    padding-top: var(--modal-gap);
     border-top: 1px solid var(--line);
 }
 
@@ -16,7 +16,7 @@
 }
 
 .editor-clauses__block + .editor-clauses__block {
-    padding-top: 1.25rem;
+    padding-top: var(--modal-gap);
     border-top: 1px solid var(--line);
 }
 

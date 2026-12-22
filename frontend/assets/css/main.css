@@ -1,5 +1,6 @@
 /* Colors, fonts and sizes used everywhere: change the look of the whole site in utils/variables.css */
 @import "utils/variables.css";
+@import "utils/flow.css";
 
 /* Resets and page layout applied to the whole site */
 @import "base/global.css";
@@ -16,13 +17,19 @@
 @import "components/app-dialog.css";
 @import "components/app-toasts.css";
 @import "components/page-layout.css";
+@import "components/page-form.css";
 @import "components/header-top.css";
 @import "components/floating-button.css";
 @import "components/hero-button.css";
 @import "components/icon-button.css";
 @import "components/form-field.css";
+@import "components/select-picker.css";
 @import "components/tool-card.css";
 @import "components/custom-list.css";
+@import "components/guide-list.css";
+@import "components/legal-page.css";
+@import "components/legal-document.css";
+@import "components/legal-print.css";
 @import "components/loader.css";
 @import "components/message-box.css";
 @import "components/modal-dialog.css";
@@ -33,9 +40,12 @@
 @import "components/hero.css";
 @import "components/last-project.css";
 @import "components/project-modal.css";
+@import "components/reviews.css";
+@import "components/slide-line.css";
 @import "components/services.css";
 @import "components/tools.css";
 @import "components/faq.css";
+@import "components/faq-chat.css";
 @import "components/contact.css";
 @import "components/skills.css";
 @import "components/skills-grid.css";

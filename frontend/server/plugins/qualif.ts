@@ -2,7 +2,7 @@
 // the root in the pages ("/images/logo.png", "/api/...") are moved into the folder, and nothing is indexed.
 // At the root of its address (dev, production), this plugin does nothing.
 export default defineNitroPlugin((nitroApp) => {
-    const base = useRuntimeConfig().app.baseURL || '/'
+    const base = useLiveConfig().app.baseURL || '/'
     if (base === '/') return
     const prefix = base.replace(/\/$/, '')
     const attribute = /(\s(?:src|href|poster|action|data-src)=")(\/[^"]*)"/g

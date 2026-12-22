@@ -1,0 +1,74 @@
+/*
+ * Open list of a select, drawn by the site: room around the choices, its ink and its mint. The browser would copy the padding of the
+ * field (none on the left, form-field.css) and stick the choices to the edge of the list.
+ * With a mouse only (a phone keeps its own list); a browser that does not know base-select keeps its own list too.
+ * Escape and a click outside close the list alone, not the modal: plugins/selectPicker.client.ts.
+ */
+@supports (appearance: base-select) {
+    @media (hover: hover) and (pointer: fine) {
+        .form-input select.form-input__control,
+        .morph-modal select:not([multiple]),
+        .app-dialog select {
+            appearance: base-select;
+            align-items: center;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        /* The chevron of form-field.css is kept, not the one of the browser */
+        .form-input select.form-input__control::picker-icon,
+        .morph-modal select:not([multiple])::picker-icon,
+        .app-dialog select::picker-icon {
+            display: none;
+        }
+
+        .form-input select.form-input__control::picker(select),
+        .morph-modal select:not([multiple])::picker(select),
+        .app-dialog select::picker(select) {
+            appearance: base-select;
+            box-sizing: border-box;
+            max-width: calc(100vw - 2rem);
+            /* Never higher than the room above or under the field; read by utils/modalStack.ts (the wheel over the list) */
+            max-height: min(18rem, 45dvh);
+            margin-block: 0.35rem;
+            /* Under the field, above only without room below (the browser takes the larger side) */
+            position-try-order: normal;
+            padding: 0.35rem 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            border: 1px solid var(--field-line);
+            border-radius: 0;
+            background-color: var(--ink-800);
+            color: var(--paper);
+            box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.45);
+        }
+
+        .form-input select.form-input__control option,
+        .morph-modal select:not([multiple]) option,
+        .app-dialog select option {
+            gap: 1rem;
+            min-height: 2.5rem;
+            padding: 0.5rem 1rem;
+            box-sizing: border-box;
+            white-space: normal;
+            cursor: pointer;
+        }
+
+        .form-input select.form-input__control option:is(:hover, :focus-visible),
+        .morph-modal select:not([multiple]) option:is(:hover, :focus-visible),
+        .app-dialog select option:is(:hover, :focus-visible) {
+            outline: none;
+            background-color: var(--ink-700);
+            color: var(--mint);
+        }
+
+        /* The mark of the choice made, on the right: every choice starts at the same place */
+        .form-input select.form-input__control option::checkmark,
+        .morph-modal select:not([multiple]) option::checkmark,
+        .app-dialog select option::checkmark {
+            order: 1;
+            margin-left: auto;
+            color: var(--mint);
+        }
+    }
+}

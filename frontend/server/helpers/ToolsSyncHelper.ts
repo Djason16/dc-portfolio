@@ -24,11 +24,12 @@ const save = (report: SyncReport) => DatabaseHelper.execute('INSERT INTO dc_sett
 const tell = async (report: SyncReport) => {
     try {
         const settings = await SettingsHelper.all()
-        const to = settings.email || useRuntimeConfig().adminEmail
+        const to = settings.email || useLiveConfig().adminEmail
         if (!to) return
         const text = [report.ok ? 'Synchronisation des outils DC :' : `Synchronisation des outils DC en erreur : ${report.error}`, '', ...report.lines.map(line => `- ${line}`),
             '', 'Détail : admin → Outils DC.'].join('\n')
         await MailHelper.send({ to, subject: report.ok ? 'Outils DC : nouveautés en vente' : 'Outils DC : synchronisation en erreur', text })
+        TelegramHelper.notify('toolsSync', report.ok ? 'Outils DC synchronisés.' : `Échec de la synchronisation des outils DC : ${report.error}`)
     } catch (error) {
         console.warn('[tools sync] e-mail not sent:', (error as Error).message)
     }

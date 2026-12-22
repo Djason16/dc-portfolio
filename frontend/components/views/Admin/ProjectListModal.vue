@@ -2,7 +2,7 @@
     <!-- Projects added from the admin: one compact row each (image, name, date, skills, text), New / Edit open the project form -->
     <TableModal :show="show" :title="t('viewProjects')" max-width="1200px"
         v-model:search="search" :search-placeholder="t('searchProjects')" @close="emit('close')">
-        <ul v-if="filteredApiProjects.length" ref="list" :key="page" class="project-rows" :class="turn && `turn-${turn}`">
+        <ul v-if="filteredApiProjects.length" ref="list" :key="page" class="project-rows modal-scroll" :class="turn && `turn-${turn}`">
             <li v-for="(p, i) in pageProjects" :key="p.id" class="project-row" :style="{ '--i': i }">
                 <span class="project-row__index eyebrow">{{ padIndex((page - 1) * perPage + i) }}</span>
                 <img v-if="p.img" :src="imageOf(p)" :alt="p.name" :title="p.name" class="project-row__thumb" loading="lazy" />
@@ -112,16 +112,12 @@ watch(() => props.show, val => val && fetchProjects().then(completeSquares), { i
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid rgba(255, 255, 255, 0.28);
     overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    /* The rows fit (fit above): no scrollbar to show, not even while a new page slides in from the side */
-    scrollbar-width: none;
 }
 
-.project-rows::-webkit-scrollbar {
-    display: none;
+/* The line above the list, as wide as its rows (not under the scrollbar) */
+.project-row:first-child {
+    border-top: 1px solid rgba(255, 255, 255, 0.28);
 }
 
 .project-row {
@@ -165,7 +161,11 @@ watch(() => props.show, val => val && fetchProjects().then(completeSquares), { i
     min-width: 0;
 }
 
-.project-row__name,
+.project-row__name {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
 .project-row__meta {
     margin: 0;
     overflow: hidden;

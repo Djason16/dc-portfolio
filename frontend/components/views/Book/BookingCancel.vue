@@ -23,7 +23,7 @@ import MessageBox from '@/components/ui/Message/MessageBox.vue'
 import { useLang } from '@/composables/useLang'
 import { useMessage } from '@/composables/useMessage'
 import { api } from '@/utils/api'
-import { dayKeyOf, longDay, timeOf } from '@/utils/booking'
+import { dayKeyOf, dayTitle, timeOf } from '@/utils/booking'
 import { withTrailingSlash } from '@/utils/pathHelpers'
 
 const props = defineProps({
@@ -43,7 +43,7 @@ const emailSent = ref(true)
 const when = computed(() => {
     if (!booking.value) return ''
     const locale = lang.current.value, { start, end } = booking.value
-    return `${longDay(dayKeyOf(start, props.zone), locale, true)} · ${timeOf(start, locale, props.zone)} - ${timeOf(end, locale, props.zone)} (${props.zone})`
+    return `${dayTitle(dayKeyOf(start, props.zone), locale, true)} · ${timeOf(start, locale, props.zone)} - ${timeOf(end, locale, props.zone)} (${props.zone})`
 })
 
 // Read in the browser only: the hours need the zone of the visitor

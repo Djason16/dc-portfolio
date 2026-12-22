@@ -3,7 +3,7 @@
          buttons to order, publish, refresh, see, edit and delete; Add a town / Shared questions below -->
     <TableModal :show="show" :title="t('adminCities')" max-width="1200px" v-model:search="search" :search-placeholder="t('citiesSearch')"
         @close="emit('close')">
-        <ul v-if="shown.length" class="city-rows">
+        <ul v-if="shown.length" class="city-rows modal-scroll">
             <li v-for="city in shown" :key="city.id" class="city-row">
                 <div class="city-row__main">
                     <p class="city-row__name text-display-xs">
@@ -137,9 +137,11 @@ watch(() => props.show, async open => {
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+/* The line above the list, as wide as its rows (not under the scrollbar) */
+.city-row:first-child {
     border-top: 1px solid var(--field-line);
-    overflow-y: auto;
-    overscroll-behavior: contain;
 }
 
 .city-row {
@@ -209,8 +211,14 @@ watch(() => props.show, async open => {
         padding: 0.9rem 0.25rem;
     }
 
+    /* The seven buttons on one line */
     .city-row__actions {
         justify-content: flex-start;
+        gap: 0.2rem;
+    }
+
+    .city-row__actions :deep(.icon-btn--text) {
+        padding-inline: 0.55rem;
     }
 }
 </style>

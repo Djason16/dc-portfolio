@@ -6,6 +6,13 @@
  */
 export const LANGUAGES: string[] = ['fr', 'en']
 
-// A text with its {{values}} filled in
-export const fillText = (text: string, values: Record<string, string | number> = {}): string =>
-    text.replace(/\{\{\s*(\w+)\s*\}\}/g, (match: string, name: string) => String(values[name] ?? match))
+/*
+ * A text with its {{values}} filled in. With a {{count}}, its optional plurals follow it: "{{count}} mission(s)" gives
+ * "1 mission", "4 missions" (0 is singular in French, plural in English).
+ */
+export const fillText = (text: string, values: Record<string, string | number> = {}, language = LANGUAGES[0]): string => {
+    const count = values.count === undefined ? NaN : Number(values.count)
+    const plural = language === 'fr' ? count >= 2 : count !== 1
+    return (Number.isNaN(count) ? text : text.replace(/(\p{L})\((s|x)\)/gu, (_match, letter: string, ending: string) => letter + (plural ? ending : '')))
+        .replace(/\{\{\s*(\w+)\s*\}\}/g, (match: string, name: string) => String(values[name] ?? match))
+}

@@ -11,12 +11,11 @@
             <li v-for="(tool, i) in tools" :key="tool.id" v-reveal="'index'" class="tools-index__item"
                 :style="{ '--reveal-delay': `calc(var(--reveal-stagger) * ${i})`, ...(tool.accent ? { '--tool-accent': tool.accent } : {}) }">
                 <a class="tools-index__link" :href="tool.url[code]" target="_blank" rel="noopener" :title="t('toolsDiscover', { name: tool.name })">
-                    <span class="tools-index__number eyebrow" aria-hidden="true">{{ padIndex(i) }}</span>
                     <span class="tools-index__name">
                         <span class="tools-index__brand eyebrow">DC</span>
                         <span class="tools-index__title text-display-l">{{ tool.title }}</span>
                     </span>
-                    <span class="tools-index__text text-body">{{ tool.text[code] }}</span>
+                    <span class="tools-index__text text-body">{{ keepTogether(tool.text[code]) }}</span>
                     <span class="tools-index__arrow text-xlarge" aria-hidden="true">→</span>
                 </a>
             </li>
@@ -31,7 +30,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { padIndex } from '@/utils/display'
+import { keepTogether } from '@/utils/display'
 import SectionHead from '@/components/ui/SectionLayout/SectionHead.vue'
 import HeroButton from '@/components/ui/Button/HeroButton.vue'
 import { useLang } from '@/composables/useLang'

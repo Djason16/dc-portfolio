@@ -120,10 +120,10 @@ const save = async () => {
 .numbering-type {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--modal-gap);
     min-width: 0;
     margin: 0;
-    padding: 1.1rem 1.25rem 1.2rem;
+    padding: 1.25rem;
     border: none;
     background: var(--panel);
 }

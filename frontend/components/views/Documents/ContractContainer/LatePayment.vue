@@ -5,10 +5,7 @@
 
         <!-- Individual client: formal notice required, no fixed penalty fee -->
         <template v-if="!isPro">
-            <p class="section-text text-small">{{ t('latePaymentIntro_individual', {
-                rate:
-                    ratePercentage
-            }) }}</p>
+            <p class="section-text text-small">{{ t('latePaymentIntro_individual', { rate: ratePercentage, legal }) }}</p>
 
             <div class="example-box text-small">
                 <p class="info-label text-bold">{{ t('example') }}:</p>
@@ -23,8 +20,8 @@
             <p class="section-text text-small">{{ t('latePaymentIntro_pro') }}</p>
 
             <ul class="bullet-list text-small">
-                <li>{{ t('latePaymentPenaltyPro', { penalty }) }}</li>
-                <li>{{ t('latePaymentInterest', { rate: ratePercentage }) }}</li>
+                <li>{{ t('latePaymentPenaltyPro', { penalty, rate: ratePercentage, legal }) }}</li>
+                <li>{{ t('latePaymentInterest', { penalty, rate: ratePercentage }) }}</li>
             </ul>
 
             <div class="example-box text-small">
@@ -66,9 +63,13 @@ const amount = 55
 const days = 15
 const penalty = 40
 
-const divisor = computed(() => props.interestRate ? props.interestRate / 365 : 0)
+// Yearly rate of the penalties: three times the legal rate, as in the terms, the quotes and the invoices
+const yearlyRate = computed(() => (props.interestRate || 0) * 3)
+const percent = (rate: number) => rate ? `${(rate * 100).toFixed(2)}%` : '—'
+const divisor = computed(() => yearlyRate.value / 365)
 const divisorFormatted = computed(() => divisor.value.toLocaleString('fr-FR', { minimumFractionDigits: 10, maximumFractionDigits: 10 }))
-const ratePercentage = computed(() => props.interestRate ? `${(props.interestRate * 100).toFixed(2)}%` : '—')
+const ratePercentage = computed(() => percent(yearlyRate.value))
+const legal = computed(() => percent(props.interestRate || 0))
 const interest = computed(() => props.interestRate ? (amount * divisor.value * days).toFixed(2) : 0)
 
 // Total differs: pro includes fixed penalty, individual does not

@@ -8,11 +8,18 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: calc(4.5rem + 3rem) var(--page-gutter) 3rem;
+    /* The height of the header (header-top.css), then always the same room above the first line */
+    --header-height: 6rem;
+    padding: calc(var(--header-height) + 1.5rem) var(--page-gutter) 3rem;
     background: var(--ink-900);
     color: var(--paper);
     overflow-y: auto;
     overscroll-behavior: contain;
+}
+
+/* Page scrolled: the header is lower (Header.vue), the lines follow it */
+html:has(header.scrolled) .mobile-menu {
+    --header-height: 4.5rem;
 }
 
 .mobile-menu .mobile-menu__nav {
@@ -65,11 +72,6 @@
     display: none;
 }
 
-.mobile-menu .mobile-menu__number {
-    min-width: 2rem;
-    color: var(--mint);
-}
-
 .mobile-menu .mobile-menu__pay {
     color: var(--mint);
 }
@@ -77,6 +79,14 @@
 .mobile-menu .mobile-menu__email {
     margin-top: 2.5rem;
     color: var(--paper-muted);
+}
+
+/* Phone: the number closer to its title, so the longest line (« Réserver un créneau ») stays on one line */
+@media (max-width: 600px) {
+    .mobile-menu .mobile-menu__line {
+        gap: 0.7rem;
+    }
+
 }
 
 /* While the menu is open (MobileMenu adds menu-open to <html>): the header plain, without its blur */

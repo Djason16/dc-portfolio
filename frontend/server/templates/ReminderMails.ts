@@ -10,7 +10,7 @@
 const money = (amount: number) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(amount) || 0)
 const longDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 const esc = (value: unknown) => MailHelper.escape(value)
-const site = () => String(useRuntimeConfig().public.frontendDomain || '').replace(/\/$/, '')
+const site = () => String(useLiveConfig().public.frontendDomain || '').replace(/\/$/, '')
 
 const mail = (settings: Record<string, any>, { subject, title, label, value, text, button, note = 'Pour toute question, répondez simplement à cet e-mail.' }: { subject: string, title: string, label: string, value: string, text: string, button: { href: string, label: string } | null, note?: string }) => ({
     subject,
@@ -72,8 +72,17 @@ const unsigned = (info: Record<string, any>, settings: Record<string, any>) => m
     note: '',
 })
 
-// To the client: the installments agreed after the invoice (AgreedScheduleHelper.mail), the button pays the next one
+// To the client: the installments agreed after the invoice (AgreedScheduleHelper.mail), the button pays the next one;
+// one installment only: the new due date of what is left
 const schedule = (info: Record<string, any>, settings: Record<string, any>) => {
+    if (info.steps.length === 1) return mail(settings, {
+        subject: `Nouvelle date de paiement : ${info.number}`,
+        title: 'Nouvelle date de paiement',
+        label: `Facture ${info.number}`,
+        value: money(info.remaining),
+        text: `Bonjour, comme convenu, le reste à payer de la facture ${info.number} (${money(info.remaining)}) est à régler au plus tard le ${longDate(info.steps[0].date)}. Vous recevrez un rappel ce jour-là s'il n'est pas encore réglé. Vous pouvez le payer en ligne, par carte, avec le bouton ci-dessous, ou par virement.`,
+        button: info.link ? { href: esc(info.link), label: `Payer ${money(info.remaining)}` } : null,
+    })
     const steps = (info.steps as { date: string, amount: number }[]).map((s, i, all) => `versement ${i + 1}/${all.length} : ${money(s.amount)} au plus tard le ${longDate(s.date)}`)
     return mail(settings, {
         subject: `Votre échéancier de paiement : ${info.number}`,

@@ -143,7 +143,7 @@ export const seoMetaData = (pageKey: string, lang: { current: { value: string },
             description: plain(service.introKey),
             items: service.sections.map(step => ({ name: plain(step.titleKey), text: t(step.contentKey ?? "") })),
         })),
-        faqSchema(site, "", homeFaq(t, site)),
+        faqSchema(site, "", homeFaq(t, site, lang.current.value)),
     ]
     const graph = pageGraph(site, {
         url: pageUrl, title, description, locale, noIndex,

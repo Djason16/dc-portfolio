@@ -16,11 +16,19 @@
                 <figcaption class="eyebrow">{{ site.name }}<template v-if="site.area"> · {{ site.area }}</template></figcaption>
             </figure>
 
-            <!-- Key facts, a thin line between them (only the ones filled in, admin > My info) -->
+            <!-- Key facts, a thin line between them (only the ones filled in, admin > My info), then the CV sent from the
+                 admin (always the last one at /cv; hidden while there is none): they slide in one after the other -->
             <dl v-reveal="'slide'" class="about-section__facts">
                 <div v-for="fact in facts" :key="fact.label" class="about-section__fact">
                     <dt class="eyebrow">{{ fact.label }}</dt>
                     <dd class="text-display-s">{{ fact.value }}</dd>
+                </div>
+                <div v-if="site.cvFile" class="about-section__fact about-section__fact--cv">
+                    <dt class="about-section__cv-label">{{ t('aboutCvLabel') }}</dt>
+                    <dd>
+                        <HeroButton href="/cv" iconClass="fas fa-file-pdf" :label="t('aboutCv')" :title="t('aboutCvTitle')"
+                            target="_blank" rel="noopener" />
+                    </dd>
                 </div>
             </dl>
         </div>
@@ -29,6 +37,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import HeroButton from '@/components/ui/Button/HeroButton.vue'
 import AppImage from '@/components/ui/Image/AppImage.vue'
 import { useLang } from '@/composables/useLang'
 import { useSite } from '@/composables/useSite'

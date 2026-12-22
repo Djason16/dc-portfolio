@@ -1,0 +1,263 @@
+/* Home page: FAQ on a phone, a conversation (FaqChat.vue): replies on the left, questions on the right,
+   in the colours of the cards of the computer (faq.css): panels, mint icons, white questions, mint once opened */
+.faq-chat {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .faq-chat {
+        display: grid;
+        gap: 1.25rem;
+    }
+
+    .faq-chat p {
+        margin: 0;
+    }
+
+    /* A message of Djason: his initials, then the bubble */
+    .faq-chat__line {
+        display: grid;
+        grid-template-columns: 2.25rem minmax(0, auto);
+        justify-content: start;
+        gap: 0.6rem;
+        padding-right: 1.5rem;
+    }
+
+    .faq-chat__me {
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        background: rgba(126, 230, 168, 0.12);
+        color: var(--mint);
+    }
+
+    .faq-chat__bubble {
+        padding: 0.7rem 0.95rem;
+        background: var(--panel);
+        color: var(--fg);
+    }
+
+    .faq-chat__answer {
+        color: var(--fg-muted);
+    }
+
+    /* The subjects, two per line */
+    .faq-chat__subjects {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+
+    .faq-chat__subject {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.8rem;
+        min-height: 6.25rem;
+        padding: 0.9rem;
+        border: none;
+        background: var(--panel);
+        color: var(--fg);
+        text-align: left;
+        cursor: pointer;
+        transition: background-color var(--motion-base) var(--ease), color var(--motion-base) var(--ease);
+    }
+
+    /* The longest name on one line down to 320px */
+    .faq-chat__subject span {
+        font-size: min(0.78rem, 3.3vw);
+    }
+
+    .faq-chat__subject i {
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        background: rgba(126, 230, 168, 0.12);
+        color: var(--mint);
+        font-size: 0.95rem;
+        transition: background-color var(--motion-base) var(--ease), color var(--motion-base) var(--ease);
+    }
+
+    .faq-chat__subject.is-current {
+        background: rgba(255, 255, 255, 0.09);
+    }
+
+    .faq-chat__subject.is-current i {
+        background: var(--mint);
+        color: var(--ink-900);
+    }
+
+    .faq-chat__subject:focus-visible,
+    .faq-chat__question:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .faq-chat__thread {
+        overflow-anchor: none;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .faq-chat__item {
+        padding-bottom: 0.6rem;
+        animation: faq-chat-in var(--motion-base) var(--ease) calc(var(--rank) * 60ms) backwards;
+    }
+
+    .faq-chat__heading {
+        display: flex;
+        justify-content: flex-end;
+        margin: 0;
+        padding-left: 2.85rem;
+        font: inherit;
+    }
+
+    /* A plus that turns into a cross once sent, like the questions of the cards */
+    .faq-chat__question {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        min-height: 2.75rem;
+        padding: 0.6rem 0.95rem;
+        border: none;
+        background: var(--panel);
+        color: var(--fg);
+        letter-spacing: inherit;
+        text-align: left;
+        text-transform: none;
+        text-wrap: balance;
+        cursor: pointer;
+        transition: background-color var(--motion-base) var(--ease), color var(--motion-base) var(--ease);
+    }
+
+    .faq-chat__question::after {
+        content: "";
+        flex: none;
+        width: 0.8rem;
+        height: 0.8rem;
+        background:
+            linear-gradient(var(--accent), var(--accent)) center / 100% 2px no-repeat,
+            linear-gradient(var(--accent), var(--accent)) center / 2px 100% no-repeat;
+        transition: transform var(--motion-base) var(--ease);
+    }
+
+    .is-sent .faq-chat__question {
+        background: rgba(255, 255, 255, 0.09);
+        color: var(--accent);
+    }
+
+    .is-sent .faq-chat__question::after {
+        transform: rotate(135deg);
+    }
+
+    /* The reply opens in height: first the dots, then the text in their place */
+    .faq-chat__reply {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        visibility: hidden;
+        transition: grid-template-rows var(--motion-base) var(--ease), opacity var(--motion-base) var(--ease), visibility 0s linear var(--motion-base);
+    }
+
+    .is-sent .faq-chat__reply {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        visibility: visible;
+        transition-delay: 0s;
+    }
+
+    /* Closed at once when a question under it is opened (FaqChat.vue puts the page back at the same time) */
+    .is-swift .faq-chat__item:not(.is-sent) .faq-chat__reply,
+    .is-swift .faq-chat__item:not(.is-sent) .faq-chat__answer {
+        transition: none;
+    }
+
+    .faq-chat__reply > .faq-chat__line {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .faq-chat__reply .faq-chat__me,
+    .faq-chat__reply .faq-chat__bubble {
+        margin-block: 0.6rem;
+    }
+
+    .faq-chat__reply .faq-chat__bubble {
+        position: relative;
+        min-width: 3.5rem;
+        min-height: 2.25rem;
+        box-sizing: border-box;
+    }
+
+    .faq-chat__answer {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition: grid-template-rows var(--motion-base) var(--ease), opacity var(--motion-base) var(--ease);
+    }
+
+    .faq-chat__answer > p {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .is-said .faq-chat__answer {
+        grid-template-rows: 1fr;
+        opacity: 1;
+    }
+
+    .faq-chat__dots {
+        position: absolute;
+        top: 0.95rem;
+        left: 0.95rem;
+        display: flex;
+        gap: 0.3rem;
+        transition: opacity var(--motion-fast) var(--ease);
+    }
+
+    .faq-chat__dots i {
+        width: 0.35rem;
+        height: 0.35rem;
+        border-radius: 50%;
+        background: var(--mint);
+    }
+
+    .is-sent:not(.is-said) .faq-chat__dots i {
+        animation: faq-chat-dot 0.9s ease-in-out infinite;
+    }
+
+    .faq-chat__dots i:nth-child(2) { animation-delay: 0.12s; }
+    .faq-chat__dots i:nth-child(3) { animation-delay: 0.24s; }
+
+    .is-said .faq-chat__dots {
+        opacity: 0;
+    }
+
+    .faq-chat__end {
+        display: grid;
+        justify-items: start;
+        gap: 1rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--line);
+        color: var(--fg-muted);
+    }
+}
+
+@keyframes faq-chat-in {
+    from { opacity: 0; transform: translate3d(1rem, 0, 0); }
+}
+
+@keyframes faq-chat-dot {
+    50% { opacity: 0.3; }
+}
+
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+    .faq-chat *,
+    .faq-chat .faq-chat__dots i {
+        animation: none;
+        transition: none;
+    }
+}

@@ -49,8 +49,9 @@ export const AgreedScheduleHelper = {
         const steps = [{ date: next.date, amount: next.amount }, ...schedule.steps.slice(next.index)]
         const settings = await SettingsHelper.all()
         const token = (await PayLinkHelper.link(id).catch(() => null))?.token
-        const link = token ? `${String(useRuntimeConfig().public.frontendDomain || '').replace(/\/$/, '')}/pay-me/?doc=${token}` : ''
-        await MailHelper.send({ to, bcc: settings.email || MailHelper.adminAddress(), replyTo: settings.email || undefined,
+        const link = token ? `${String(useLiveConfig().public.frontendDomain || '').replace(/\/$/, '')}/pay-me/?doc=${token}` : ''
+        // No copy to the owner (asked on 2026-12-22): the document keeps the date it was sent
+        await MailHelper.send({ to, replyTo: settings.email || undefined,
             ...ReminderMails.schedule({ number: doc.number, remaining, steps, link }, settings) })
         const fresh = await DocumentsHelper.one(id)
         const options = { ...(fresh?.options || {}), agreedSchedule: { ...schedule, mailedAt: new Date().toISOString() } }

@@ -1,6 +1,6 @@
 <!-- Content of the privacy policy page (texts: plugins/translations/pages/privacy.js) -->
 <template>
-    <OtherSectionLayout pageTitleKey="privacyTitle" pageSubtitleKey="privacyIntro" :sections="privacySections" :dynamicData="{
+    <LegalLayout pageTitleKey="privacyTitle" pageSubtitleKey="privacyIntro" :sections="privacySections" :dynamicData="{
             name: site.name,
             email: site.email,
             phone: site.phone,
@@ -11,7 +11,7 @@
 
 <script setup lang="ts">
 import { useSite } from '@/composables/useSite'
-import OtherSectionLayout from '@/components/ui/SectionLayout/OtherSectionLayout.vue'
+import LegalLayout from '@/components/ui/SectionLayout/LegalLayout.vue'
 
 const site = useSite()
 

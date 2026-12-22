@@ -9,10 +9,12 @@ import Stripe from 'stripe'
  */
 
 let stripeInstance: Stripe | null = null
+let stripeKey = ''
 
-// Returns a singleton Stripe instance
+// One Stripe instance, made again when the key changes (env editor of the admin)
 const getStripeInstance = (): Stripe => {
-    if (!stripeInstance) stripeInstance = new Stripe(useRuntimeConfig().stripeSecretKey)
+    const key = useLiveConfig().stripeSecretKey
+    if (!stripeInstance || key !== stripeKey) [stripeInstance, stripeKey] = [new Stripe(key), key]
     return stripeInstance
 }
 
@@ -75,7 +77,7 @@ const validateSessionId = (sessionId: string | undefined): string => {
  */
 const PUBLIC_SITE = 'https://djason-chery.dev'
 const branding = (displayName?: string): Stripe.Checkout.SessionCreateParams.BrandingSettings => {
-    const site = String(useRuntimeConfig().public.frontendDomain || '').replace(/\/$/, '')
+    const site = String(useLiveConfig().public.frontendDomain || '').replace(/\/$/, '')
     const online = site.startsWith('https://')
     return {
         background_color: '#111417', button_color: '#7ee6a8', border_style: 'rectangular', font_family: 'titillium_web',
@@ -193,7 +195,7 @@ const createStripeSubscriptionSession = async ({ amount, email, name, currency =
 
 // An event sent by Stripe to the webhook, checked with its signature (STRIPE_WEBHOOK_SECRET): a forged call is refused
 const verifyWebhook = (rawBody: string | Buffer, signature: string) => {
-    const secret = useRuntimeConfig().stripeWebhookSecret
+    const secret = useLiveConfig().stripeWebhookSecret
     if (!secret) throw createError({ statusCode: 503, message: 'STRIPE_WEBHOOK_SECRET is not set' })
     try {
         return getStripeInstance().webhooks.constructEvent(rawBody, signature, secret)

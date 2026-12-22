@@ -2,9 +2,9 @@
 The photo to the edges on the left; on the right its name, its text, its tools and the link -->
 <template>
     <ModalDialog :show="!!project" :title="project?.name || ''" :active-button="activeButton" flush @close="emit('close')">
-        <article v-if="project" class="project-modal">
+        <article v-if="project" class="project-modal" :class="{ 'is-wide': ratio > 2 }" :style="{ '--ratio': ratio }">
             <div class="project-modal__media">
-                <AppImage :src="project.img || '/images/default_image.webp'" :alt="project.name" width="960" height="640" />
+                <AppImage :src="project.img || '/images/default_image.webp'" :alt="project.name" @load="readRatio" />
                 <span class="project-modal__code eyebrow">{{ padIndex(index, 'PR') }}</span>
             </div>
 
@@ -16,7 +16,7 @@ The photo to the edges on the left; on the right its name, its text, its tools a
 
                 <p v-if="project.short" class="project-modal__text text-body-l">{{ project.short }}</p>
 
-                <!-- Details: one line each, its name on the left -->
+                <!-- Details: one line each, its name above it -->
                 <dl class="project-modal__facts">
                     <div v-if="project.skills?.length" class="project-modal__fact">
                         <dt class="text-label">{{ t('projectTools') }}</dt>
@@ -28,11 +28,8 @@ The photo to the edges on the left; on the right its name, its text, its tools a
                     </div>
                 </dl>
 
-                <a v-if="project.link" :href="project.link" :title="`${t('viewMore')} - ${project.name}`" target="_blank" rel="noopener noreferrer"
-                    class="project-modal__link text-label">
-                    {{ t('viewMore') }}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 18L18 6M9 6h9v9" /></svg>
-                </a>
+                <HeroButton v-if="project.link" class="project-modal__link" primary :href="project.link" :label="t('viewMore')" iconClass="fas fa-external-link-alt"
+                    :title="`${t('viewMore')} - ${project.name}`" target="_blank" rel="noopener noreferrer" />
             </div>
         </article>
     </ModalDialog>
@@ -40,7 +37,9 @@ The photo to the edges on the left; on the right its name, its text, its tools a
 
 <script setup lang="ts">
 import type { PropType } from 'vue'
+import { ref } from 'vue'
 import { padIndex } from '@/utils/display'
+import HeroButton from '@/components/ui/Button/HeroButton.vue'
 import AppImage from '@/components/ui/Image/AppImage.vue'
 import ModalDialog from '@/components/ui/Modal/ModalDialog.vue'
 import { useLang } from '@/composables/useLang'
@@ -56,5 +55,12 @@ defineProps({
     activeButton: { type: Object as PropType<Record<string, any>>, default: null },
 })
 const emit = defineEmits(['close'])
+
+// Proportions of the picture (width / height): its frame and the modal follow them (project-modal.css)
+const ratio = ref(1.6)
+const readRatio = (e: Event) => {
+    const { naturalWidth, naturalHeight } = e.target as HTMLImageElement
+    if (naturalWidth && naturalHeight) ratio.value = Math.round((naturalWidth / naturalHeight) * 1000) / 1000
+}
 
 </script>

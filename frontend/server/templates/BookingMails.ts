@@ -25,11 +25,11 @@ const when = (b: BookingMail, locale: string, zone: string) => {
     const time = (ms: number) => new Intl.DateTimeFormat(tag, { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ms)
     return { day, short, from: time(b.start), to: time(b.end), zone }
 }
-// The large value: the short date, the hours under it
-const value = (at: ReturnType<typeof when>) => `${at.short}<br/>${at.from} - ${at.to}`
+// The large value: the short date (it starts the line: with a capital), the hours under it
+const value = (at: ReturnType<typeof when>) => `${at.short.charAt(0).toUpperCase()}${at.short.slice(1)}<br/>${at.from} - ${at.to}`
 
 // Address of the site, with the page of the bookings
-const siteUrl = () => String(useRuntimeConfig().public.frontendDomain || '').replace(/\/$/, '')
+const siteUrl = () => String(useLiveConfig().public.frontendDomain || '').replace(/\/$/, '')
 export const bookPageUrl = (token = '') => `${siteUrl()}/book/${token ? `?cancel=${token}` : ''}`
 // Video room of the site (pages/room/[token].vue): the visitor's token or the owner's one
 export const roomUrl = (token: string) => `${siteUrl()}/room/${token}/`

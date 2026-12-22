@@ -68,7 +68,7 @@ const copy = async () => {
 .lounge-admin {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--modal-gap);
     text-align: left;
 }
 

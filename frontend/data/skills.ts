@@ -4,6 +4,9 @@
  */
 const skill = (name: string, descriptionKey: string) => ({ name, descriptionKey })
 
+// Tools shown first (Skills.vue), the ones clients ask about the most; every other one behind « See all »
+export const MAIN_SKILLS = ['After Effects', 'Premiere Pro', 'DaVinci Resolve', 'Photoshop', 'Vue.js', 'Nuxt', 'TypeScript', 'React', 'PHP', 'Node.js', 'MySQL', 'Stripe']
+
 export const skillGroups = [
     {
         id: 'video',

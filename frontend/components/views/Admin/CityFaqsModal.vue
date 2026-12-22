@@ -2,7 +2,7 @@
     <!-- Shared questions of the city pages: one row each (its first wording, how many wordings, shown or hidden),
          buttons to show / hide, edit and delete; Add a question below -->
     <TableModal :show="show" :title="t('adminCityFaqs')" max-width="1100px" @close="emit('close')">
-        <ul v-if="faqs.length" class="faq-rows">
+        <ul v-if="faqs.length" class="faq-rows modal-scroll">
             <li v-for="faq in faqs" :key="faq.id" class="faq-row" :class="{ 'is-off': !faq.active }">
                 <div class="faq-row__main">
                     <p class="text-display-xs">{{ faq.variants[0]?.q }}</p>
@@ -61,9 +61,11 @@ watch(() => props.show, open => open && fetchCities(), { immediate: true })
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+/* The line above the list, as wide as its rows (not under the scrollbar) */
+.faq-row:first-child {
     border-top: 1px solid var(--field-line);
-    overflow-y: auto;
-    overscroll-behavior: contain;
 }
 
 .faq-row {

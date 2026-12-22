@@ -52,10 +52,12 @@
             <p v-if="doc.amount <= 0" class="pay-document__done text-body">{{ t('payDocPaid') }}</p>
 
             <template v-else>
-                <div class="form-group text-label">
-                    <label for="pay-doc-email">{{ t('payMeEmailAddress') }}</label>
-                    <FormInput id="pay-doc-email" v-model="email" type="email" :placeholder="t('payMeEnterEmail')" autocomplete="email" required
-                        :aria-label="t('payMeEmailAddress')" @enter="pay" />
+                <div class="page-form">
+                    <div class="form-group text-label">
+                        <label for="pay-doc-email">{{ t('payMeEmailAddress') }}</label>
+                        <FormInput id="pay-doc-email" v-model="email" type="email" :placeholder="t('payMeEnterEmail')" autocomplete="email" required
+                            :aria-label="t('payMeEmailAddress')" @enter="pay" />
+                    </div>
                 </div>
                 <!-- Automatic debit of the next steps on their dates: only when the client ticks it (their agreement) -->
                 <label v-if="doc.canAutopay && !doc.autopay?.active" class="pay-document__consent text-body-s">
@@ -68,7 +70,7 @@
             </template>
         </template>
 
-        <MessageBox :message="translatedMessage" />
+        <MessageBox :message="translatedMessage" margin="0" />
         <NuxtLink :to="withTrailingSlash('/pay-me')" :title="t('payDocOther')" class="pay-document__other text-body-s">{{ t('payDocOther') }} →</NuxtLink>
     </div>
 </template>
@@ -172,7 +174,7 @@ const pay = async () => {
 .pay-document {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: var(--flow-title);
     max-width: 560px;
 }
 
@@ -223,12 +225,6 @@ const pay = async () => {
 .pay-document__done {
     margin: 0;
     color: var(--accent);
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
 }
 
 .payment-buttons {

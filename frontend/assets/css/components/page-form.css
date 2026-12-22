@@ -1,0 +1,39 @@
+/*
+ * Forms of the public pages (withdrawal, payment, login, new password, booking, licence, video room): the same gaps from the first label to the button (utils/flow.css).
+ * A label stays close to its field, a wider and constant gap separates two fields, the last one and the button
+ */
+.page-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0 0 var(--flow-title);
+}
+
+/* A field alone: its block sets the room under it */
+.page-form .form-group:only-child {
+    margin-bottom: 0;
+}
+
+.page-form .form-group label {
+    margin: 0;
+    line-height: 1.2;
+}
+
+/* A long text starts and ends at the same distance from its label and its line as a short one */
+.page-form textarea {
+    display: block;
+    min-height: 6rem;
+    padding: 0.7rem 0;
+    line-height: 1.4;
+}
+
+/* Forms of the admin (modals): the same gaps, from --modal-gap and --field-gap (modal-dialog.css) */
+/* The name of a field on one height; under it, what is not a line to fill (long text in its box, file, hint) keeps a little room */
+.morph-modal .form-group > label:first-child {
+    margin: 0;
+    line-height: 1.2;
+}
+
+.morph-modal .form-group > :where(textarea, input[type="file"], select[multiple], p, small, div:not(.form-input, .tag-picker)):not(:first-child) {
+    margin-top: 0.5rem;
+}

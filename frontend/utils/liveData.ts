@@ -31,6 +31,7 @@ const OWN_TABLES: Record<string, string[]> = {
     availability: ['dc_availability_override'],
     projects: ['dc_projects'],
     skills: ['dc_skills'],
+    reviews: ['dc_reviews', 'dc_settings'],
     settings: ['dc_settings'],
     texts: ['dc_texts'],
 }

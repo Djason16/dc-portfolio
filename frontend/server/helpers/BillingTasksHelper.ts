@@ -7,7 +7,7 @@ import { hourNow, todayIso } from '~/utils/display'
 /*
  * Billing tasks done alone by the server (server/plugins/billing-tasks.js every 30 minutes, or at once from the admin):
  *   the invoices that could not be sent yet (DocumentMailHelper.sendPending), each run
- *   the reminders (ReminderHelper), once a day from 9 am in the time zone of the agenda (admin → Agenda)
+ *   the reminders (ReminderHelper), once a day from 9 am in the time zone of the agenda (admin → Availability)
  *   await BillingTasksHelper.run({ force })      force: the reminders now; the last result kept in dc_settings (billingTasksLastRun)
  */
 const REMIND_FROM_HOUR = 9

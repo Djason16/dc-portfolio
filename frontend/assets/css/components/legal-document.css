@@ -1,0 +1,184 @@
+/* Legal pages (LegalLayout): the document on its sheet, its articles, its model form, and its print */
+.legal-page .legal-page__sheet {
+    container-type: inline-size;
+    padding: var(--flow-part) 4rem;
+    background: var(--panel);
+}
+
+.legal-page .legal-page__letterhead {
+    display: none;
+}
+
+.legal-page .legal-page__head {
+    padding-bottom: var(--flow-part);
+}
+
+.legal-page .legal-page__title {
+    margin: 0;
+    /* On the width of the sheet: its longest word ("confidentialité") stays on one line */
+    font-size: min(2.6rem, 8cqi);
+    text-wrap: balance;
+}
+
+.legal-page .legal-page__intro {
+    max-width: 60ch;
+    margin: 1.25rem 0 0;
+    color: var(--fg-muted);
+}
+
+/* The button in its own block: the block takes the entrance, the button keeps its colour change on hover */
+.legal-page .legal-page__actions {
+    display: flex;
+}
+
+.legal-page .legal-page__print {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    margin-top: 0.75rem;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--accent);
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--motion-base) var(--ease);
+}
+
+.legal-page .legal-page__print:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.legal-page .legal-page__panel {
+    padding: var(--flow-part) 0;
+    border-top: 1px solid var(--line);
+}
+
+.legal-page .legal-page__article {
+    position: relative;
+    padding: var(--flow-part) 0;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 4.5rem;
+}
+
+.legal-page .legal-page__article:last-child {
+    padding-bottom: 0;
+}
+
+.legal-page .legal-page__number {
+    margin: 0 0 0.6rem;
+}
+
+.legal-page .legal-page__subtitle {
+    margin: 0 0 1.1rem;
+    text-wrap: balance;
+}
+
+.legal-page .legal-page__article > .text-body-l {
+    max-width: 68ch;
+    margin: 0;
+    color: var(--fg-muted);
+}
+
+.legal-page .legal-page__article > .text-body-l + .text-body-l {
+    margin-top: 0.9rem;
+}
+
+/* What the paragraph is about, to find it at a glance */
+.legal-page .legal-page__subject {
+    color: var(--fg);
+    font-weight: 600;
+}
+
+.legal-page .legal-page__article a {
+    color: var(--fg);
+}
+
+.legal-page a[href^="tel:"] {
+    white-space: nowrap;
+}
+
+/* Model form: a letter, one line to fill per blank */
+.legal-model {
+    max-width: 44rem;
+    margin-top: 1.5rem;
+    padding: 2rem;
+    background: var(--ink-800);
+}
+
+.legal-model__line {
+    margin: 0 0 1.1rem;
+    color: var(--fg);
+}
+
+.legal-model__line--blank {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    color: var(--fg-muted);
+}
+
+.legal-model__line--blank::after {
+    content: "";
+    flex: 1;
+    min-width: 3rem;
+    border-bottom: 1px dashed var(--fg-muted);
+    opacity: 0.5;
+}
+
+.legal-model .custom-button {
+    margin-top: 0.5rem;
+}
+
+/* v-reveal="'article'": every part of the document comes in the same way, all of it at once: a short rise and a fade. Its content
+   moves, not the part itself: a jump from the summary always lands right */
+.reveal--article > * {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+    transition: opacity var(--reveal-leave-duration) var(--ease), transform var(--reveal-leave-duration) var(--ease);
+}
+
+.reveal--article.is-revealed > * {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--reveal-duration);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .legal-page .legal-page__print:hover {
+        color: var(--fg);
+    }
+}
+
+@media (max-width: 1280px) {
+    .legal-page .legal-page__sheet {
+        padding-inline: 2.75rem;
+    }
+}
+
+@media (max-width: 1024px) {
+    .legal-page .legal-page__sheet {
+        padding-inline: 2.5rem;
+    }
+
+    /* The bar of the summary stays under the header */
+    .legal-page .legal-page__article {
+        scroll-margin-top: 7.75rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .legal-page .legal-page__sheet {
+        padding-inline: 1.25rem;
+    }
+
+    .legal-page .legal-page__intro {
+        margin-top: 0.8rem;
+    }
+
+    .legal-model {
+        padding: 1.25rem;
+    }
+}

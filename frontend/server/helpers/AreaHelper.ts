@@ -24,7 +24,7 @@ type GoogleGeocode = { status: string, error_message?: string, results: { addres
 type Town = { nom: string, region?: { nom: string } }
 
 const fromGoogle = async (address: string) => {
-    const key = useRuntimeConfig().googleMapsApiKey
+    const key = useLiveConfig().googleMapsApiKey
     if (!key) return null
     try {
         const res = await $fetch<GoogleGeocode>('https://maps.googleapis.com/maps/api/geocode/json', { query: { address, key, language: 'fr' }, timeout: TIMEOUT })

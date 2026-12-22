@@ -13,10 +13,12 @@ and "Knock"; then the wait (cancel), or why he is not in (refused, nobody answer
                 <p class="lounge__muted text-body-s">{{ t('loungeWaitHint') }}</p>
                 <HeroButton iconClass="fas fa-xmark" :label="t('loungeCancel')" @click="knock.cancel()" />
             </div>
-            <div v-else class="form-group text-label lounge-visitor__name">
-                <label for="lounge-name">{{ t('loungeName') }}</label>
-                <FormInput id="lounge-name" v-model="name" type="text" maxlength="40" autocomplete="name" required aria-required="true"
-                    :placeholder="t('loungeNamePlaceholder')" :aria-invalid="Boolean(error)" @enter="send" />
+            <div v-else class="page-form lounge-visitor__form">
+                <div class="form-group text-label lounge-visitor__name">
+                    <label for="lounge-name">{{ t('loungeName') }}</label>
+                    <FormInput id="lounge-name" v-model="name" type="text" maxlength="40" autocomplete="name" required aria-required="true"
+                        :placeholder="t('loungeNamePlaceholder')" :aria-invalid="Boolean(error)" @enter="send" />
+                </div>
             </div>
             <p v-if="error" class="lounge__error text-body-s" role="alert">{{ error }}</p>
 

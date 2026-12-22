@@ -1,7 +1,7 @@
 <!-- Step 3 of the booking page: who books (name, email, phone, a message), then the button.
 A field hidden from people (website) traps the robots: the server books nothing when it is filled. -->
 <template>
-    <form class="booking-form" novalidate @submit.prevent="submit">
+    <form class="booking-form page-form" novalidate @submit.prevent="submit">
         <div v-for="field in fields" :key="field.id" class="form-group text-label">
             <label :for="field.id">{{ t(field.labelKey) }}</label>
             <FormInput :id="field.id" v-model="form[field.model]" :type="field.type" :placeholder="t(field.placeholderKey)"
@@ -19,7 +19,7 @@ A field hidden from people (website) traps the robots: the server books nothing 
         </div>
 
         <HeroButton type="submit" primary iconClass="fas fa-calendar-check" :label="t(sending ? 'bookSending' : 'bookSubmit')" :disabled="sending" />
-        <MessageBox :message="shown" />
+        <MessageBox :message="shown" margin="var(--flow-title) 0 0" />
     </form>
 </template>
 
@@ -74,17 +74,9 @@ const submit = () => {
     max-width: 32.5rem;
 }
 
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
-}
-
 /* Long text: the same line under the text as the other fields */
 .booking-form__message {
     width: 100%;
-    padding: 0.6rem 0;
     box-sizing: border-box;
     border: none;
     border-bottom: 1px solid var(--field-line);

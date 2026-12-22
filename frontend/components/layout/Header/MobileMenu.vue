@@ -12,7 +12,6 @@
                     <a v-for="(item, i) in items" :key="item.id" :href="`/#${item.id}`" :title="t(item.translationKey)" class="mobile-menu__link"
                         :style="{ '--i': i }" @click.prevent="goTo(item.id)">
                         <span class="mobile-menu__line">
-                            <span class="mobile-menu__number text-label">{{ padIndex(i) }}</span>
                             <span class="text-display-m">{{ t(item.translationKey) }}</span>
                         </span>
                     </a>
@@ -20,14 +19,12 @@
                     <NuxtLink :to="withTrailingSlash('/book')" :title="t('book')" class="mobile-menu__link mobile-menu__pay"
                         :style="{ '--i': items.length }" @click="emit('close')">
                         <span class="mobile-menu__line">
-                            <span class="mobile-menu__number text-label">→</span>
                             <span class="text-display-m">{{ t('book') }}</span>
                         </span>
                     </NuxtLink>
                     <NuxtLink :to="withTrailingSlash('/pay-me')" :title="t('payMe')" class="mobile-menu__link mobile-menu__pay"
                         :style="{ '--i': items.length + 1 }" @click="emit('close')">
                         <span class="mobile-menu__line">
-                            <span class="mobile-menu__number text-label">→</span>
                             <span class="text-display-m">{{ t('payMe') }}</span>
                         </span>
                     </NuxtLink>
@@ -35,7 +32,6 @@
                     <NuxtLink :to="withTrailingSlash('/admin')" :title="t('adminLink')" class="mobile-menu__link"
                         :style="{ '--i': items.length + 2 }" @click="emit('close')">
                         <span class="mobile-menu__line">
-                            <span class="mobile-menu__number text-label">→</span>
                             <span class="text-display-m">{{ t('adminLink') }}</span>
                         </span>
                     </NuxtLink>
@@ -50,7 +46,6 @@
 
 <script setup lang="ts">
 import type { PropType } from 'vue'
-import { padIndex } from '@/utils/display'
 import { onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLang } from '@/composables/useLang'

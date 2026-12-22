@@ -22,7 +22,7 @@
     align-items: center;
     gap: 1.25rem;
     width: fit-content;
-    margin-top: 2.5rem;
+    margin-top: 1rem;
     padding-bottom: 0.5rem;
     background: linear-gradient(var(--accent), var(--accent)) left bottom / 0 2px no-repeat;
     color: var(--fg);
@@ -31,7 +31,6 @@
 }
 
 .contact-section .contact-section__email::after,
-.contact-section .contact-section__button::after,
 .contact-section .contact-section__item a::after {
     display: none;
 }
@@ -60,8 +59,8 @@
     flex-wrap: wrap;
     align-items: flex-end;
     gap: 2rem 4.5rem;
-    margin-top: 2rem;
-    padding: 2.5rem 0;
+    margin-top: 1rem;
+    padding: 2.5rem 0 1rem;
     border-top: 1px solid var(--line);
 }
 
@@ -82,21 +81,6 @@
     }
 }
 
-/* Button filled in mint, dark text, white on hover */
-.contact-section .contact-section__button {
-    margin-left: auto;
-    padding: 1.15rem 2.2rem;
-    background: var(--accent);
-    color: var(--ink-900);
-    transition: background-color var(--motion-base) var(--ease);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .contact-section .contact-section__button:hover {
-        background: var(--fg);
-    }
-}
-
 /* The two buttons together at the end of the line; they go under each other when the line is too short */
 .contact-section .contact-section__actions {
     display: flex;
@@ -105,28 +89,10 @@
     margin-left: auto;
 }
 
-.contact-section .contact-section__actions .contact-section__button {
-    margin-left: 0;
-}
-
-/* Booking page: the same button, outlined in mint */
-.contact-section .contact-section__button--ghost {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--accent);
-    color: var(--accent);
-    transition: background-color var(--motion-base) var(--ease), color var(--motion-base) var(--ease);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .contact-section .contact-section__button--ghost:hover {
-        background: var(--accent);
-        color: var(--ink-900);
-    }
-}
-
 /* The week: seven columns on a slightly lighter ground, today in mint */
 .contact-section .contact-week {
-    padding: 2rem 2.25rem 2.25rem;
+    /* The days already have room under them: as much space at the bottom as at the top */
+    padding: 2rem 2.25rem 0.9rem;
     background: var(--panel);
 }
 
@@ -139,6 +105,50 @@
 
 .contact-section .contact-week__zone {
     color: var(--fg-muted);
+}
+
+/* Closings going on or coming soon, above the days: one thin band in the red of "Unavailable", its breathing dot
+   (hero.css), then the dates side by side with a thin rule between them */
+.contact-section .contact-week__closings {
+    --dot: var(--accent-red);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.35rem 1.25rem;
+    margin-bottom: 1.75rem;
+    padding: 0.7rem 1rem;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--dot) 18%, transparent), transparent 75%);
+}
+
+.contact-section .contact-week__closed {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #ffb4a8;
+}
+
+.contact-section .contact-week__closed::before {
+    content: "";
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--dot);
+    animation: hero-breath 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .contact-section .contact-week__closed::before {
+        animation: none;
+    }
+}
+
+.contact-section .contact-week__dates {
+    /* One closing per line, under each other, next to their label */
+    grid-column: 2;
+    margin: 0;
+    color: var(--fg);
+    line-height: 1.35;
 }
 
 .contact-section .contact-week__days {
@@ -163,6 +173,11 @@
     color: var(--fg-muted);
 }
 
+/* The date after the name of the day, lighter than it */
+.contact-section .contact-week__days li:not(.is-today) .contact-week__name time {
+    color: var(--fg);
+}
+
 .contact-section .contact-week__end {
     color: var(--fg-muted);
 }
@@ -185,9 +200,19 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .contact-section .contact-section__button,
     .contact-section .contact-section__actions {
         margin-left: 0;
+    }
+}
+
+@media (max-width: 900px) {
+    /* The closings under each other, under their label */
+    .contact-section .contact-week__closings {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contact-section .contact-week__dates {
+        grid-column: 1;
     }
 }
 
@@ -195,7 +220,7 @@
     /* The email fits the screen: smaller, and it can break when it is very long */
     .contact-section .contact-section__email {
         gap: 0.6rem;
-        margin-top: 1.25rem;
+        margin-top: 0;
         font-size: min(var(--font-display-m), 5.2vw);
     }
 
@@ -204,8 +229,24 @@
         overflow-wrap: anywhere;
     }
 
+    .contact-section,
+    .contact-section .contact-section__head {
+        gap: 1.25rem;
+    }
+
+    .contact-section .contact-section__row {
+        gap: 1.25rem 2.5rem;
+        margin-top: 0;
+        padding: 1.5rem 0 0.5rem;
+    }
+
+    .contact-section .contact-week__head,
+    .contact-section .contact-week__closings {
+        margin-bottom: 1.25rem;
+    }
+
     .contact-section .contact-week {
-        padding: 1.5rem;
+        padding: 1.5rem 1.5rem 0.65rem;
     }
 
     .contact-section .contact-week__days {

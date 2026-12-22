@@ -29,7 +29,7 @@ export const LicensePortal = {
         const token = randomBytes(32).toString('hex')
         await DatabaseHelper.execute('INSERT INTO dc_license_portal_links (token_hash, license_id, language, expires_at) VALUES (?, ?, ?, ?)',
             [hashToken(token), license.id, lang, new Date(Date.now() + VALID_MS).toISOString()])
-        const url = `${useRuntimeConfig().public.frontendDomain}/licenses/manage/?lang=${lang}&portal=${token}`
+        const url = `${useLiveConfig().public.frontendDomain}/licenses/manage/?lang=${lang}&portal=${token}`
         await LicenseMails.sendPortalLink({ email: license.email, language: lang, url })
     },
 

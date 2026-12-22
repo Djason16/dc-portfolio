@@ -10,7 +10,7 @@ export default {
         withdrawalEmail: "Adresse email",
         withdrawalEmailPlaceholder: "L'adresse qui recevra l'accusé de réception",
         withdrawalReference: "Contrat concerné",
-        withdrawalReferencePlaceholder: "Numéro du devis, de la facture ou du contrat (ex. DE-2026-0001)",
+        withdrawalReferencePlaceholder: "Devis, facture ou contrat (DE-2026-0001)",
         withdrawalMessage: "Précisions (facultatif)",
         withdrawalMessagePlaceholder: "Date de la commande, prestation concernée…",
         withdrawalSubmit: "Confirmer ma rétractation",

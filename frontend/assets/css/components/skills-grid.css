@@ -1,7 +1,7 @@
 /* One category of tools (SkillsGrid): label | title | text, then its cards (card-grid.css) with their description */
 .skills-group .skills-group__head {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: 2rem;
     align-items: start;
     margin-bottom: 3rem;
@@ -24,7 +24,8 @@
     margin: 0;
     overflow: hidden;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
     color: var(--fg-muted);
 }
 
@@ -37,12 +38,21 @@
 }
 
 /*
- * Tablet upright and phone: the cards kept, shorter (not square, not set lower one out of two), the description on two lines:
+ * Tablet upright and phone: the cards kept, square, not set lower one out of two:
  * four per row on a tablet, three on a large phone, two on a small one
  */
 @media (max-width: 768px) {
-    .skills-section {
+    .skills-section,
+    .skills-section__all {
         gap: 4rem;
+    }
+
+    .skills-section .section-head {
+        margin-bottom: -1rem;
+    }
+
+    .skills-section .skills-section__toggle {
+        margin-top: -1rem;
     }
 
     .skills-group .skills-group__head {
@@ -63,16 +73,20 @@
     }
 
     .skills-group .skills-card .grid-card {
-        aspect-ratio: 16 / 10;
         padding: 0.8rem 0.9rem 0.85rem;
-    }
-
-    .skills-group .skills-card__text {
-        -webkit-line-clamp: 2;
     }
 }
 
 @media (max-width: 600px) {
+    .skills-section,
+    .skills-section__all {
+        gap: 2.75rem;
+    }
+
+    .skills-section .skills-section__toggle {
+        margin-top: -0.75rem;
+    }
+
     .skills-group .card-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }

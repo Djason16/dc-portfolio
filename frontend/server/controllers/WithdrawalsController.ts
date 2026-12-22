@@ -54,6 +54,7 @@ export default class WithdrawalsController extends Controller {
         try {
             await MailHelper.send({ to: withdrawal.email, ...WithdrawalMails.receipt(withdrawal, settings) })
             await MailHelper.send({ to: owner, replyTo: withdrawal.email, ...WithdrawalMails.notice(withdrawal, settings) })
+            TelegramHelper.notify('withdrawal', `Rétractation reçue, à traiter sous 14 jours\n${withdrawal.name} · ${withdrawal.email}\nRéférence : ${withdrawal.reference}${withdrawal.message ? `\n\n${withdrawal.message}` : ''}`)
         } catch (error) {
             // Kept in the database even when an email fails: the owner finds it in the admin
             console.error('Withdrawal email failed:', (error as Error).message)

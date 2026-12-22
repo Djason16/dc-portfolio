@@ -64,7 +64,7 @@ a::after {
     bottom: 0;
     width: 0;
     height: 1px;
-    background-color: var(--second-color);
+    background-color: currentColor;
     transition: width var(--motion-fast) var(--ease);
 }
 
@@ -83,7 +83,7 @@ a::after {
 
 @media (hover: hover) and (pointer: fine) {
     .text-link {
-        background: linear-gradient(var(--second-color), var(--second-color)) no-repeat left bottom / 0 1px;
+        background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0 1px;
         -webkit-box-decoration-break: clone;
         box-decoration-break: clone;
         transition: background-size var(--motion-fast) var(--ease), color var(--motion-fast) var(--ease);

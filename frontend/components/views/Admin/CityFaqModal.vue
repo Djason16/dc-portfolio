@@ -83,9 +83,9 @@ const submit = async () => {
 .faq-form__variant {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--modal-gap);
     margin: 0;
-    padding: 1rem;
+    padding: 1.25rem;
     border: 1px solid var(--line);
     min-width: 0;
 }

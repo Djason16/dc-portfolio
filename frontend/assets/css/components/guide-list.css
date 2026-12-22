@@ -1,0 +1,267 @@
+/* Guide under the form of a page (GuideList) */
+.guide {
+    display: grid;
+    gap: var(--flow-part);
+    padding-top: var(--flow-part);
+    border-top: 1px solid var(--line);
+}
+
+.guide__title,
+.guide__name,
+.guide__text,
+.guide__note {
+    margin: 0;
+}
+
+.guide__title {
+    text-wrap: balance;
+}
+
+.guide__note {
+    max-width: 30ch;
+    margin-top: 0.75rem;
+    color: var(--fg-muted);
+}
+
+.guide__part--steps .guide__note {
+    max-width: 68ch;
+}
+
+.guide__text {
+    max-width: 68ch;
+    color: var(--fg-muted);
+}
+
+.guide__text a {
+    color: var(--fg);
+}
+
+.guide__text a[href^="tel:"] {
+    white-space: nowrap;
+}
+
+.guide__steps,
+.guide__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* The answer that matters most of its part */
+.guide__text--lead {
+    color: var(--fg);
+}
+
+.guide__answer .guide__text + .guide__text {
+    margin-top: 0.8rem;
+}
+
+/* Opens the tool the text speaks of */
+.guide__open {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-top: 0.25rem;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--accent);
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--motion-base) var(--ease);
+}
+
+.guide__open span {
+    transition: transform var(--motion-base) var(--ease);
+}
+
+.guide__open:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .guide__open:hover {
+        color: var(--fg);
+    }
+
+    .guide__open:hover span {
+        transform: translateX(0.35rem);
+    }
+}
+
+.guide__contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+/* Steps: one column each, the line runs from a square to the next one */
+.guide__steps {
+    display: grid;
+    grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+    gap: 2rem;
+    margin-top: var(--flow-title);
+}
+
+.guide__step {
+    position: relative;
+}
+
+.guide__step:not(:last-child)::after {
+    --undrawn: scaleX(0);
+    content: "";
+    transform-origin: left top;
+    position: absolute;
+    top: 1.375rem;
+    left: 3.5rem;
+    right: -1.25rem;
+    height: 1px;
+    background: var(--mint);
+    opacity: 0.45;
+}
+
+.guide__icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    aspect-ratio: 1;
+    margin-bottom: 1.25rem;
+    background: rgba(126, 230, 168, 0.12);
+    color: var(--mint);
+    font-size: 1.05rem;
+}
+
+.guide__step .guide__text {
+    max-width: 38ch;
+    margin-top: 0.6rem;
+}
+
+/* Rows: the title of the part on the left, a subject and its answer on the right, a line between two only */
+.guide__part--rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 3rem;
+}
+
+.guide__row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+    gap: 2.5rem;
+    align-items: baseline;
+    padding: var(--flow-row) 0;
+}
+
+.guide__row:first-child {
+    padding-top: 0;
+}
+
+.guide__row:last-child {
+    padding-bottom: 0;
+}
+
+.guide__row + .guide__row {
+    border-top: 1px solid var(--line);
+}
+
+/* Help: the end of the page */
+.guide__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 3rem;
+    align-items: baseline;
+    padding: 2.25rem 2.5rem;
+    background: var(--panel);
+}
+
+/* Tablet and phone: the steps go down, their line too */
+@media (max-width: 1024px) {
+    .guide__steps {
+        grid-template-columns: minmax(0, 1fr);
+        /* Every step as high as the others: the lines between them have the same length */
+        grid-auto-rows: 1fr;
+        gap: 1.75rem;
+    }
+
+    .guide__step {
+        display: grid;
+        grid-template-columns: 2.75rem minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+
+    .guide__step:not(:last-child)::after {
+        --undrawn: scaleY(0);
+        top: 3.25rem;
+        right: auto;
+        bottom: -1.25rem;
+        left: 1.375rem;
+        width: 1px;
+        height: auto;
+    }
+
+    .guide__icon {
+        margin: 0;
+    }
+
+    .guide__step .guide__name {
+        display: flex;
+        align-items: center;
+        min-height: 2.75rem;
+    }
+
+    .guide__step .guide__text {
+        max-width: 68ch;
+        margin-top: 0;
+    }
+
+    .guide__part--rows,
+    .guide__panel {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--flow-title);
+    }
+
+    .guide__panel {
+        gap: 0.9rem;
+    }
+
+    .guide__note {
+        max-width: 68ch;
+    }
+}
+
+@media (max-width: 600px) {
+    .guide__steps {
+        gap: 1.4rem;
+    }
+
+    .guide__step {
+        grid-template-columns: 2.25rem minmax(0, 1fr);
+        gap: 0.9rem;
+    }
+
+    .guide__step:not(:last-child)::after {
+        top: 2.75rem;
+        bottom: -0.9rem;
+        left: 1.125rem;
+    }
+
+    .guide__icon {
+        width: 2.25rem;
+        font-size: 0.9rem;
+    }
+
+    .guide__step .guide__name {
+        min-height: 2.25rem;
+    }
+
+    .guide__row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.45rem;
+    }
+
+    .guide__panel {
+        padding: 1.5rem 1.25rem;
+    }
+}

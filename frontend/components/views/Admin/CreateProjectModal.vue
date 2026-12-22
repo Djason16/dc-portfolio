@@ -149,6 +149,7 @@ onBeforeUnmount(() => filePreview.value && URL.revokeObjectURL(filePreview.value
 
 /* The file field hidden behind a quiet button */
 .project-form__pick {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;

@@ -30,6 +30,10 @@ export const longDay = (key: string, locale: string, year = false) =>
     new Intl.DateTimeFormat(tagOf(locale), { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}) })
         .format(new Date(`${key}T12:00:00Z`))
 
+// 'Jeudi 20 novembre': the same day at the start of a line
+export const dayTitle = (key: string, locale: string, year = false) =>
+    longDay(key, locale, year).replace(/^./, letter => letter.toUpperCase())
+
 // 'novembre 2026' of a month (month from 0)
 export const monthTitle = (year: number, month: number, locale: string) =>
     new Intl.DateTimeFormat(tagOf(locale), { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(year, month, 15)))

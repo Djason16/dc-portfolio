@@ -3,6 +3,7 @@ import { useBillingStore } from '@/stores/billing'
 import { useSiteSettingsStore } from '@/stores/siteSettings'
 import { useSiteTextsStore } from '@/stores/siteTexts'
 import { useProjects } from '@/composables/useProjects'
+import { useReviews } from '@/composables/useReviews'
 import { useSkills } from '@/composables/useSkills'
 import { api } from '@/utils/api'
 import { setTimeZone } from '@/utils/display'
@@ -20,6 +21,7 @@ export default defineNuxtPlugin(() => {
     const texts = useSiteTextsStore()
     const { fetchProjects } = useProjects()
     const { fetchSkills } = useSkills()
+    const { fetchReviews } = useReviews()
 
     // Lists of the admin (missions also show their client and service)
     const ADMIN_LISTS = {
@@ -37,9 +39,10 @@ export default defineNuxtPlugin(() => {
     watchData(['dc_settings'], () => settings.load())
     watchData(['dc_texts'], () => texts.load())
     watchData(['dc_calendar_settings'], () => api.get('/calendar').then(res => setTimeZone(res.settings?.timezone)))
-    // Projects and skills of the home page (and of the admin)
+    // Projects, skills and reviews of the home page (and of the admin)
     watchData(['dc_projects'], fetchProjects)
     watchData(['dc_skills'], fetchSkills)
+    watchData(['dc_reviews', 'dc_settings'], fetchReviews)
 
     startLiveData()
 })

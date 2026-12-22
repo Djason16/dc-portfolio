@@ -3,7 +3,7 @@
  * two tones one section out of two, near white text, the same width everywhere.
  */
 .sections-container {
-    --section-pad-y: 8rem;
+    --section-pad-y: 6rem;
     --section-pad-x: var(--page-gutter);
     overflow: hidden;
 }
@@ -71,6 +71,6 @@
 
 @media (max-width: 600px) {
     .sections-container {
-        --section-pad-y: 2.75rem;
+        --section-pad-y: 2.25rem;
     }
 }

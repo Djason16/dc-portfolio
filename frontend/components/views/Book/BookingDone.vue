@@ -16,7 +16,7 @@ import type { PropType } from 'vue'
 import { computed, onMounted, ref } from 'vue'
 import HeroButton from '@/components/ui/Button/HeroButton.vue'
 import { useLang } from '@/composables/useLang'
-import { dayKeyOf, longDay, timeOf } from '@/utils/booking'
+import { dayKeyOf, dayTitle, timeOf } from '@/utils/booking'
 import { withTrailingSlash } from '@/utils/pathHelpers'
 
 const props = defineProps({
@@ -34,7 +34,7 @@ const t = lang.getTranslation
 const when = computed(() => {
     const locale = lang.current.value
     const hours = props.booking.end ? `${timeOf(props.booking.start, locale, props.zone)} - ${timeOf(props.booking.end, locale, props.zone)}` : timeOf(props.booking.start, locale, props.zone)
-    return `${longDay(dayKeyOf(props.booking.start, props.zone), locale, true)} · ${hours} (${props.zone})`
+    return `${dayTitle(dayKeyOf(props.booking.start, props.zone), locale, true)} · ${hours} (${props.zone})`
 })
 
 // Link of the video room of the site (visitor's side), when the kind has no fixed link of its own

@@ -111,7 +111,7 @@
     }
 }
 
-/* Phones: the whole site smaller again (base size), the texts and titles too, less room on the sides (the screen is narrow) */
+/* Phones: the whole site smaller again (base size), the texts and titles too */
 @media (max-width: 600px) {
     :root {
         font-size: 14.5px;
@@ -121,6 +121,7 @@
         --font-body: 1rem;
         --font-body-s: 0.9rem;
         --font-label-size: 0.8rem;
-        --page-gutter: 1.25rem;
+        /* The same part of the screen as on a tablet: about 22 px on the smallest phone, 26 at 375, 30 at 430 */
+        --page-gutter: 7vw;
     }
 }

@@ -158,6 +158,12 @@
     box-shadow: 0 0 8px rgba(126, 230, 168, 0.6);
 }
 
+/* The text stays beside its dot */
+.admin-todo__dot + span {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
 .admin-todo__run {
     margin-left: auto;
 }
@@ -166,6 +172,11 @@
 @media (max-width: 1024px) {
     .admin-todo__board {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* The button under the text */
+    .admin-todo__dot + span {
+        flex-basis: calc(100% - 2rem);
     }
 }
 
