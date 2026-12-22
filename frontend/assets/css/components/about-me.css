@@ -78,6 +78,15 @@
     margin: 0;
 }
 
+/* The CV: the 4th of the cascade (reveal--slide), under the line of the last fact, without a line of its own */
+.about-section .about-section__fact--cv {
+    padding-bottom: 0;
+}
+
+.about-section .about-section__fact--cv:last-child {
+    border-bottom: none;
+}
+
 /* Tablet and phone: one block under the other */
 @media (max-width: 1024px) {
     .about-section {
@@ -118,4 +127,17 @@
         object-fit: cover;
         object-position: center top;
     }
+}
+
+/* Name of the CV line for screen readers only (the button says it on the screen) */
+.about-section .about-section__cv-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
 }

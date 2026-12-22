@@ -45,7 +45,7 @@ Comme un logiciel de facturation : chaque devis et facture est **enregistré** (
    - en ligne (Stripe, prélèvement) : le client reçoit tout de suite *Paiement reçu* avec le bouton *Télécharger ma facture* (`/pay-me/?doc=<lien de la facture>&pdf=1` : le même PDF, fabriqué dans son navigateur, `GET /api/stripe/document-file`), toi *Nouveau paiement*. Un seul moteur de PDF : celui du navigateur (le serveur n'en dessine pas) ; un envoi raté est refait par la tâche automatique (`options.mailPending`).
 8. **Tout seul** (`server/plugins/billing-tasks.ts` → `BillingTasksHelper` : 90 s après le démarrage puis toutes les 30 minutes ; *Lancer maintenant* : `POST /api/documents/tasks`, dernier passage : `GET /api/documents/tasks`, gardé dans `dc_settings.billingTasksLastRun`) :
    - les factures pas encore parties sont renvoyées ;
-   - une fois par jour à partir de 9 h, dans le **fuseau de l'agenda** (admin → Calendrier ; `TimeZoneHelper`, `utils/display.ts` `todayIso` : il fixe aussi la date des documents), les relances de `ReminderHelper` (modèles `ReminderMails.ts`), chacune une seule fois (`options.reminders`) : facture impayée le jour de son échéance puis 7 jours après ; prochaine échéance d'un devis signé 3 jours avant, le jour même puis 7 jours après (pas avec le prélèvement automatique, qui a ses propres e-mails) ; devis bientôt expiré (3 jours avant la fin) au client ; devis envoyé et pas signé après 7 jours, pour toi.
+   - une fois par jour à partir de 9 h, dans le **fuseau de l'agenda** (admin → Disponibilités ; `TimeZoneHelper`, `utils/display.ts` `todayIso` : il fixe aussi la date des documents), les relances de `ReminderHelper` (modèles `ReminderMails.ts`), chacune une seule fois (`options.reminders`) : facture impayée le jour de son échéance puis 7 jours après ; prochaine échéance d'un devis signé 3 jours avant, le jour même puis 7 jours après (pas avec le prélèvement automatique, qui a ses propres e-mails) ; devis bientôt expiré (3 jours avant la fin) au client ; devis envoyé et pas signé après 7 jours, pour toi.
    En ligne, l'application doit tourner en continu (elle ne s'endort pas chez Infomaniak).
 9. **PDF** à tout moment, téléchargé tout de suite (sans fenêtre d'impression) : la feuille de l'aperçu dessinée dans un PDF A4, du vrai texte sélectionnable, dans les polices du site, à l'encre du site, avec les mentions françaises (pénalités de retard, indemnité de 40 € pour les pros, TVA non applicable quand aucune ligne n'a de TVA).
 
@@ -151,6 +151,29 @@ Réforme française : réception des factures électroniques obligatoire depuis 
 - **Avant l'e-reporting B2C :** régler le régime de TVA de l'entreprise dans Super PDP (franchise : `vat_exemption`), sinon la plateforme répond « Le régime de TVA doit être paramétré au niveau de l'entreprise ».
 - **Vérifier un fichier :** `pip install factur-x` puis `facturx-pdfextractxml fichier.pdf sortie.xml` et `facturx-xmlcheck sortie.xml` ; contrôle complet (PDF/A + Schematron EN 16931 et règles françaises) : Mustang CLI `java -jar Mustang-CLI.jar --action validate --source fichier.pdf` (Java 11+).
 
+## 06 quater — Fiche Google (admin → Réglages → Fiche Google)
+
+Les horaires de la semaine et les fermetures d'**admin → Disponibilités** peuvent se recopier tout seuls sur ta fiche Google.
+Le site commande : rien ne revient de Google vers le site. Les horaires de la semaine de Google sont remplacés par ceux du site (une plage
+par jour) ; les horaires exceptionnels saisis à la main sur Google restent. Une semaine sans aucun jour ouvert n'est pas envoyée. Sans les deux clés du
+`.env`, tout est éteint et l'admin rappelle simplement de faire le changement sur Google. Code : `frontend/server/helpers/GoogleBusinessHelper.ts`.
+
+À faire une fois :
+
+1. **Demander l'accès à Google** : une fiche validée et active depuis plus de 60 jours, un projet Google Cloud, puis le
+   [formulaire](https://support.google.com/business/contact/api_default) (« Application for Basic API Access ») avec le compte qui gère la fiche.
+   Accepté = quota de 300 requêtes par minute dans Google Cloud (0 avant).
+2. Dans ce projet Google Cloud, activer **My Business Business Information API**.
+3. **Écran de consentement OAuth** : type externe, puis le passer **en production**. Laissé en « Test », l'accès s'arrête au bout de 7 jours.
+   Google peut afficher « application non validée » : c'est ton propre site, tu peux continuer.
+4. Créer un **ID client OAuth** « Application Web » avec l'adresse de retour affichée dans admin → Réglages → Fiche Google
+   (`https://ton-site/api/google-business/callback`).
+5. Mettre `GOOGLE_BUSINESS_CLIENT_ID` et `GOOGLE_BUSINESS_CLIENT_SECRET` dans **admin → Environnement** (appliqués aussitôt).
+6. Dans **Fiche Google** : **Relier Google**, puis choisir la fiche. Un compte peut en gérer plusieurs : rien ne part avant ce choix.
+
+Si Google refuse une copie, le changement reste enregistré sur le site, une ligne rouge apparaît en haut de l'admin et le site réessaie
+toutes les 30 minutes. L'autorisation est gardée chiffrée dans la base (`dc_google_business`), avec une clé tirée du code secret du client.
+
 ## 07 — Modifier un modèle
 
 Modifie librement les composants de `components/views/Documents/`, mais **garde leurs classes CSS** :
@@ -159,4 +182,4 @@ Leurs **textes** (libellés, mentions, articles des contrats) se changent sans c
 
 ---
 
-<p align="center"><sub><a href="05-l-api.md">← 05 — L'API</a> &nbsp;·&nbsp; <a href="README.md">Documentation</a> &nbsp;·&nbsp; <a href="07-securite.md">07 — Sécurité →</a></sub></p>
+<p align="center"><sub><a href="05-l-api.md">← 05 — L'API</a> &nbsp;·&nbsp; <a href="README.md">Documentation</a> &nbsp;·&nbsp; <a href="07-telegram.md">07 — Telegram et e-mails reçus →</a></sub></p>

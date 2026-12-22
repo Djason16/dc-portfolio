@@ -78,13 +78,21 @@ const save = async () => {
 }
 
 /* One clause: its number and delete, then its title and text; on the ground of the modal (its buttons stay seen),
-   a rule under it */
+   a rule under it, as far from its text as from the next clause */
 .clauses__clause {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding-bottom: 1.2rem;
+    padding-bottom: 1.75rem;
     border-bottom: 1px solid var(--line);
+}
+
+/* Computer: the same width as the other lists of the admin (Environnement, Outils DC: 72rem inside), minus the room
+   kept for the scrollbar of the fields (1rem + the 10px bar) */
+@media (min-width: 1025px) {
+    .clauses__hint {
+        width: min(calc(72rem - 1rem - 10px), 82vw);
+    }
 }
 
 .clauses__head {

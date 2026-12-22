@@ -8,6 +8,8 @@
             <div class="admin-dashboard" :style="{ '--letters': toolLetters }">
                 <!-- Reminder: the consumer mediator is required with individuals (shown in the terms) -->
                 <p v-if="!site.mediatorName" class="admin-reminder text-body-s">{{ t('mediatorMissing') }}</p>
+                <!-- The Google listing no longer follows the closings (refused, access over) -->
+                <p v-if="googleProblem" class="admin-reminder text-body-s">{{ t('googleProblem') }}</p>
 
                 <!-- What waits for you, and what the server does alone -->
                 <AdminTodo :refresh="refreshTodo" @open="openTodo" />
@@ -61,14 +63,15 @@ import { longestWord, padIndex } from '@/utils/display'
 import { useSite } from '@/composables/useSite'
 import { useLang } from '@/composables/useLang'
 import { computed, ref, shallowRef } from 'vue'
+import { useGoogleListing } from '@/composables/useGoogleListing'
 import AdminTodo from '@/components/views/Admin/AdminTodo.vue'
 import HeroButton from '@/components/ui/Button/HeroButton.vue'
 import ToolCard from '@/components/ui/Button/ToolCard.vue'
 import MessageBox from '@/components/ui/Message/MessageBox.vue'
 import OtherSectionLayout from '@/components/ui/SectionLayout/OtherSectionLayout.vue'
+import AvailabilityModal from '@/components/views/Admin/Availability/AvailabilityModal.vue'
 import BillingModal from '@/components/views/Admin/Billing/BillingModal.vue'
 import BookingModal from '@/components/views/Admin/Booking/BookingModal.vue'
-import CalendarModal from '@/components/views/Admin/CalendarModal.vue'
 import CitiesModal from '@/components/views/Admin/CitiesModal.vue'
 import CityFaqModal from '@/components/views/Admin/CityFaqModal.vue'
 import CityFaqsModal from '@/components/views/Admin/CityFaqsModal.vue'
@@ -88,14 +91,14 @@ import SettingsModal from '@/components/views/Admin/SettingsModal.vue'
 import SkillsModal from '@/components/views/Admin/SkillsModal.vue'
 import TextsModal from '@/components/views/Admin/TextsModal.vue'
 import InterestRatesListModal from '@/components/views/Admin/InterestRatesListModal.vue'
-import ManualOverrideModal from '@/components/views/Admin/ManualOverrideModal.vue'
 import MissionListModal from '@/components/views/Admin/MissionListModal.vue'
 import NumberingModal from '@/components/views/Admin/NumberingModal.vue'
 import ContractClausesModal from '@/components/views/Admin/ContractClausesModal.vue'
 import PasswordModal from '@/components/views/Admin/PasswordModal.vue'
 import ProjectListModal from '@/components/views/Admin/ProjectListModal.vue'
-import UnavailabilityModal from '@/components/views/Admin/UnavailabilityModal.vue'
 import ToolsSyncModal from '@/components/views/Admin/ToolsSyncModal.vue'
+import TelegramModal from '@/components/views/Admin/TelegramModal.vue'
+import GoogleBusinessModal from '@/components/views/Admin/GoogleBusinessModal.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useMessage } from '@/composables/useMessage'
 
@@ -121,16 +124,14 @@ const TOOLS: Record<string, Tool> = {
     numbering: { icon: 'fas fa-hashtag', textKey: 'adminNumbering', component: NumberingModal },
     clauses: { icon: 'fas fa-pen-nib', textKey: 'adminContractClauses', component: ContractClausesModal },
     rates: { icon: 'fas fa-percent', textKey: 'adminInterestRates', component: InterestRatesListModal },
-    calendar: { icon: 'fas fa-calendar-alt', textKey: 'adminCalendar', component: CalendarModal },
+    availability: { icon: 'fas fa-calendar-alt', textKey: 'adminAvailability', component: AvailabilityModal },
     bookings: { icon: 'fas fa-calendar-check', textKey: 'adminBookings', component: BookingModal },
     lounge: { icon: 'fas fa-video', textKey: 'adminLounge', component: LoungeModal },
     licenses: { opens: true, icon: 'fas fa-key', textKey: 'adminLicenses', component: LicensesModal },
     license: { textKey: 'adminGiftLicense', component: LicenseGiftModal },
     pricing: { opens: true, textKey: 'licensePricingButton', component: LicensePricingModal },
     offer: { textKey: 'licenseNewOffer', component: LicenseOfferModal },
-    toolsSync: { icon: 'fas fa-rotate', textKey: 'adminToolsSync', component: ToolsSyncModal },
-    unavailability: { icon: 'fas fa-calendar-times', textKey: 'adminUnavailability', component: UnavailabilityModal },
-    override: { icon: 'fas fa-toggle-on', textKey: 'adminManualOverride', component: ManualOverrideModal },
+    toolsSync: { opens: true, icon: 'fas fa-rotate', textKey: 'adminToolsSync', component: ToolsSyncModal },
     projects: { opens: true, icon: 'fas fa-folder-open', textKey: 'adminProjects', component: ProjectListModal },
     project: { textKey: 'adminCreateProjects', component: CreateProjectModal },
     skills: { icon: 'fas fa-layer-group', textKey: 'adminSkills', component: SkillsModal },
@@ -140,6 +141,8 @@ const TOOLS: Record<string, Tool> = {
     cityFaq: { textKey: 'adminCityFaq', component: CityFaqModal },
     texts: { icon: 'fas fa-pen-to-square', textKey: 'adminTexts', component: TextsModal },
     settings: { icon: 'fas fa-id-card', textKey: 'adminSettings', component: SettingsModal },
+    telegram: { icon: 'fab fa-telegram', textKey: 'adminTelegram', component: TelegramModal },
+    google: { icon: 'fab fa-google', textKey: 'adminGoogle', component: GoogleBusinessModal },
     password: { icon: 'fas fa-key', textKey: 'adminPassword', component: PasswordModal },
     env: { icon: 'fas fa-cog', textKey: 'adminEnvironment', component: EnvModal },
 }
@@ -147,8 +150,8 @@ const TOOLS: Record<string, Tool> = {
 // Cards of the dashboard, by task (code: prefix of the cards, TR-01...); the settings only when unfolded
 const GROUPS = [
     { key: 'adminGroupWork', code: 'TR', tools: ['billing', 'einvoice', 'clients', 'missions', 'licenses', 'toolsSync'] },
-    { key: 'adminGroupSite', code: 'SI', tools: ['projects', 'skills', 'cities', 'texts', 'calendar', 'bookings', 'lounge', 'unavailability', 'override'] },
-    { key: 'adminGroupSettings', code: 'RE', tools: ['settings', 'numbering', 'clauses', 'rates', 'password', 'env'], folded: true },
+    { key: 'adminGroupSite', code: 'SI', tools: ['projects', 'skills', 'cities', 'texts', 'availability', 'bookings', 'lounge'] },
+    { key: 'adminGroupSettings', code: 'RE', tools: ['settings', 'telegram', 'google', 'numbering', 'clauses', 'rates', 'password', 'env'], folded: true },
 ]
 const showSettings = ref(false)
 const shownGroups = computed(() => GROUPS.filter(group => !group.folded || showSettings.value))
@@ -200,8 +203,16 @@ const closeTool = () => {
     returnTo.value = returnTo.value.slice(0, -1)
     toolProps.value = {}
     active.value = back
-    if (!back) refreshTodo.value++
+    if (back) return
+    refreshTodo.value++
+    checkGoogle()
 }
+
+// Google listing: a red line while a copy of the closings fails; its window opens on the way back from the page of Google
+const { problem: googleProblem, check: checkGoogle } = useGoogleListing(result => {
+    toolProps.value = { result }
+    active.value = 'google'
+})
 
 // Logs out (useAuth redirects to the login page)
 const signOut = async () => {

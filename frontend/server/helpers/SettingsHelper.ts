@@ -25,6 +25,11 @@ export const SETTING_KEYS = [
     'socialLinks',
     // Photo of "About me" uploaded from the admin (/upload/images/...), empty: public/images/about-me.webp
     'aboutPhoto',
+    // CV in PDF uploaded from the admin (name in dc_uploads), served at /cv; empty: no CV, the link is hidden
+    'cvFile',
+    // Telegram (TelegramHelper.ts, admin only): the chats linked ("123456789,987654321") and the events set to yes
+    // ("booking,payment"; 'none': none; empty: never saved, the new bookings only)
+    'telegramChats', 'telegramEvents',
     // Consumer mediator (required with consumers, art. L.612-1 and R.616-1 of the French Consumer Code): printed in the terms
     'mediatorName', 'mediatorAddress', 'mediatorUrl',
     // Numbers of the quotes, invoices and contracts (JSON, utils/numbering.js): prefix, format, figures, number to go on from

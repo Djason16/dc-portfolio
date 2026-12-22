@@ -1,10 +1,11 @@
 import { DatabaseHelper } from '../utils/DatabaseHelper'
 import { SessionHelper } from './SessionHelper'
-import { BOOKING_SEEDS, BOOKING_TABLES, migrateBookings } from './BookingSchema'
+import { BOOKING_TABLES, migrateBookings } from './BookingSchema'
 import { AUTH_TABLES } from './AuthSchema'
-import { LICENSE_SEEDS, LICENSE_TABLES, migrateLicenses } from './LicenseSchema'
+import { LICENSE_TABLES, migrateLicenses } from './LicenseSchema'
 import { EINVOICE_TABLES, migrateEinvoices } from './EinvoiceSchema'
-import { CITY_SEEDS, CITY_TABLES } from './CitySchema'
+import { CITY_TABLES } from './CitySchema'
+import { SEEDS } from './DatabaseSeeds'
 
 /*
  * Tables of the project (MySQL), created at startup by server/plugins/init-database.js.
@@ -94,10 +95,22 @@ const TABLES = {
         end_date DATE NOT NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP`,
+    // Google listing that follows the closings (one row once linked, GoogleBusinessHelper.ts): token encrypted, days sent (JSON), last error
+    dc_google_business: `
+        id TINYINT PRIMARY KEY,
+        refresh_token TEXT NOT NULL,
+        location VARCHAR(128) NOT NULL DEFAULT '',
+        location_name VARCHAR(255) NOT NULL DEFAULT '',
+        sent_days TEXT,
+        error VARCHAR(64) NOT NULL DEFAULT '',
+        reason VARCHAR(512) NOT NULL DEFAULT '',
+        synced_at DATETIME,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP`,
     dc_availability_override: `
         id VARCHAR(64) PRIMARY KEY,
         enabled TINYINT NOT NULL DEFAULT 0,
         status VARCHAR(32) CHECK(status IN ('available', 'busy', 'unavailable')),
+        until_date DATE,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP`,
     dc_projects: `
@@ -207,48 +220,9 @@ const TABLES = {
     ...CITY_TABLES, // City pages /creation-site-internet/<slug>/ and their shared questions (CitySchema.ts)
 }
 
-// Default rows, inserted only when their table is empty
-const SEEDS = {
-    dc_services: async () => {
-        const services = [
-            { name: 'Video Editing (VFX)', description: 'Video editing with special effects for individuals.' },
-            { name: 'Custom Web Development', description: 'Web development with maintenance included.' },
-            { name: 'IT Repair & Consulting', description: 'Computer repair with technical advice.' },
-            { name: 'Corporate Mission', description: 'Custom mission for companies or freelancers, includes date, duration, hours, quantity, unit price.' },
-        ]
-        for (const s of services)
-            await DatabaseHelper.insert('INSERT INTO dc_services (id, name, description) VALUES (?, ?, ?)', [DatabaseHelper.newId(), s.name, s.description])
-    },
-    dc_interest_rates: async () => {
-        const rates = [
-            // Professionals (B2B)
-            { rate: 0.0667, type: 'professional', validFrom: '2026-01-01', validUntil: '2026-06-30' },
-            { rate: 0.0665, type: 'professional', validFrom: '2025-07-01', validUntil: '2025-12-31' },
-            // Individuals (B2C)
-            { rate: 0.0354, type: 'individual', validFrom: '2026-01-01', validUntil: '2026-06-30' },
-            { rate: 0.0368, type: 'individual', validFrom: '2025-07-01', validUntil: '2025-12-31' },
-        ]
-        for (const r of rates)
-            await DatabaseHelper.insert('INSERT INTO dc_interest_rates (id, rate, type, valid_from, valid_until) VALUES (?, ?, ?, ?, ?)',
-                [DatabaseHelper.newId(), r.rate, r.type, r.validFrom, r.validUntil])
-    },
-    dc_calendar_settings: async () => {
-        // Monday to Friday, 09:00 - 18:00
-        const schedule = Object.fromEntries([1, 2, 3, 4, 5].map(day => [day, { start: '09:00', end: '18:00' }]))
-        await DatabaseHelper.insert('INSERT INTO dc_calendar_settings (id, timezone, schedule) VALUES (?, ?, ?)',
-            [DatabaseHelper.newId(), 'Europe/London', JSON.stringify(schedule)])
-    },
-    dc_unavailability: () => DatabaseHelper.insert('INSERT INTO dc_unavailability (id, start_date, end_date) VALUES (?, ?, ?)',
-        [DatabaseHelper.newId(), '2099-01-10', '2099-01-20']),
-    dc_availability_override: () => DatabaseHelper.insert('INSERT INTO dc_availability_override (id, enabled, status) VALUES (?, ?, ?)',
-        [DatabaseHelper.newId(), 0, 'unavailable']),
-    ...BOOKING_SEEDS,
-    ...LICENSE_SEEDS,
-    ...CITY_SEEDS,
-}
-
 // Changes of tables made before their current version (safe at every start: each one checks first). dc_documents: the contracts
-// (a new type, the options column), the payment links (pay_token, pay_until); dc_missions: the invoice that billed a mission (invoice_id), its description
+// (a new type, the options column), the payment links (pay_token, pay_until); dc_missions: the invoice that billed a mission (invoice_id), its description;
+// dc_availability_override: the last day of the manual status (until_date)
 const hasColumn = async (table: string, column: string) => Boolean(await DatabaseHelper.fetchOne(
     'SELECT 1 AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', [table, column]))
 
@@ -258,6 +232,7 @@ const migrate = async () => {
     if (!(await hasColumn('dc_documents', 'pay_until'))) await DatabaseHelper.execute('ALTER TABLE dc_documents ADD COLUMN pay_until DATE AFTER pay_token')
     if (!(await hasColumn('dc_missions', 'invoice_id'))) await DatabaseHelper.execute('ALTER TABLE dc_missions ADD COLUMN invoice_id VARCHAR(64)')
     if (!(await hasColumn('dc_missions', 'description'))) await DatabaseHelper.execute('ALTER TABLE dc_missions ADD COLUMN description TEXT AFTER title')
+    if (!(await hasColumn('dc_availability_override', 'until_date'))) await DatabaseHelper.execute('ALTER TABLE dc_availability_override ADD COLUMN until_date DATE AFTER status')
 
     const checks = await DatabaseHelper.fetchAll(`
         SELECT cc.CONSTRAINT_NAME AS name, cc.CHECK_CLAUSE AS clause FROM information_schema.CHECK_CONSTRAINTS cc

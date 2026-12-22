@@ -88,6 +88,7 @@ export default class LoungeController extends Controller {
             const settings = await SettingsHelper.all()
             MailHelper.send({ to: settings.email || MailHelper.adminAddress(), ...LoungeMails.knock(name, settings) })
                 .catch(error => console.error('Lounge knock e-mail failed:', (error as Error).message))
+            TelegramHelper.notify('lounge', `Salon visio : ${name} attend.`)
         }
         return ResponseHelper.success(event, { token }, 201)
     }

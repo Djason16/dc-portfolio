@@ -16,7 +16,7 @@ import { SettingsHelper } from './SettingsHelper'
  *                                                                  to the client at once (the button to download it); the owner told
  *   await DocumentMailHelper.sendInvoice(id)                       one invoice sent by the server alone (its download button)
  *   await DocumentMailHelper.sendPending()                         the ones that could not go (options.mailPending): tried again
- * Every document sent keeps the date (options.mailedAt); the owner gets a copy (bcc).
+ * Every document sent keeps the date (options.mailedAt); no copy to the owner any more (asked on 2026-12-22: the admin keeps them).
  */
 
 // A PDF of the browser: base64 of a file starting with "%PDF", 10 MB at most
@@ -26,7 +26,7 @@ type PdfFile = { name: string, pdf: string }
 const validPdf = (file: Partial<PdfFile> | null | undefined) => typeof file?.pdf === 'string' && file.pdf.startsWith('JVBER') && file.pdf.length * 0.75 <= MAX_BYTES
 const fileName = (name: string) => `${String(name || 'document').replace(/[^\w.-]+/g, '-').slice(0, 80)}.pdf`
 
-const payUrl = (doc: Pick<Document, 'payToken'> | null) => doc?.payToken ? `${String(useRuntimeConfig().public.frontendDomain || '').replace(/\/$/, '')}/pay-me/?doc=${doc.payToken}` : ''
+const payUrl = (doc: Pick<Document, 'payToken'> | null) => doc?.payToken ? `${String(useLiveConfig().public.frontendDomain || '').replace(/\/$/, '')}/pay-me/?doc=${doc.payToken}` : ''
 const owner = (settings: { email?: string }) => settings.email || MailHelper.adminAddress()
 
 // The options of a document changed (mailedAt, mailPending), the others kept
@@ -63,7 +63,7 @@ export const DocumentMailHelper = {
                 ? DocumentMails.documents({ types: all.map(d => d.type), numbers: all.map(d => d.number), title: doc.title, remaining, link }, settings)
                 : DocumentMails.paid({ invoice: doc.number, title: doc.title, amount: payments.at(-1)?.amount ?? doc.netToPay, remaining }, settings)
             await MailHelper.send({
-                to, bcc: owner(settings), replyTo: settings.email || undefined, ...mail,
+                to, replyTo: settings.email || undefined, ...mail,
                 // An invoice goes as its Factur-X (the same PDF with its e-invoice XML inside, FacturXHelper)
                 attachments: await Promise.all(files.map(async file => ({ filename: fileName(file.name), content: await FacturXHelper.attachment(all, file), contentType: 'application/pdf' }))),
             })
@@ -96,7 +96,7 @@ export const DocumentMailHelper = {
             const made = await PayLinkHelper.link(doc.id).catch(() => null)
             const download = made?.token ? `${payUrl({ payToken: made.token })}&pdf=1` : ''
             const mail = DocumentMails.paid({ invoice: doc.number, title: doc.title, amount: doc.payments?.at(-1)?.amount ?? doc.netToPay, remaining, download }, settings)
-            await MailHelper.send({ to, bcc: owner(settings), replyTo: settings.email || undefined, ...mail })
+            await MailHelper.send({ to, replyTo: settings.email || undefined, ...mail })
             await setOptions(await DocumentsHelper.one(id), { mailedAt: new Date().toISOString(), mailPending: false })
             return { sent: to }
         } catch (error) {
@@ -127,6 +127,7 @@ export const DocumentMailHelper = {
                 isInvoice ? this.sendInvoice(invoice.id) : null,
                 MailHelper.send({ to: owner(settings), ...DocumentMails.paidOwner(base, settings) }),
             ])
+            TelegramHelper.notify('payment', `Paiement reçu : ${TelegramHelper.euros(amount)}\n${info.number}, ${info.title}${info.client ? `\nClient : ${info.client}` : ''}${isInvoice ? `\nFacture ${invoice.number} envoyée` : ''}`)
         } catch (error) {
             console.error('Payment mails not sent:', (error as Error).message)
         }

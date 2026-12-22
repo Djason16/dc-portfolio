@@ -64,7 +64,7 @@ separate from the files of the site: a new deployment never touches it.
 - **Default rows and admin account**: `server/plugins/init-database.ts`, run on each start
 - **Images of the projects**: stored in the `dc_uploads` table (not as files), served by `/api/upload/images/{name}`. The admin sends them in WebP (1920 px at most) with a 640 px thumbnail for the grid of the home page (`thumb-{name}`, deleted with the photo); a photo sent before the thumbnails is shown in full
 - **Changing an existing table** needs its own `ALTER TABLE`: never drop or recreate a table that holds data
-- **Backups**: online, DC Sentinel backs up the whole database every Sunday (images included, they are in `dc_uploads`) through `POST /api/backup` (`server/api/backup.ts`, see [Deployment](08-deployment.md#05--back-up-and-restore-the-database "Back up and restore the database")); Infomaniak also keeps automatic backups; locally, `start.bat` then `K` / `O`
+- **Backups**: online, DC Sentinel backs up the whole database every Sunday (images included, they are in `dc_uploads`) through `POST /api/backup` (`server/api/backup.ts`, see [Deployment](09-deployment.md#05--back-up-and-restore-the-database "Back up and restore the database")); Infomaniak also keeps automatic backups; locally, `start.bat` then `K` / `O`
 
 ## 04 — Every route
 
@@ -82,11 +82,13 @@ separate from the files of the site: a new deployment never touches it.
 | Skills | 🔓 `GET /api/skills`, `POST /api/skills`, `PUT /api/skills/{id}`, `DELETE /api/skills/{id}` |
 | Versions | 🔓 `GET /api/versions` (`{ versions: { dc_skills: 4, ... } }`: the tables of the public pages for a visitor, every table for the admin) |
 | Translation | `POST /api/translate` (`{ text, from: 'fr', to: ['en'] }`, MyMemory: `server/helpers/TranslateHelper.ts`) |
-| Calendar | 🔓 `GET /api/calendar`, `PUT` / `PATCH /api/calendar/{id}`, `POST /api/calendar/send-agenda` |
+| Calendar | 🔓 `GET /api/calendar`, `PUT` / `PATCH /api/calendar/{id}`, `GET /api/calendar/agenda-preview` (preview and clients), `POST /api/calendar/send-agenda` |
 | Unavailability | 🔓 `GET /api/unavailability`, `POST /api/unavailability`, `PUT /api/unavailability/{id}`, `DELETE /api/unavailability/{id}` |
-| Availability | 🔓 `GET /api/availability`, `PUT /api/availability/toggle` |
+| Availability | 🔓 `GET /api/availability`, `PUT /api/availability/toggle` (`{ enabled, status, untilDate }`, last day required) |
 | Bank | `GET /api/bank` |
-| Environment | `GET /api/env`, `PUT /api/env` |
+| Environment | `GET /api/env`, `PUT /api/env`, `POST /api/env/test`, `POST /api/env/undo` |
+| Google listing | `GET /api/google-business`, `PUT /api/google-business` (`{ location }`), `POST /api/google-business/link`, `GET /api/google-business/callback`, `GET /api/google-business/locations`, `POST /api/google-business/sync`, `DELETE /api/google-business/link` |
+| Telegram | `GET /api/notifications`, `PUT /api/notifications` (`{ events }`), `POST /api/notifications/test`, `POST /api/notifications/link`, `POST /api/notifications/link/check`, `DELETE /api/notifications/link`, 🔓 `POST /api/telegram/webhook` (called by Telegram, secret header checked) |
 | My info | 🔓 `GET /api/settings` (public: `age` instead of the birth date, no `numbering`; the admin gets both), `PUT /api/settings` (`socialLinks`: list `[{ network, url, label? }]` checked, 400 on an unknown network, an address not in `https` or not on the site of the network), `POST /api/settings/photo`, `DELETE /api/settings/photo` |
 | Quotes & invoices | `GET /api/documents`, `POST /api/documents`, `PUT /api/documents/{id}`, `DELETE /api/documents/{id}` (draft), `POST /api/documents/{id}/finalize`, `POST /api/documents/{id}/status`, `POST /api/documents/{id}/duplicate`, `POST /api/documents/{id}/invoice`, `POST /api/documents/{id}/payments`, `POST /api/documents/{id}/pay-link`, `POST /api/documents/{id}/autopay-stop`, `DELETE /api/documents/{id}/payments/{paymentId}` |
 | E-invoicing | `GET /api/einvoice` (`{ settings, invoices }`: mode, credentials present, environment, every finalized invoice with its e-invoice state), `PUT /api/einvoice` (`{ mode: 'manual' \| 'api' }`, the API is off by default), `PUT` / `DELETE /api/einvoice/credentials` (`{ clientId, clientSecret }` written in the `.env`, never read back; delete = API off and credentials emptied), `POST /api/einvoice/test` (company of the credentials, a free read), `GET /api/einvoice/received`, `POST /api/einvoice/{id}/facturx` (`{ pdf }` drawn by the browser → `{ file, name, flow }`, the Factur-X in base64), `POST /api/einvoice/{id}/send` (`{ pdf }`), `POST /api/einvoice/{id}/refresh`, `POST /api/einvoice/{id}/payment` (status `fr:212`); send, refresh, payment and received answer `409 einvApiOff` while the API is off |

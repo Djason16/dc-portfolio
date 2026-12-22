@@ -8,6 +8,8 @@ import { DatabaseHelper } from '../utils/DatabaseHelper'
  *   URL: /upload/images/<name> saved in dc_projects.img, served by /api/upload/images/<name>
  *   A project photo can have a small copy for the grid (640 px, made by the browser): /upload/images/thumb-<name>
  *   and square copies cut like the cards of the grid, 320 and 640 px (srcset of the home page): /upload/images/thumb320-<name>
+ * The CV (a PDF) is stored the same way under "cv-<random>.pdf", its name saved in the cvFile setting, served only by /cv
+ * (server/routes/cv.get.ts): never by /api/upload, which serves images only.
  */
 
 // Accepted and served types: raster images only (an SVG can carry scripts)
@@ -48,6 +50,9 @@ const squareName = (size: number, name: string) => `thumb${size}-${name}`
 // One file in dc_uploads, its type read from its own extension
 const insert = (name: string, file: UploadedFile) => DatabaseHelper.insert('INSERT INTO dc_uploads (name, mime_type, data) VALUES (?, ?, ?)',
     [name, MIME_TYPES[extname(file.filename ?? '').toLowerCase()], file.data])
+
+// The CV: a real PDF (its first bytes) of 5 MB at most, under a name only the server gives
+const CV_NAME = /^cv-\d+-[0-9a-f]{8}\.pdf$/
 
 export const UploadHelper = {
     /**
@@ -105,6 +110,32 @@ export const UploadHelper = {
         const name = nameOf(publicPath)
         if (name) await DatabaseHelper.execute(`DELETE FROM dc_uploads WHERE name IN (?, ?${', ?'.repeat(SQUARE_SIZES.length)})`,
             [name, THUMB + name, ...SQUARE_SIZES.map(size => squareName(size, name))])
+    },
+
+    /** True when the uploaded file is really a PDF (its extension and its first bytes "%PDF-") of MAX_BYTES at most. */
+    isAcceptedPdf(file: UploadedFile | null | undefined) {
+        const data = file?.data
+        return extname(file?.filename || '').toLowerCase() === '.pdf' && !!data?.length && data.length <= MAX_BYTES
+            && startsWith(data, [0x25, 0x50, 0x44, 0x46, 0x2D])
+    },
+
+    /** Saves the CV under a random name and returns that name (kept in the cvFile setting). */
+    async saveCv(file: UploadedFile) {
+        const name = `cv-${Date.now()}-${randomBytes(4).toString('hex')}.pdf`
+        await DatabaseHelper.insert('INSERT INTO dc_uploads (name, mime_type, data) VALUES (?, ?, ?)', [name, 'application/pdf', file.data])
+        return name
+    },
+
+    /** Content of the CV saved under this name, or null (unknown name, or not a CV). */
+    async readCv(name: string) {
+        if (!CV_NAME.test(name)) return null
+        const row = await DatabaseHelper.fetchOne('SELECT data FROM dc_uploads WHERE name = ? LIMIT 1', [name])
+        return row ? row.data as Buffer : null
+    },
+
+    /** Removes a previous CV (ignored when the name is not one of a CV). */
+    async removeCv(name: string) {
+        if (CV_NAME.test(name)) await DatabaseHelper.execute('DELETE FROM dc_uploads WHERE name = ?', [name])
     },
 
     /** Content and type of an uploaded image ("images/<name>"), or null when it does not exist. */

@@ -24,7 +24,7 @@ const EXPIRY_DAYS = 3
 
 const today = () => todayIso()
 const daysUntil = (iso: string) => Math.round((new Date(`${iso}T12:00:00Z`).getTime() - new Date(`${today()}T12:00:00Z`).getTime()) / 86400000)
-const site = () => String(useRuntimeConfig().public.frontendDomain || '').replace(/\/$/, '')
+const site = () => String(useLiveConfig().public.frontendDomain || '').replace(/\/$/, '')
 const payUrl = (token: string) => token ? `${site()}/pay-me/?doc=${token}` : ''
 
 // The reminders already sent by a document: { 'invoice-due': '2026-11-03', ... }, one more kept
@@ -77,7 +77,7 @@ export const ReminderHelper = {
                 if (!key || sentBefore(doc, key)) continue
                 const link = await pageOf(doc)
                 const message = ReminderMails.invoice({ number: doc.number, amount: installment?.amount ?? remaining, date: due, link, late: when === 'invoice-late',
-                    installment: installment && `${installment.index}/${installment.count}` }, settings)
+                    installment: installment && installment.count > 1 ? `${installment.index}/${installment.count}` : undefined }, settings)
                 await send(doc, key, message, email)
                 continue
             }
@@ -107,6 +107,7 @@ export const ReminderHelper = {
             const sentAt = String(doc.options?.mailedAt ?? '').slice(0, 10)
             if (sentAt && -daysUntil(sentAt) >= UNSIGNED_DAYS && !sentBefore(doc, 'unsigned')) {
                 await send(doc, 'unsigned', ReminderMails.unsigned({ number: doc.number, title: doc.title, client: doc.client?.name || '', days: -daysUntil(sentAt) }, settings), owner)
+                TelegramHelper.notify('unsigned', `Devis ${doc.number} non signé depuis ${-daysUntil(sentAt)} jours\n${doc.title}${doc.client?.name ? `\nClient : ${doc.client.name}` : ''}`)
             }
 
             // About to end, not signed: the client gets it again

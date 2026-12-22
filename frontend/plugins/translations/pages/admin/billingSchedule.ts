@@ -1,8 +1,16 @@
-// Texts of the payment in several times agreed after an invoice was finalized (components/views/Admin/Billing/BillingSchedule.vue)
+// Texts of the payment terms agreed after an invoice was finalized (a new due date or several installments) (components/views/Admin/Billing/BillingSchedule.vue)
 export default {
     fr: {
-        billScheduleTitle: "Paiement en plusieurs fois",
-        billScheduleHint: "Accordé au client après la facture : elle ne change pas, mais les relances et la page de paiement suivent ces versements.",
+        billScheduleTitle: "Délai de paiement",
+        billScheduleHint: "Accordé au client après la facture : elle ne change pas, mais les relances et la page de paiement suivent la nouvelle date ou les versements.",
+        billSchedulePostpone: "Reporter l'échéance",
+        billScheduleNewDate: "Nouvelle échéance",
+        billScheduleSaveDate: "Enregistrer la nouvelle date",
+        billScheduleEditDate: "Modifier la date",
+        billScheduleRemoveDate: "Retirer le report",
+        billScheduleRemoveDateConfirm: "Retirer le report ? Les relances reprennent la date d'échéance de la facture.",
+        billScheduleMailDateConfirm: "Envoyer la nouvelle date à {{email}} ? Il reçoit la date, le montant et le lien pour payer ; tu reçois une copie.",
+        billScheduleMailDateSent: "Nouvelle date envoyée à {{email}}",
         billScheduleStep: "Versement {{n}}/{{count}}",
         billScheduleDate: "Date du versement {{n}}",
         billScheduleAmount: "Montant",
@@ -29,8 +37,16 @@ export default {
         billScheduleMailedAt: "Envoyé au client le {{date}}",
     },
     en: {
-        billScheduleTitle: "Payment in several times",
-        billScheduleHint: "Agreed with the client after the invoice: it does not change, but the reminders and the payment page follow these installments.",
+        billScheduleTitle: "Payment terms",
+        billScheduleHint: "Agreed with the client after the invoice: it does not change, but the reminders and the payment page follow the new date or the installments.",
+        billSchedulePostpone: "Postpone the due date",
+        billScheduleNewDate: "New due date",
+        billScheduleSaveDate: "Save the new date",
+        billScheduleEditDate: "Change the date",
+        billScheduleRemoveDate: "Remove the new date",
+        billScheduleRemoveDateConfirm: "Remove the new date? The reminders go back to the due date of the invoice.",
+        billScheduleMailDateConfirm: "Send the new date to {{email}}? They get the date, the amount and the link to pay; you get a copy.",
+        billScheduleMailDateSent: "New date sent to {{email}}",
         billScheduleStep: "Installment {{n}}/{{count}}",
         billScheduleDate: "Date of installment {{n}}",
         billScheduleAmount: "Amount",

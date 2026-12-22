@@ -11,12 +11,14 @@ import { cleanLibrary } from '~/utils/contractClauses'
  *                                 citiesRefreshing = how many (followed with GET /api/cities/progress)
  *   POST   /api/settings/photo   multipart form: image, the photo of "About me" (replaces the previous one, admin only)
  *   DELETE /api/settings/photo   back to the photo of the site (public/images/about-me.webp, admin only)
+ *   POST   /api/settings/cv      multipart form: file, the CV in PDF (replaces the previous one, admin only), served at /cv
+ *   DELETE /api/settings/cv      no CV any more (the link of the site is hidden, /cv goes to the home page), admin only
  *   GET    /api/settings/area?address=Paris, France   the area shown for this address (Île-de-France, France), admin only
  * The photo is stored by server/helpers/UploadHelper.js, its path saved in the aboutPhoto setting.
  */
 export default class SettingsController extends Controller {
     static publicActions = ['getAll']
-    static routes = { save: ['PUT', ''], uploadPhoto: ['POST', '/photo'], resetPhoto: ['DELETE', '/photo'], area: ['GET', '/area'] }
+    static routes = { save: ['PUT', ''], uploadPhoto: ['POST', '/photo'], resetPhoto: ['DELETE', '/photo'], uploadCv: ['POST', '/cv'], removeCv: ['DELETE', '/cv'], area: ['GET', '/area'] }
 
     async getAll(event: H3Event) {
         const settings: Record<string, unknown> = await SettingsHelper.all()
@@ -30,6 +32,8 @@ export default class SettingsController extends Controller {
             delete settings.birthDate
             delete settings.numbering
             delete settings.contractClauses
+            delete settings.telegramChats
+            delete settings.telegramEvents
         }
         return ResponseHelper.success(event, { settings })
     }
@@ -42,8 +46,8 @@ export default class SettingsController extends Controller {
 
     async save(event: H3Event) {
         const body = await this.body(event)
-        // The photo only changes through /photo (an uploaded image)
-        const { aboutPhoto, ...changes } = body && typeof body === 'object' ? body : {}
+        // The photo and the CV only change through /photo and /cv (an uploaded file), Telegram through /api/notifications
+        const { aboutPhoto, cvFile, telegramChats, telegramEvents, ...changes } = body && typeof body === 'object' ? body : {}
         // Social links: a list of known networks with the address of their own site, saved as JSON
         if ('socialLinks' in changes) {
             const checked = checkSocialLinks(changes.socialLinks)
@@ -82,6 +86,23 @@ export default class SettingsController extends Controller {
         const previous = (await SettingsHelper.all()).aboutPhoto
         await SettingsHelper.save({ aboutPhoto: '' })
         await UploadHelper.removeImage(previous ?? '')
+        return ResponseHelper.success(event, { settings: await SettingsHelper.all() })
+    }
+
+    async uploadCv(event: H3Event) {
+        const { files } = await RequestHelper.multipart(event)
+        if (!UploadHelper.isAcceptedPdf(files.file)) return ResponseHelper.validationError(event, 'The CV must be a PDF file of 5 MB at most')
+
+        const previous = (await SettingsHelper.all()).cvFile
+        await SettingsHelper.save({ cvFile: await UploadHelper.saveCv(files.file!) })
+        await UploadHelper.removeCv(previous ?? '')
+        return ResponseHelper.success(event, { settings: await SettingsHelper.all() })
+    }
+
+    async removeCv(event: H3Event) {
+        const previous = (await SettingsHelper.all()).cvFile
+        await SettingsHelper.save({ cvFile: '' })
+        await UploadHelper.removeCv(previous ?? '')
         return ResponseHelper.success(event, { settings: await SettingsHelper.all() })
     }
 }

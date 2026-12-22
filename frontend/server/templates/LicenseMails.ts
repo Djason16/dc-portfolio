@@ -11,7 +11,7 @@ import { LicenseProducts } from '../helpers/LicenseProducts'
  */
 const TOOLS_SITE = 'https://tools.djason-chery.dev'
 // Page of the site where a key opens its Stripe space (pages/licenses/manage.vue)
-const managePage = (locale: string) => `${useRuntimeConfig().public.frontendDomain}/licenses/manage/?lang=${locale}`
+const managePage = (locale: string) => `${useLiveConfig().public.frontendDomain}/licenses/manage/?lang=${locale}`
 
 const TEXTS = {
     fr: {
@@ -102,6 +102,7 @@ export const LicenseMails = {
             if (bought) {
                 const owner = settings.email || MailHelper.adminAddress()
                 await MailHelper.send({ to: owner, subject: TEXTS.fr.noticeSubject(tools), text: TEXTS.fr.noticeText(email, tools) })
+                TelegramHelper.notify('license', `Licence vendue : ${tools}\nAcheteur : ${email}`)
             }
             return true
         } catch (error) {
@@ -118,6 +119,7 @@ export const LicenseMails = {
         const owner = settings.email || MailHelper.adminAddress()
         try {
             await MailHelper.send({ to: owner, replyTo: email, subject: `Aide ${tool} ${version} (${os})`, text: `De : ${email}\nOutil : ${tool} ${version} sur ${os}\n\n${message}` })
+            TelegramHelper.notify('support', `Demande d'assistance : ${tool} ${version} (${os})\nDe : ${email}\n\n${message}`)
         } catch (error) {
             console.error('Support e-mail failed:', (error as Error).message)
             return false

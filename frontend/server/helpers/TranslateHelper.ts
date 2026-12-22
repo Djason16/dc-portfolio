@@ -34,7 +34,7 @@ const parts = (line: string) => {
 // One part in one language
 const ask = async (text: string, from: string, to: string) => {
     const query = new URLSearchParams({ q: text, langpair: `${from}|${to}` })
-    const email = useRuntimeConfig().mymemoryEmail
+    const email = useLiveConfig().mymemoryEmail
     if (email) query.set('de', email)
     const res = await fetch(`https://api.mymemory.translated.net/get?${query}`, { signal: AbortSignal.timeout(15000) })
     if (!res.ok) throw new Error(`translateUnavailable`)

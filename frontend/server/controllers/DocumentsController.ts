@@ -108,7 +108,7 @@ export default class DocumentsController extends Controller {
     async payLink(event: H3Event, args: RouteArgs) {
         const res = await PayLinkHelper.link(args.id)
         if (res.error) return ResponseHelper.error(event, res.error, res.status || 400, 'DOCUMENT_ERROR')
-        return ResponseHelper.success(event, { token: res.token, until: res.until, url: `${useRuntimeConfig().public.frontendDomain}/pay-me/?doc=${res.token}` })
+        return ResponseHelper.success(event, { token: res.token, until: res.until, url: `${useLiveConfig().public.frontendDomain}/pay-me/?doc=${res.token}` })
     }
 
     async send(event: H3Event, args: RouteArgs) {

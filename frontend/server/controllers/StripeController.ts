@@ -82,7 +82,7 @@ export default class StripeController extends Controller {
                 locale: body.language === 'en' ? 'en' : 'fr',
             }
         } else data = StripeHelper.validateCheckout(body as Parameters<typeof StripeHelper.validateCheckout>[0])
-        const frontend = useRuntimeConfig().public.frontendDomain
+        const frontend = useLiveConfig().public.frontendDomain
         const session = await StripeHelper.createCheckout({
             ...data,
             successUrl: `${frontend}/api/stripe/payment-result?type=success`,
@@ -98,7 +98,7 @@ export default class StripeController extends Controller {
         if (limit.locked) return ResponseHelper.tooManyRequests(event, 'tooManyAttempts', limit.retryAfter)
         await RateLimitHelper.fail(keys, SUBSCRIPTION_LIMIT)
         const data = StripeHelper.validateSubscription((await this.body(event)) as Parameters<typeof StripeHelper.validateSubscription>[0])
-        const frontend = useRuntimeConfig().public.frontendDomain
+        const frontend = useLiveConfig().public.frontendDomain
         const session = await StripeHelper.createSubscription({
             ...data,
             successUrl: `${frontend}/api/stripe/subscription-result?type=success`,

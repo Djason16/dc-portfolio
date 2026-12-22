@@ -4,7 +4,8 @@
         a numbered row per item, thin rules, the column names in small spaced capitals, the row under the mouse marked in mint.
         A click on a cell with a pencil edits it (TableCell). Columns with detail: true are not on the row: the arrow of the row
         opens them under it (short rows, no scrolling sideways). per-page: pages instead of a scrollbar (TablePager).
-        Optional delete / download buttons; an item with _section: 'Title' is a title row that splits the table into groups.
+        Optional delete / download buttons; an item with _section: 'Title' is a title row that splits the table into groups
+        (_note: words beside it, _tone: 'ok', 'failed' or 'off').
     -->
     <div class="editable-table-block">
         <div ref="tableWrapper" :class="{ 'has-scroll': hasScroll, 'is-paged': perPage > 0 }" class="editable-table-wrapper">
@@ -21,7 +22,8 @@
                     <template v-for="(item, index) in pageItems" :key="item[itemKey]">
                         <!-- Title row of a group -->
                         <tr v-if="item._section" class="table-section">
-                            <td :colspan="span" class="eyebrow">{{ item._section }}</td>
+                            <td :colspan="span" class="eyebrow">{{ item._section }}<small v-if="item._note" class="table-section__note text-body-s"
+                                :class="`is-${item._tone}`">{{ item._note }}</small></td>
                         </tr>
                         <template v-else>
                             <tr class="table-row text-body-s" :class="{ 'is-open': isOpen(item) }" :style="{ '--i': index }">
@@ -130,7 +132,7 @@ const toggle = (item: Record<string, any>) => {
     opened.value = next
 }
 
-// Helpers: a column option can be a value or a function of the row (disabled, inputType)
+// Helpers: a column option can be a value or a function of the row (disabled, inputType, options)
 const isFieldDisabled = (item: Record<string, any>, col: Record<string, any>) => typeof col.disabled === 'function' ? col.disabled(item) : col.disabled
 const inputTypeOf = (item: Record<string, any>, col: Record<string, any>) => (typeof col.inputType === 'function' ? col.inputType(item) : col.inputType) || 'text'
 // Value shown in a cell (the column's formatter when it has one), empty ("-", greyed out), and its tooltip
@@ -148,7 +150,7 @@ const cellAttrs = (item: Record<string, any>, col: Record<string, any>) => ({
     title: getCellTitle(item, col),
 })
 const cellProps = (item: Record<string, any>, col: Record<string, any>) => ({
-    col, display: getCellValue(item, col), empty: isEmpty(item, col), disabled: isFieldDisabled(item, col),
+    col: typeof col.options === 'function' ? { ...col, options: col.options(item) } : col, display: getCellValue(item, col), empty: isEmpty(item, col), disabled: isFieldDisabled(item, col),
     editing: isEditing(item, col.key), inputType: inputTypeOf(item, col),
 })
 

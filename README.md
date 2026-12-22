@@ -142,7 +142,7 @@ Run in `frontend/`.
 | `npm run build` | Production build in `.output/`, reads `.env.production` |
 | `npm run build:qualif` | Staging build, reads `.env.preprod` (`start.bat` then `Q`) |
 | `npm run start` | Runs the build (`node .output/server/index.mjs`) |
-| `npm run db:backup` / `db:restore` | Backup and restore of the local database and its uploaded images (`start.bat` then `K` / `O`: local development only; the production database is backed up every Sunday by DC Sentinel, see [Deployment](docs/en/08-deployment.md "Deployment")) |
+| `npm run db:backup` / `db:restore` | Backup and restore of the local database and its uploaded images (`start.bat` then `K` / `O`: local development only; the production database is backed up every Sunday by DC Sentinel, see [Deployment](docs/en/09-deployment.md "Deployment")) |
 
 ## Folders
 
@@ -188,14 +188,14 @@ More details: [docs/en/03-architecture.md](docs/en/03-architecture.md "Architect
 - **Accessibility**: down to 320 px wide and high, keyboard everywhere, visible mint focus, AA contrast, every link has
   a `title`, every image an `alt` and a `title`.
 - **Security**: security headers on every response, rate limits (login, contact, booking), uploads checked by their
-  content, tokens stored hashed, too long texts refused. Details: [docs/en/07-security.md](docs/en/07-security.md "Security").
+  content, tokens stored hashed, too long texts refused. Details: [docs/en/08-security.md](docs/en/08-security.md "Security").
 
 ## Deployment
 
 The site and the API are a single Node.js app hosted at **Infomaniak** (HTTPS included): `npm run build`, then upload
 `.output/`, `package.json`, `package-lock.json` and `.env.production`; start command `npm run start`, port `3000`. On
 the first start, the site creates the missing tables and the admin account. Full steps:
-[docs/en/08-deployment.md](docs/en/08-deployment.md "Deployment").
+[docs/en/09-deployment.md](docs/en/09-deployment.md "Deployment").
 
 ## Documentation
 
@@ -207,9 +207,10 @@ the first start, the site creates the missing tables and the admin account. Full
 | The site | [04-site.md](docs/en/04-site.md "The site") | [04-le-site.md](docs/fr/04-le-site.md "Le site (français)") |
 | The API | [05-api.md](docs/en/05-api.md "The API") | [05-l-api.md](docs/fr/05-l-api.md "L'API (français)") |
 | Admin and documents | [06-admin-documents.md](docs/en/06-admin-documents.md "Admin and documents") | [06-documents-admin.md](docs/fr/06-documents-admin.md "L'admin et les documents (français)") |
-| Security | [07-security.md](docs/en/07-security.md "Security") | [07-securite.md](docs/fr/07-securite.md "Sécurité (français)") |
-| Deployment | [08-deployment.md](docs/en/08-deployment.md "Deployment") | [08-mise-en-ligne.md](docs/fr/08-mise-en-ligne.md "Mise en ligne (français)") |
-| Troubleshooting | [09-troubleshooting.md](docs/en/09-troubleshooting.md "Troubleshooting") | [09-depannage.md](docs/fr/09-depannage.md "Dépannage (français)") |
+| Telegram and e-mails | [07-telegram.md](docs/en/07-telegram.md "Telegram and e-mails") | [07-telegram.md](docs/fr/07-telegram.md "Telegram et e-mails reçus (français)") |
+| Security | [08-security.md](docs/en/08-security.md "Security") | [08-securite.md](docs/fr/08-securite.md "Sécurité (français)") |
+| Deployment | [09-deployment.md](docs/en/09-deployment.md "Deployment") | [09-mise-en-ligne.md](docs/fr/09-mise-en-ligne.md "Mise en ligne (français)") |
+| Troubleshooting | [10-troubleshooting.md](docs/en/10-troubleshooting.md "Troubleshooting") | [10-depannage.md](docs/fr/10-depannage.md "Dépannage (français)") |
 
 ## Contact
 

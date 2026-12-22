@@ -1,0 +1,65 @@
+/*
+ * Admin tool Availability (components/views/Admin/Availability): what its four tabs share
+ */
+
+/* A tab: it scrolls, the tabs and the buttons stay */
+.availability-panel {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.availability-panel .eyebrow,
+.availability-panel__hint {
+    margin: 0;
+}
+
+.availability-panel__hint {
+    max-width: 70ch;
+    color: var(--fg-muted);
+}
+
+/* A short form: two fields per line on a computer, one on a phone; the buttons and the hint under them */
+.availability-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+}
+
+.availability-form .form-group {
+    margin: 0;
+}
+
+.availability-form__end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    grid-column: 1 / -1;
+}
+
+.availability-form__end .availability-panel__hint {
+    flex: 1 1 18rem;
+}
+
+/* The reminder is read aloud when it comes in, so its box is always there: empty, it takes no gap */
+.availability-reminder:empty {
+    margin-bottom: -1.5rem;
+}
+
+/* Tablet upright and phone: one scroll only, the one of the modal (TableModal) */
+@media (max-width: 768px) {
+    .availability-panel {
+        flex: none;
+        overflow: visible;
+    }
+}
+
+@media (max-width: 600px) {
+    .availability-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

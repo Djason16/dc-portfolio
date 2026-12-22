@@ -31,6 +31,8 @@ export const useSiteSettingsStore = defineStore('siteSettings', {
             socialLinks: '',
             // Photo of "About me" uploaded from the admin (empty: public/images/about-me.webp)
             aboutPhoto: '',
+            // CV in PDF uploaded from the admin, served at /cv (empty: no CV, its link is hidden)
+            cvFile: '',
             // Consumer mediator printed in the terms (CGV)
             mediatorName: '',
             mediatorAddress: '',

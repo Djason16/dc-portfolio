@@ -141,6 +141,53 @@
     color: var(--fg-muted);
 }
 
+/* Closings going on or coming soon, above the days: one thin band in the red of "Unavailable", its breathing dot
+   (hero.css), then the dates side by side with a thin rule between them */
+.contact-section .contact-week__closings {
+    --dot: var(--accent-red);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-bottom: 1.75rem;
+    padding: 0.7rem 1rem;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--dot) 18%, transparent), transparent 75%);
+}
+
+.contact-section .contact-week__closed {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #ffb4a8;
+}
+
+.contact-section .contact-week__closed::before {
+    content: "";
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--dot);
+    animation: hero-breath 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .contact-section .contact-week__closed::before {
+        animation: none;
+    }
+}
+
+.contact-section .contact-week__dates {
+    margin: 0;
+    color: var(--fg);
+    line-height: 1.35;
+}
+
+.contact-section .contact-week__dates + .contact-week__dates {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--field-line);
+}
+
 .contact-section .contact-week__days {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -161,6 +208,11 @@
 
 .contact-section .contact-week__name {
     color: var(--fg-muted);
+}
+
+/* The date after the name of the day, lighter than it */
+.contact-section .contact-week__days li:not(.is-today) .contact-week__name time {
+    color: var(--fg);
 }
 
 .contact-section .contact-week__end {
@@ -188,6 +240,19 @@
     .contact-section .contact-section__button,
     .contact-section .contact-section__actions {
         margin-left: 0;
+    }
+}
+
+@media (max-width: 900px) {
+    /* The closings under each other, under their label */
+    .contact-section .contact-week__closings {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .contact-section .contact-week__dates + .contact-week__dates {
+        padding-left: 0;
+        border-left: 0;
     }
 }
 

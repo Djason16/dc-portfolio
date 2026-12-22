@@ -1,52 +1,40 @@
 <template>
-    <!-- Weekly schedule and timezone, sending of the agenda to the clients -->
-    <TableModal :show="show" :title="t('viewCalendar')" max-width="1200px" @close="close">
+    <!-- Hours tab of the admin tool Availability: weekly schedule and timezone (a click on a value changes it) -->
+    <div class="availability-panel">
+        <GoogleReminder :result="google" />
         <EditableTable :items="formattedItems" :columns="columns" :show-actions="false" :item-key="'_rowId'"
             :empty-message="t('calendarNoSchedule')" @update="handleUpdate" />
-
-        <MessageBox :message="translatedMessage" margin="0" />
-
-        <template #actions>
-            <HeroButton :label="sending ? t('sending') : t('sendAgenda')"
-                iconClass="fas fa-paper-plane" :disabled="sending" @click="handleSendAgenda" />
-        </template>
-    </TableModal>
+    </div>
 </template>
 
 <script setup lang="ts">
 import { useLang } from '@/composables/useLang'
-import { useModalData } from '@/composables/useLiveData'
 import { computed, ref } from 'vue'
-import HeroButton from '@/components/ui/Button/HeroButton.vue'
-import MessageBox from '@/components/ui/Message/MessageBox.vue'
 import EditableTable from '@/components/ui/Table/EditableTable.vue'
-import { getGMTOffset, useCalendar } from '@/composables/useCalendar'
-import { useMessage } from '@/composables/useMessage'
+import { getGMTOffset } from '@/composables/useCalendar'
 import timezones from '@/utils/timezones'
-import TableModal from '@/components/ui/Modal/TableModal.vue'
+import GoogleReminder from './GoogleReminder.vue'
 import { showFailure, showSuccess } from '@/utils/dialog'
 
-const props = defineProps({ show: Boolean })
-const emit = defineEmits(['close'])
+const props = defineProps<{ settings: Record<string, any> | null, save: (id: string, changes: Record<string, unknown>) => Promise<Record<string, any>> }>()
 const lang = useLang()
 const { getTranslation: t } = lang
-const { settings, fetchSettings, updateSettings, sendAgenda } = useCalendar()
-const { translatedMessage, showMessage, clearMessage } = useMessage()
+
+// What the last change did on the Google listing (GoogleReminder)
+const google = ref('')
 
 const daysOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
-const sending = ref(false)
 
 // Translated name of the timezone and its GMT offset (plugins/translations/pages/admin/timezones*.js)
 const formatTimezoneLabel = (tz: string) => `${lang.getTranslation(tz)} (${getGMTOffset(tz)})`
 
 // Rows of the table: a title row, the timezone, a title row, then each day
 const formattedItems = computed(() => {
-    if (!settings.value) return []
-
-    const current = settings.value
+    const current = props.settings
+    if (!current) return []
     const rows: Record<string, any>[] = [{ _rowId: 'section_timezone', _section: lang.getTranslation('timezone') }, {
-        _rowId: 'timezone', id: settings.value.id, field: lang.getTranslation('timezone'),
-        value: settings.value.timezone, displayValue: formatTimezoneLabel(settings.value.timezone),
+        _rowId: 'timezone', id: current.id, field: lang.getTranslation('timezone'),
+        value: current.timezone, displayValue: formatTimezoneLabel(current.timezone),
         status: '-', start: '-', end: '-', _type: 'timezone'
     }, { _rowId: 'section_days', _section: lang.getTranslation('calendarWorkingDays') }]
 
@@ -106,7 +94,7 @@ const handleUpdate = async ({ item, field, value }: { item: Record<string, any>,
     if (item._type === 'timezone' && field === 'value') payload.timezone = value
     else if (item._type === 'day' && item._dayIndex !== undefined) {
         const dayStr = String(item._dayIndex)
-        const schedule: Record<string, { start: string, end: string }> = { ...settings.value?.schedule }
+        const schedule: Record<string, { start: string, end: string }> = { ...props.settings?.schedule }
         payload.schedule = schedule
 
         if (field === 'status') {
@@ -118,42 +106,11 @@ const handleUpdate = async ({ item, field, value }: { item: Record<string, any>,
     }
 
     try {
-        await updateSettings(item.id, payload)
-        await showSuccess(lang.getTranslation('saveSuccess'))
+        const res = await props.save(item.id, payload)
+        google.value = res.google
+        await showSuccess(lang.getTranslation(res.google === 'synced' ? 'closingsGoogleSynced' : 'saveSuccess'))
     } catch {
         await showFailure(lang.getTranslation('saveFailed'))
     }
 }
-
-// Picks the right confirmation message key depending on override status vs. dated unavailability
-const resolveSentMessageKey = (res: Record<string, any>) => {
-    if (res.hasOverride && res.availabilityStatus === 'unavailable') return 'agendaSentOverrideUnavailable'
-    if (res.hasOverride && res.availabilityStatus === 'busy') return 'agendaSentOverrideBusy'
-    if (res.isCurrentlyUnavailable) return 'agendaSentUnavailable'
-    return 'agendaSent'
-}
-
-// Sends the current agenda to all active clients
-const handleSendAgenda = async () => {
-    clearMessage()
-    sending.value = true
-    try {
-        const res = await sendAgenda(lang.current.value)
-        if (res.sent === 0 && res.total === 0)
-            showMessage('error', 'noActiveClients', 0)
-        else {
-            const key = resolveSentMessageKey(res)
-            showMessage('success', lang.getTranslation(key, { count: res.sent }), 3000)
-        }
-    } catch (err) {
-        showMessage('error', (err as { data?: { message?: string } }).data?.message || (err as Error).message || 'errorSendingAgenda', 0)
-    } finally {
-        sending.value = false
-    }
-}
-
-// Fetches settings when modal opens
-// Loaded when it opens, and again while open when it changes elsewhere (another tab)
-useModalData(() => props.show, fetchSettings, ['dc_calendar_settings'])
-const close = () => { clearMessage(); emit('close') }
 </script>

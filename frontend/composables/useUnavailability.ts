@@ -4,12 +4,25 @@ import { api } from '@/utils/api'
 // Unavailability periods and manual availability status (/api/unavailability, /api/availability), used by the home page and the admin
 export const useUnavailability = () => {
     const periods = ref<Record<string, any>[]>([])
-    const override = ref({ enabled: false, status: null, id: null })
+    const override = ref<Record<string, any>>({ enabled: false, status: null, untilDate: null, id: null })
 
     // Unavailability periods, most recent first
     const fetchPeriods = async () => {
         const res = await api.get('/unavailability')
         if (res.success) periods.value = res.periods
+        return res
+    }
+
+    // Adds a period, then loads the list again (id and order given by the server)
+    const addPeriod = async (data: { startDate: string, endDate: string }) => {
+        const res = await api.post('/unavailability', data)
+        if (res.success) await fetchPeriods()
+        return res
+    }
+
+    const removePeriod = async (id: string) => {
+        const res = await api.delete(`/unavailability/${id}`)
+        if (res.success) periods.value = periods.value.filter(p => p.id !== id)
         return res
     }
 
@@ -30,15 +43,15 @@ export const useUnavailability = () => {
         return res
     }
 
-    // Manual status: forces available / busy / unavailable, or goes back to the automatic one (schedule and periods)
-    const toggleOverride = async (enabled: boolean, status = 'unavailable') => {
-        const res = await api.put('/availability/toggle', { enabled, status, id: override.value?.id })
-        if (res.success) override.value = { id: res.override.id, enabled: res.override.enabled, status: res.override.status }
+    // Manual status: forces available / busy / unavailable until the end of a day, or goes back to the automatic one (schedule and periods)
+    const toggleOverride = async (enabled: boolean, status = 'unavailable', untilDate: string | null = null) => {
+        const res = await api.put('/availability/toggle', { enabled, status, untilDate })
+        if (res.success) override.value = res.override
         return res
     }
 
     // Manual status and periods together (home page)
     const fetchAll = () => Promise.all([fetchOverride(), fetchPeriods()])
 
-    return { periods, override, fetchPeriods, updatePeriod, fetchOverride, toggleOverride, fetchAll }
+    return { periods, override, fetchPeriods, addPeriod, updatePeriod, removePeriod, fetchOverride, toggleOverride, fetchAll }
 }

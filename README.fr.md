@@ -143,7 +143,7 @@ Pour tester sans envoyer d'e-mail, `MAIL_LOG_ONLY=true` les écrit dans le journ
 | `npm run build` | Version de production dans `.output/`, lit `.env.production` |
 | `npm run build:qualif` | Version de qualification, lit `.env.preprod` (`start.bat` puis `Q`) |
 | `npm run start` | Lance la version construite (`node .output/server/index.mjs`) |
-| `npm run db:backup` / `db:restore` | Sauvegarde et restauration de la base locale et de ses images envoyées (`start.bat` puis `K` / `O` : développement local seulement ; la base de production est sauvegardée chaque dimanche par DC Sentinel, voir [Mise en ligne](docs/fr/08-mise-en-ligne.md "Mise en ligne")) |
+| `npm run db:backup` / `db:restore` | Sauvegarde et restauration de la base locale et de ses images envoyées (`start.bat` puis `K` / `O` : développement local seulement ; la base de production est sauvegardée chaque dimanche par DC Sentinel, voir [Mise en ligne](docs/fr/09-mise-en-ligne.md "Mise en ligne")) |
 
 ## Dossiers
 
@@ -190,14 +190,14 @@ Plus de détails : [docs/fr/03-architecture.md](docs/fr/03-architecture.md "Arch
   lien a un `title`, chaque image un `alt` et un `title`.
 - **Sécurité** : en-têtes de sécurité sur chaque réponse, limites d'essais (connexion, contact, réservation), fichiers
   envoyés vérifiés par leur contenu, jetons stockés hachés, textes trop longs refusés. Détails :
-  [docs/fr/07-securite.md](docs/fr/07-securite.md "Sécurité").
+  [docs/fr/08-securite.md](docs/fr/08-securite.md "Sécurité").
 
 ## Mettre en ligne
 
 Le site et l'API sont une seule application Node.js, hébergée chez **Infomaniak** (HTTPS inclus) :
 `npm run build`, puis envoyer `.output/`, `package.json`, `package-lock.json` et `.env.production` ; commande de
 démarrage `npm run start`, port `3000`. Au premier démarrage, le site crée les tables manquantes et le compte admin.
-Étapes complètes : [docs/fr/08-mise-en-ligne.md](docs/fr/08-mise-en-ligne.md "Mise en ligne").
+Étapes complètes : [docs/fr/09-mise-en-ligne.md](docs/fr/09-mise-en-ligne.md "Mise en ligne").
 
 ## Documentation
 
@@ -209,9 +209,10 @@ démarrage `npm run start`, port `3000`. Au premier démarrage, le site crée le
 | Le site | [04-le-site.md](docs/fr/04-le-site.md "Le site") | [04-site.md](docs/en/04-site.md "The site (English)") |
 | L'API | [05-l-api.md](docs/fr/05-l-api.md "L'API") | [05-api.md](docs/en/05-api.md "The API (English)") |
 | Admin et documents | [06-documents-admin.md](docs/fr/06-documents-admin.md "L'admin et les documents") | [06-admin-documents.md](docs/en/06-admin-documents.md "Admin and documents (English)") |
-| Sécurité | [07-securite.md](docs/fr/07-securite.md "Sécurité") | [07-security.md](docs/en/07-security.md "Security (English)") |
-| Mise en ligne | [08-mise-en-ligne.md](docs/fr/08-mise-en-ligne.md "Mise en ligne") | [08-deployment.md](docs/en/08-deployment.md "Deployment (English)") |
-| Dépannage | [09-depannage.md](docs/fr/09-depannage.md "Dépannage") | [09-troubleshooting.md](docs/en/09-troubleshooting.md "Troubleshooting (English)") |
+| Telegram et e-mails reçus | [07-telegram.md](docs/fr/07-telegram.md "Telegram et e-mails reçus") | [07-telegram.md](docs/en/07-telegram.md "Telegram and e-mails (English)") |
+| Sécurité | [08-securite.md](docs/fr/08-securite.md "Sécurité") | [08-security.md](docs/en/08-security.md "Security (English)") |
+| Mise en ligne | [09-mise-en-ligne.md](docs/fr/09-mise-en-ligne.md "Mise en ligne") | [09-deployment.md](docs/en/09-deployment.md "Deployment (English)") |
+| Dépannage | [10-depannage.md](docs/fr/10-depannage.md "Dépannage") | [10-troubleshooting.md](docs/en/10-troubleshooting.md "Troubleshooting (English)") |
 
 ## Contact
 

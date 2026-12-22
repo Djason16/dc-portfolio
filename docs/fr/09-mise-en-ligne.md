@@ -1,8 +1,8 @@
 <p align="center"><img src="../assets/docs-fr.png" alt="Documentation" width="100%" /></p>
 
-# 08 — Mise en ligne
+# 09 — Mise en ligne
 
-**DOC-08** &nbsp;·&nbsp; [← Documentation](README.md)
+**DOC-09** &nbsp;·&nbsp; [← Documentation](README.md)
 
 Le site et l'API sont une seule application Node.js, hébergée chez **Infomaniak** (HTTPS inclus).
 
@@ -21,32 +21,47 @@ démarrage de la base locale. Il peut être importé de nouveau : une table exis
 ## 02 — Construire
 
 ```bash
-npm run build      # ou start.bat → B
+npm run build      # ou start.bat → B, sur ton PC seulement
 ```
 
-Crée `.output/`, la version optimisée pour la production. Lit `.env.production`.
+Crée `.output/`, la version optimisée pour la production. Lit `.env.production` pour l'adresse publique seulement : aucun secret n'est écrit dans `.output/`, le serveur les lit dans le `.env.production` envoyé avec.
 
-## 03 — Envoyer
+## 03 — Envoyer (Infomaniak)
 
-Envoie dans `sites/ton-site` (SFTP ou le déploiement d'Infomaniak) :
+Infomaniak ne donne un accès SFTP que pendant l'installation : chaque nouvelle version **réinitialise le site**, ce qui efface tous ses fichiers
+sur le serveur. La base MySQL n'est pas touchée. Les visiteurs voient une page de maintenance pendant l'opération.
+
+**Avant** : une valeur changée en live (admin → Environnement) est à reporter dans ton `.env.production` local, celui du serveur est effacé.
+
+1. Manager Infomaniak → le site → **Avancé** → onglet **Node.js** → **Réinitialiser**
+2. Cocher « J'ai pris connaissance de ces alertes », puis **Réinitialiser le site**
+3. Méthode d'installation : **SFTP** → **Sélectionner**. La page affiche un serveur, un utilisateur et un mot de passe **temporaires** (port 22)
+4. S'y connecter avec un client SFTP (WinSCP, FileZilla) et envoyer, depuis `frontend/` :
 
 ```
 .output/            version de production
-package.json        modules
+package.json        commande de démarrage
 package-lock.json   versions exactes des modules
 .env.production     variables d'environnement
 ```
 
-Rien n'est à garder sur le serveur entre deux versions : les données et les images des projets sont dans la base MySQL.
+5. Une fois l'envoi fini, revenir sur la page → **Installer**
+6. Remplir les réglages ci-dessous, puis valider avec le bouton en bas à droite
+7. « Votre site a été créé avec succès » → **Accéder au dashboard du site** : Node.js doit être **Actif**
+8. Sur le site : se connecter à l'admin, puis **Environnement** → **Tester les services**
+
 Au premier démarrage, le site crée les tables manquantes et le compte admin.
-Remplis ensuite **admin → Mes infos** (nom, contact, mentions légales, réseaux sociaux).
+La toute première fois, remplis ensuite **admin → Mes infos** (nom, contact, mentions légales, réseaux sociaux).
 
 ## 04 — Réglages Node.js (Infomaniak)
 
 | Réglage | Valeur |
 | ------- | ------ |
-| Commande de démarrage | `npm run start` |
-| Port | `3000` |
+| Version de Node.js | `24` |
+| Utiliser une commande de build | **décoché** : le site est déjà construit dans `.output/` |
+| Commande d'exécution | `npm run start` |
+| Port d'écoute | `3000` |
+| Exécuter l'application après l'installation | **activé** |
 
 ## 05 — Sauvegarder et restaurer la base
 
@@ -75,4 +90,4 @@ Pour en remettre une : la décompresser (7-Zip), puis phpMyAdmin du Manager → 
 
 ---
 
-<p align="center"><sub><a href="07-securite.md">← 07 — Sécurité</a> &nbsp;·&nbsp; <a href="README.md">Documentation</a> &nbsp;·&nbsp; <a href="09-depannage.md">09 — Dépannage →</a></sub></p>
+<p align="center"><sub><a href="08-securite.md">← 08 — Sécurité</a> &nbsp;·&nbsp; <a href="README.md">Documentation</a> &nbsp;·&nbsp; <a href="10-depannage.md">10 — Dépannage →</a></sub></p>

@@ -64,6 +64,9 @@ export default defineNuxtPlugin(async (nuxtApp) => {
             return fillText(text ?? (all.value ? key : ''), values)
         },
 
+        // Every text is there: awaited before a window opened by the address of the page (its texts are not in the HTML)
+        ready: loadAll,
+
         // remember = keep the language for the next visit (only allowed with functional cookies);
         // the page only has the texts of its language: every text first
         setLang(code: string | null, remember = false) {

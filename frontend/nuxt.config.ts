@@ -9,8 +9,8 @@ import { TRAILING_SLASH_ENABLED } from './utils/pathHelpers';
 const privateRoutes: string[] = ['/admin', '/login', '/reset-password', '/room', '/licenses']
 
 // Environment file of the mode: .env in development, .env.production in production.
-// For the build, .env.production wins over anything already read (Nuxt reads .env by itself first): the values of the server
-// (database, Stripe, SMTP...) are written into the build, a value of development would go online
+// For the build, .env.production wins over anything already read (Nuxt reads .env by itself first): the public address and the
+// prerendered pages use the values of production, never those of development (the secrets are not written into the build)
 if (!process.env.CONFIG_LOADED) {
   const envPath = envFilePath(process.env.NODE_ENV || 'development')
   loadEnv({ path: envPath, quiet: true, override: process.env.NODE_ENV === 'production' })
@@ -166,44 +166,46 @@ export default defineNuxtConfig({
     },
   },
 
-  // Values of the .env files: server only at the top, sent to the browser in "public"
+  // Values of the .env files. Server keys stay EMPTY in the build: no password, key or token is written into .output; the server
+  // reads them at run time from its own .env.production (useLiveConfig, server/utils/liveConfig.ts), which stays the only source.
+  // Only "public" (sent to the browser, nothing secret) takes its value from the .env.production of the build
   runtimeConfig: {
     // MySQL database of the API (server/utils/DatabaseHelper.js)
     db: {
-      host: process.env.DB_HOST,
-      port: process.env.DB_PORT,
-      name: process.env.DB_NAME,
-      user: process.env.DB_USER,
-      pass: process.env.DB_PASS,
+      host: '',
+      port: '',
+      name: '',
+      user: '',
+      pass: '',
     },
-    stripeSecretKey: process.env.STRIPE_SECRET_KEY,
+    stripeSecretKey: '',
     // Signing secret of the Stripe webhook (/api/stripe/webhook): whsec_...
-    stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
-    adminEmail: process.env.ADMIN_EMAIL,
-    adminPassword: process.env.ADMIN_PASSWORD,
-    adminName: process.env.ADMIN_NAME,
-    securityAnswer: process.env.SECURITY_ANSWER,
-    smtpHost: process.env.SMTP_HOST,
-    smtpPort: process.env.SMTP_PORT,
-    smtpSecure: process.env.SMTP_SECURE,
-    smtpUser: process.env.SMTP_USER,
-    smtpPass: process.env.SMTP_PASS,
-    bankIban: process.env.BANK_IBAN,
-    bankBic: process.env.BANK_BIC,
+    stripeWebhookSecret: '',
+    adminEmail: '',
+    adminPassword: '',
+    adminName: '',
+    securityAnswer: '',
+    smtpHost: '',
+    smtpPort: '',
+    smtpSecure: '',
+    smtpUser: '',
+    smtpPass: '',
+    bankIban: '',
+    bankBic: '',
     // Machine translation of the admin (server/helpers/TranslateHelper.js): an email raises the free daily quota
-    mymemoryEmail: process.env.MYMEMORY_EMAIL,
+    mymemoryEmail: '',
     // Region of an address outside France shown on the site (server/helpers/AreaHelper.js); empty: only its country
-    googleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY,
+    googleMapsApiKey: '',
     // Video room of the bookings (server/helpers/RoomHelper.ts), given only to the two people of an open room:
     // STUN servers (empty: public ones) and an optional TURN relay for the networks that block a direct call
-    stunUrls: process.env.STUN_URLS,
-    turnUrls: process.env.TURN_URLS,
-    turnUsername: process.env.TURN_USERNAME,
-    turnCredential: process.env.TURN_CREDENTIAL,
+    stunUrls: '',
+    turnUrls: '',
+    turnUsername: '',
+    turnCredential: '',
     // Shared secret of the relay (coturn "static-auth-secret"): TURN accesses made per call, expiring (better than the two above)
-    turnSecret: process.env.TURN_SECRET,
+    turnSecret: '',
     // SHA-256 (hex) of the key of DC Sentinel, the weekly backup POST /api/backup (server/helpers/BackupHelper.ts); empty: backup off
-    backupKeySha256: process.env.BACKUP_KEY_SHA256 || '',
+    backupKeySha256: '',
     public: {
       frontendDomain: process.env.NUXT_PUBLIC_FRONTEND_DOMAIN,
     },

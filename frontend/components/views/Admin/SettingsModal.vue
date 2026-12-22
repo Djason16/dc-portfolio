@@ -16,6 +16,9 @@
             </div>
         </div>
 
+        <!-- CV in PDF: saved as soon as it is picked, always served at /cv -->
+        <SettingsCv @result="cvResult" />
+
         <!-- Fields four by four on a computer (FormModal columns), two by two on a tablet -->
         <div v-for="(group, i) in FIELD_ROWS" :key="i" class="row-group">
             <div v-for="f in group.filter(f => !f.when || f.when(form))" :key="f.id" class="form-group">
@@ -42,6 +45,7 @@ import { MESSAGE_DELAY, afterMessage } from '@/utils/feedback'
 import { computed, reactive, ref, watch } from 'vue'
 import HeroButton from '@/components/ui/Button/HeroButton.vue'
 import FormModal from '@/components/ui/Modal/FormModal.vue'
+import SettingsCv from '@/components/views/Admin/SettingsCv.vue'
 import SocialLinksEditor from '@/components/views/Admin/SocialLinksEditor.vue'
 import { useCities } from '@/composables/useCities'
 import { useLang } from '@/composables/useLang'
@@ -108,6 +112,12 @@ const pickPhoto = async (event: Event) => {
     const file = input.files?.[0]
     input.value = ''
     if (file) savePhoto(await compressImage(file))
+}
+
+// CV sent or removed (SettingsCv): its result in the message of the modal
+const cvResult = (ok: boolean, invalid = false) => {
+    clearMessage()
+    showMessage(ok ? 'success' : 'error', t(ok ? 'saveSuccess' : invalid ? 'settingCvInvalid' : 'saveFailed'), ok ? MESSAGE_DELAY : 0)
 }
 
 // Label of a field: a translated text, or a brand name as it is

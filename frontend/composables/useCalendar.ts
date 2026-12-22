@@ -46,5 +46,8 @@ export const useCalendar = () => {
     // Emails the current schedule to every active client
     const sendAgenda = async (locale: string) => check(await api.post('/calendar/send-agenda', { locale }))
 
-    return { settings, fetchSettings, updateSettings, sendAgenda }
+    // The email as it would leave now, and the addresses of the clients who would get it
+    const fetchAgendaPreview = async (locale: string) => check(await api.get(`/calendar/agenda-preview?locale=${locale}`))
+
+    return { settings, fetchSettings, updateSettings, sendAgenda, fetchAgendaPreview }
 }

@@ -64,7 +64,7 @@ séparée des fichiers du site : une nouvelle mise en ligne n'y touche jamais.
 - **Lignes par défaut et compte admin** : `server/plugins/init-database.ts`, lancé à chaque démarrage
 - **Images des projets** : gardées dans la table `dc_uploads` (pas en fichiers), servies par `/api/upload/images/{name}`. L'admin les envoie en WebP (1920 px au plus) avec une miniature de 640 px pour la grille de l'accueil (`thumb-{name}`, supprimée avec la photo) ; une photo envoyée avant les miniatures s'affiche en entier
 - **Modifier une table existante** demande son propre `ALTER TABLE` : ne supprime ou ne recrée jamais une table qui contient des données
-- **Sauvegardes** : en ligne, DC Sentinel sauvegarde toute la base chaque dimanche (images comprises, elles sont dans `dc_uploads`) par `POST /api/backup` (`server/api/backup.ts`, voir [Mise en ligne](08-mise-en-ligne.md#05--sauvegarder-et-restaurer-la-base "Sauvegarder et restaurer la base")) ; Infomaniak garde aussi des sauvegardes automatiques ; en local, `start.bat` puis `K` / `O`
+- **Sauvegardes** : en ligne, DC Sentinel sauvegarde toute la base chaque dimanche (images comprises, elles sont dans `dc_uploads`) par `POST /api/backup` (`server/api/backup.ts`, voir [Mise en ligne](09-mise-en-ligne.md#05--sauvegarder-et-restaurer-la-base "Sauvegarder et restaurer la base")) ; Infomaniak garde aussi des sauvegardes automatiques ; en local, `start.bat` puis `K` / `O`
 
 ## 04 — Toutes les routes
 
@@ -82,11 +82,13 @@ séparée des fichiers du site : une nouvelle mise en ligne n'y touche jamais.
 | Compétences | 🔓 `GET /api/skills`, `POST /api/skills`, `PUT /api/skills/{id}`, `DELETE /api/skills/{id}` |
 | Versions | 🔓 `GET /api/versions` (`{ versions: { dc_skills: 4, ... } }` : les tables des pages publiques pour un visiteur, toutes les tables pour l'admin) |
 | Traduction | `POST /api/translate` (`{ text, from: 'fr', to: ['en'] }`, MyMemory : `server/helpers/TranslateHelper.ts`) |
-| Calendrier | 🔓 `GET /api/calendar`, `PUT` / `PATCH /api/calendar/{id}`, `POST /api/calendar/send-agenda` |
+| Calendrier | 🔓 `GET /api/calendar`, `PUT` / `PATCH /api/calendar/{id}`, `GET /api/calendar/agenda-preview` (aperçu et clients), `POST /api/calendar/send-agenda` |
 | Indisponibilités | 🔓 `GET /api/unavailability`, `POST /api/unavailability`, `PUT /api/unavailability/{id}`, `DELETE /api/unavailability/{id}` |
-| Disponibilité | 🔓 `GET /api/availability`, `PUT /api/availability/toggle` |
+| Disponibilité | 🔓 `GET /api/availability`, `PUT /api/availability/toggle` (`{ enabled, status, untilDate }`, dernier jour obligatoire) |
 | Banque | `GET /api/bank` |
-| Environnement | `GET /api/env`, `PUT /api/env` |
+| Environnement | `GET /api/env`, `PUT /api/env`, `POST /api/env/test`, `POST /api/env/undo` |
+| Fiche Google | `GET /api/google-business`, `PUT /api/google-business` (`{ location }`), `POST /api/google-business/link`, `GET /api/google-business/callback`, `GET /api/google-business/locations`, `POST /api/google-business/sync`, `DELETE /api/google-business/link` |
+| Telegram | `GET /api/notifications`, `PUT /api/notifications` (`{ events }`), `POST /api/notifications/test`, `POST /api/notifications/link`, `POST /api/notifications/link/check`, `DELETE /api/notifications/link`, 🔓 `POST /api/telegram/webhook` (appelé par Telegram, en-tête secret vérifié) |
 | Mes infos | 🔓 `GET /api/settings` (public : `age` à la place de la date de naissance, sans `numbering` ; l'admin reçoit les deux), `PUT /api/settings` (`socialLinks` : liste `[{ network, url, label? }]` vérifiée, 400 pour un réseau inconnu, une adresse pas en `https` ou pas sur le site du réseau), `POST /api/settings/photo`, `DELETE /api/settings/photo` |
 | Devis & factures | `GET /api/documents`, `POST /api/documents`, `PUT /api/documents/{id}`, `DELETE /api/documents/{id}` (brouillon), `POST /api/documents/{id}/finalize`, `POST /api/documents/{id}/status`, `POST /api/documents/{id}/duplicate`, `POST /api/documents/{id}/invoice`, `POST /api/documents/{id}/payments`, `POST /api/documents/{id}/pay-link`, `POST /api/documents/{id}/autopay-stop`, `DELETE /api/documents/{id}/payments/{paymentId}` |
 | Facturation électronique | `GET /api/einvoice` (`{ settings, invoices }` : mode, identifiants présents, environnement, chaque facture finalisée avec son état), `PUT /api/einvoice` (`{ mode: 'manual' \| 'api' }`, l'API est coupée par défaut), `PUT` / `DELETE /api/einvoice/credentials` (`{ clientId, clientSecret }` écrits dans le `.env`, jamais relus ; suppression = API coupée et identifiants vidés), `POST /api/einvoice/test` (l'entreprise des identifiants, une lecture gratuite), `GET /api/einvoice/received`, `POST /api/einvoice/{id}/facturx` (`{ pdf }` dessiné par le navigateur → `{ file, name, flow }`, le Factur-X en base64), `POST /api/einvoice/{id}/send` (`{ pdf }`), `POST /api/einvoice/{id}/refresh`, `POST /api/einvoice/{id}/payment` (statut `fr:212`) ; envoi, actualisation, encaissement et factures reçues répondent `409 einvApiOff` tant que l'API est coupée |

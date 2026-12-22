@@ -1,6 +1,6 @@
 import type { RouteArgs } from '../utils/RouteDiscovery'
 import type { H3Event } from 'h3'
-import type { BookingMail } from '../templates/BookingMails'
+import { roomUrl, type BookingMail } from '../templates/BookingMails'
 /*
  * Bookings of the page /book (a visitor books a slot of a kind of appointment, like Calendly):
  *   GET  /api/bookings/slots?type=&from=&to=   public: the free starts (ISO, UTC) of a kind between two moments
@@ -9,13 +9,16 @@ import type { BookingMail } from '../templates/BookingMails'
  *   POST /api/bookings/cancel/{token}          public: the visitor cancels his booking
  *   GET  /api/bookings                         admin: the bookings of the last 30 days and to come (with the links of their video room)
  *   POST /api/bookings/{id}/cancel             admin: cancels a booking (the visitor is told by email)
- * The emails go after the database: a booking is kept even when an email fails (the admin shows it).
+ * The emails go after the database: a booking is kept even when an email fails (the admin shows it). A new booking also sends a
+ * Telegram message to the owner when he set it to yes (TelegramHelper.ts), and so does a booking cancelled by the visitor.
  * A video kind without a fixed link gets the video room of the site (/room/<token>/, RoomsController.ts): one link for the visitor,
  * another one for the owner.
  */
 const LIMIT = { max: 5, windowSeconds: 60 * 60, lockSeconds: 60 * 60 }
 // One request of slots covers a month shown on the page at most (a few days more for the weeks cut by the month)
 const MAX_RANGE_MS = 45 * 24 * 60 * 60 * 1000
+// How the appointment takes place, in the Telegram message to the owner
+const MODES: Record<string, string> = { phone: 'téléphone', video: 'visio', meeting: 'sur place' }
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 const isPhone = (value: string) => /^[+()\d\s.-]{6,32}$/.test(value)
 const text = (value: unknown, max: number) => String(value ?? '').trim().slice(0, max)
@@ -32,7 +35,7 @@ const toJson = (b: ReturnType<typeof toBooking>) => ({ id: b.id, typeId: b.typeI
     start: new Date(b.start).toISOString(), end: new Date(b.end).toISOString(), name: b.name, email: b.email, phone: b.phone, message: b.message,
     language: b.language, timezone: b.timezone, status: b.status, createdAt: b.createdAt })
 
-// Zone of the owner (admin > Calendar), for his own emails
+// Zone of the owner (admin > Availability), for his own emails
 const ownerZone = async () => BookingHelper.validZone((await DatabaseHelper.fetchOne('SELECT timezone FROM dc_calendar_settings LIMIT 1'))?.timezone) ?? 'Europe/Paris'
 
 // Sends emails one after the other; false when one failed (logged, the booking itself is kept)
@@ -121,6 +124,9 @@ export default class BookingsController extends Controller {
             { to: booking.email, ...BookingMails.confirmation(booking, settings) },
             { to: settings.email || MailHelper.adminAddress(), ...BookingMails.notice(booking, settings, await ownerZone()) },
         ])
+        // And a Telegram message to the owner when he set it to yes (TelegramHelper.ts): never blocks the booking
+        TelegramHelper.notify('booking', `Nouvelle réservation\n${booking.typeName}, ${TelegramHelper.dateOf(booking.start, await ownerZone())} (${MODES[booking.mode] ?? booking.mode})\n${booking.name} · ${booking.email}${booking.phone ? ` · ${booking.phone}` : ''}${booking.message ? `\n\n${booking.message}` : ''}`,
+            booking.hostToken ? [[{ text: 'Rejoindre le salon', url: roomUrl(booking.hostToken) }]] : [])
         // The visitor's room link only (never the owner's one): shown on the last screen of the page
         return ResponseHelper.success(event, { booking: { ...toJson(booking), roomToken: booking.roomToken }, emailSent }, 201)
     }
@@ -146,6 +152,7 @@ export default class BookingsController extends Controller {
             { to: booking.email, ...BookingMails.cancelled(booking, settings, false) },
             { to: settings.email || MailHelper.adminAddress(), ...BookingMails.cancelNotice(booking, settings, await ownerZone()) },
         ])
+        TelegramHelper.notify('bookingCancel', `Réservation annulée par le visiteur\n${booking.typeName}, ${TelegramHelper.dateOf(booking.start, await ownerZone())}\n${booking.name} · ${booking.email}${booking.phone ? ` · ${booking.phone}` : ''}`)
         return ResponseHelper.success(event, { status: 'cancelled', emailSent })
     }
 

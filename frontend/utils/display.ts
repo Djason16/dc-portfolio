@@ -3,7 +3,7 @@
 // Empty value shown as "-"
 export const displayValue = (value: unknown) => value ?? '-'
 
-// Time zone of the owner (admin → Agenda, dc_calendar_settings): the day of today and the hour of the tasks follow it.
+// Time zone of the owner (admin → Availability, dc_calendar_settings): the day of today and the hour of the tasks follow it.
 // Europe/Paris until it is read (server: server/helpers/TimeZoneHelper.js; browser: plugins/site-settings.js)
 let timeZone = 'Europe/Paris'
 export const setTimeZone = (zone: string) => {

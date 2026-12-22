@@ -10,6 +10,7 @@ import adminMissions from './pages/admin/missions'
 import adminProjects from './pages/admin/projects'
 import adminSettings from './pages/admin/settings'
 import adminEnvironment from './pages/admin/environment'
+import adminGoogleBusiness from './pages/admin/googleBusiness'
 import adminTimezonesAfricaAmericas from './pages/admin/timezonesAfricaAmericas'
 import adminTimezonesAsiaEuropeOceania from './pages/admin/timezonesAsiaEuropeOceania'
 import adminContracts from './pages/admin/contracts'
@@ -55,7 +56,7 @@ export { LANGUAGES }
 export const TRANSLATIONS: Record<string, Record<string, string>>[] = [
     common, preferences, seo, socials,
     home, skills, legal, privacy, terms, refundPolicy, withdrawal, licenses, book, room, lounge, cities, payMe, login,
-    adminDashboard, adminClients, adminMissions, adminDocuments, adminContracts, adminBilling, adminBillingContracts, adminBillingSchedule, adminBillingDocument, adminEinvoice, adminCalendar, adminTimezonesAfricaAmericas, adminTimezonesAsiaEuropeOceania, adminProjects, adminSettings, adminEnvironment, adminBooking, adminLounge, adminLicenses, adminCities,
+    adminDashboard, adminClients, adminMissions, adminDocuments, adminContracts, adminBilling, adminBillingContracts, adminBillingSchedule, adminBillingDocument, adminEinvoice, adminCalendar, adminTimezonesAfricaAmericas, adminTimezonesAsiaEuropeOceania, adminProjects, adminSettings, adminEnvironment, adminGoogleBusiness, adminBooking, adminLounge, adminLicenses, adminCities,
 ]
 
 /*

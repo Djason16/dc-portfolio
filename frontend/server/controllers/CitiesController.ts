@@ -7,7 +7,7 @@ import { checkCityChanges, checkFaqVariants } from '~/utils/cities/cityRules'
  *   GET    /api/cities                 admin: every city, its similarity with the closest other one, the shared questions
  *   GET    /api/cities/published       public: the published cities (zone page /zone-intervention/)
  *   GET    /api/cities/page/{slug}     public: a published city and what its page is built from (the admin also sees a draft)
- *   GET    /api/cities/sitemap         public: addresses of the published city pages (sitemap.xml)
+ *   GET    /api/cities/sitemap         public: addresses of the published city pages, and of the CV when there is one (sitemap.xml)
  *   POST   /api/cities                 { name, postal_code? }: the city is created and its data fetched (a few seconds)
  *   PUT    /api/cities/{id}            any of name, postal_code, published, meets_in_person, intro, faq, projects, keywords
  *   POST   /api/cities/{id}/refresh    its data fetched again
@@ -56,7 +56,12 @@ export default class CitiesController extends Controller {
 
     async sitemap(event: H3Event) {
         const cities = (await CityHelper.all()).filter(city => city.published)
-        return cities.map(city => ({ loc: `/creation-site-internet/${city.slug}/`, lastmod: city.data_updated_at ?? undefined }))
+        // The name of the CV starts with the date it was sent: cv-<milliseconds>-<random>.pdf
+        const sent = Number((await SettingsHelper.all()).cvFile?.match(/^cv-(\d+)-/)?.[1])
+        return [
+            ...cities.map(city => ({ loc: `/creation-site-internet/${city.slug}/`, lastmod: city.data_updated_at ?? undefined })),
+            ...(sent ? [{ loc: '/cv', lastmod: new Date(sent) }] : []),
+        ]
     }
 
     async create(event: H3Event) {

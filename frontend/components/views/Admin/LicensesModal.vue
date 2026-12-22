@@ -1,6 +1,7 @@
 <template>
     <!-- Licences of the DC tools, made simple: four figures, then who has a key, for which tools and until when;
-         the technical details (computers, version, note) under each row; the rare actions at the bottom -->
+         the technical details (computers, version, note) under each row; « Offrir une clé » at the bottom.
+         The tools themselves (lowest versions, prices and offers) are in Outils DC (ToolsSyncModal.vue) -->
     <TableModal :show="show" :title="t('licensesTitle')" max-width="1200px" v-model:search="search"
         :search-placeholder="t('searchLicenses')" @close="emit('close')">
         <template #filters>
@@ -25,8 +26,6 @@
         </EditableTable>
 
         <template #actions>
-            <HeroButton iconClass="fas fa-code-branch" :label="t('licenseMinVersions')" @click="editVersion" />
-            <HeroButton iconClass="fas fa-euro-sign" :label="t('licensePricingButton')" @click="emit('open', 'pricing')" />
             <HeroButton primary iconClass="fas fa-gift" :label="t('adminGiftLicense')" @click="emit('open', 'license')" />
         </template>
     </TableModal>
@@ -42,12 +41,12 @@ import { padIndex } from '@/utils/display'
 import { useLang } from '@/composables/useLang'
 import { useModalData } from '@/composables/useLiveData'
 import { useLicenses } from '@/composables/useLicenses'
-import { showAlert, showChoice, showConfirm, showFailure, showPrompt, showResult, showSuccess } from '@/utils/dialog'
+import { showAlert, showConfirm, showFailure, showResult } from '@/utils/dialog'
 
 const props = defineProps({ show: Boolean })
 const emit = defineEmits(['close', 'open'])
 const { getTranslation: t } = useLang()
-const { search, filtered, licenses, productIds, productNames, fetchLicenses, updateLicense, renewLicense, fetchVersions, setVersion } = useLicenses()
+const { search, filtered, licenses, productIds, productNames, fetchLicenses, updateLicense, renewLicense } = useLicenses()
 
 const KINDS = ['paid', 'gift', 'trial'] as const
 const kind = ref('')
@@ -114,18 +113,6 @@ const renew = async (item: Record<string, any>) => {
     const res = await renewLicense(item.id)
     if (!res.success) return showFailure(t('saveFailed'))
     await showAlert(t(res.emailSent ? 'licenseKeyCreated' : 'licenseKeyNotSent', { email: item.email, key: res.key }))
-}
-
-// Lowest version still allowed for a tool (older ones show "Update required")
-const editVersion = async () => {
-    const res = await fetchVersions()
-    if (!res.success) return showFailure(t('saveFailed'))
-    const tool = await showChoice(t('licenseMinVersionPick'), productIds.value.map(id => ({ value: id, label: `${productNames.value[id]} · ${res.versions[id]}` })))
-    if (!tool) return
-    const version = await showPrompt(t('licenseMinVersionAsk', { tool: productNames.value[tool as string] ?? '' }), String(res.versions[tool as string] ?? ''))
-    if (!version) return
-    const saved = await setVersion(tool as string, String(version).trim())
-    saved.success ? showSuccess(t('licenseMinVersionSaved')) : showFailure(t(saved.error || 'saveFailed'))
 }
 
 useModalData(() => props.show, fetchLicenses, ['dc_licenses'])

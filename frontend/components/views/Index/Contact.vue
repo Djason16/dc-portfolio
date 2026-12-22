@@ -34,16 +34,21 @@
             </div>
         </div>
 
-        <!-- The week: one column per day, its hours or "closed", today in mint (admin > Calendar) -->
+        <!-- The week: one column per day, its hours or "closed", today in mint (admin > Availability) -->
         <!-- Its own animation: the days of the week drop into place one after the other -->
         <div v-reveal="'cascade'" class="contact-week">
             <div class="contact-week__head">
                 <span class="eyebrow">{{ t('contactHours') }}</span>
                 <span v-if="settings?.timezone" class="eyebrow contact-week__zone">{{ settings.timezone }}</span>
             </div>
+            <!-- Closings going on or coming soon (admin > Availability) -->
+            <div v-if="closings.length" class="contact-week__closings">
+                <p class="contact-week__closed text-label">{{ t(closings.some(closing => closing.now) ? 'closingNow' : 'closedDay') }}</p>
+                <p v-for="closing in closings" :key="closing.id" class="contact-week__dates text-body">{{ closing.text }}</p>
+            </div>
             <ol class="contact-week__days">
-                <li v-for="day in days" :key="day.index" :class="{ 'is-closed': !day.slot, 'is-today': day.index === today }">
-                    <span class="contact-week__name text-label">{{ t(day.key ?? '') }}</span>
+                <li v-for="day in days" :key="day.key" :class="{ 'is-closed': !day.slot, 'is-today': day.date && day.date === date }">
+                    <span class="contact-week__name text-label">{{ t(day.key) }} <time v-if="day.date" :datetime="day.date">{{ Number(day.date.slice(8)) }}</time></span>
                     <span class="contact-week__hours text-display-s">{{ day.slot ? day.slot.start : '—' }}</span>
                     <span v-if="day.slot" class="contact-week__end text-body-s">{{ day.slot.end }}</span>
                     <span v-else class="contact-week__end text-body-s">{{ t('closedDay') }}</span>
@@ -57,28 +62,50 @@
 import { computed, onMounted, ref } from 'vue'
 import { useCalendar } from '@/composables/useCalendar'
 import { useLang } from '@/composables/useLang'
+import { onDataChange } from '@/composables/useLiveData'
 import { useSite } from '@/composables/useSite'
+import { useUnavailability } from '@/composables/useUnavailability'
+import { addDays, closingText, isClosedOn, nearClosings } from '@/utils/availability'
+import { dayKeyOf } from '@/utils/booking'
 import { withTrailingSlash } from '@/utils/pathHelpers'
 
-const { getTranslation: t } = useLang()
+const lang = useLang()
+const { getTranslation: t } = lang
 const site = useSite()
 const { settings, fetchSettings } = useCalendar()
+const { periods, fetchPeriods } = useUnavailability()
+// Day of the agenda ('YYYY-MM-DD'), in its own zone
+const date = ref('')
 
 // The hours in the HTML (without JavaScript, every day was read as closed), then read again in the browser
-const { data: hours } = await useAsyncData('contact-hours', fetchSettings)
-settings.value ??= hours.value ?? null
+const load = async () => {
+    await Promise.all([fetchSettings(), fetchPeriods()])
+    date.value = dayKeyOf(Date.now(), settings.value?.timezone || 'Europe/Paris')
+    return { settings: settings.value, periods: periods.value, date: date.value }
+}
+const { data: hours } = await useAsyncData('contact-hours', load)
+if (hours.value && !date.value) {
+    settings.value = hours.value.settings
+    periods.value = hours.value.periods
+    date.value = hours.value.date
+}
 
-// Monday to Sunday, with the hours of each day (none = closed)
-const DAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
-const days = computed(() => [1, 2, 3, 4, 5, 6, 0].map(index => ({
-    index, key: DAY_KEYS[index], slot: settings.value?.schedule?.[index] || null,
-})))
+// Monday to Sunday of this week, with the date and the hours of each day (none = closed, or a closing on that day)
+const DAY_KEYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+const monday = computed(() => date.value && addDays(date.value, -((new Date(`${date.value}T12:00:00Z`).getUTCDay() + 6) % 7)))
+const days = computed(() => DAY_KEYS.map((key, i) => {
+    const day = monday.value && addDays(monday.value, i)
+    return { key, date: day, slot: isClosedOn(periods.value, day) ? null : settings.value?.schedule?.[(i + 1) % 7] || null }
+}))
 
-// Day of the week in the browser (the server does not highlight any day)
-const today = ref(-1)
+const closings = computed(() => !date.value ? [] : nearClosings(periods.value, date.value).map(period => {
+    const { key, values } = closingText(period, date.value, lang.current.value)
+    return { id: period.id, now: period.startDate <= date.value, text: t(key, values) }
+}))
 
 onMounted(() => {
-    today.value = new Date().getDay()
-    fetchSettings().catch(err => console.error('Failed to fetch the schedule:', err))
+    load().catch(err => console.error('Failed to fetch the schedule:', err))
 })
+// A change of the admin (closings, schedule): shown at once
+onDataChange(['dc_unavailability', 'dc_calendar_settings'], load)
 </script>

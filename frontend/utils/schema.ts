@@ -1,5 +1,6 @@
 import { withTrailingSlash } from './pathHelpers'
 import { socialProfilesOf } from './socialNetworks'
+import { CV_KEYWORDS, cvDescription, cvTitle } from './cvSeo'
 
 /*
  * Structured data (schema.org, JSON-LD) of every page, read by search engines and AI assistants. One @graph per page, its
@@ -90,6 +91,13 @@ const personSchema = (site: Site, page: Page): Node => ({
     worksFor: refTo(site, 'professional-service'),
     knowsAbout: knowsAbout(page.locale),
     sameAs: socialProfilesOf(site.socialLinks ?? ''),
+    // The CV sent from the admin, a PDF in French at /cv
+    ...(site.cvFile ? {
+        subjectOf: {
+            '@type': 'DigitalDocument', '@id': idOf(site, 'cv'), name: cvTitle(AUTHOR), description: cvDescription(AUTHOR), url: addressOf(site, '/cv'),
+            encodingFormat: 'application/pdf', inLanguage: 'fr', keywords: CV_KEYWORDS.join(', '), author: refTo(site, 'person'), publisher: refTo(site, 'person'),
+        },
+    } : {}),
 })
 
 const authorshipOf = (site: Site) => {

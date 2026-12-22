@@ -7,7 +7,7 @@
  */
 const money = (amount: number) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(amount) || 0)
 const esc = (value: unknown) => MailHelper.escape(value)
-const site = () => String(useRuntimeConfig().public.frontendDomain || '').replace(/\/$/, '')
+const site = () => String(useLiveConfig().public.frontendDomain || '').replace(/\/$/, '')
 
 // The documents sent together: their title and the words of the text
 const KINDS: Record<string, { title: string, text: string, label: string }> = {

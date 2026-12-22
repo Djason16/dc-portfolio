@@ -29,7 +29,7 @@ const when = (b: BookingMail, locale: string, zone: string) => {
 const value = (at: ReturnType<typeof when>) => `${at.short}<br/>${at.from} - ${at.to}`
 
 // Address of the site, with the page of the bookings
-const siteUrl = () => String(useRuntimeConfig().public.frontendDomain || '').replace(/\/$/, '')
+const siteUrl = () => String(useLiveConfig().public.frontendDomain || '').replace(/\/$/, '')
 export const bookPageUrl = (token = '') => `${siteUrl()}/book/${token ? `?cancel=${token}` : ''}`
 // Video room of the site (pages/room/[token].vue): the visitor's token or the owner's one
 export const roomUrl = (token: string) => `${siteUrl()}/room/${token}/`

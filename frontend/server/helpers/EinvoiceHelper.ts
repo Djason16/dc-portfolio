@@ -68,7 +68,7 @@ export const EinvoiceHelper = {
         const id = String(clientId || '').trim()
         const secret = String(clientSecret || '').trim()
         if (!/^[\w.:-]{4,200}$/.test(id) || !/^\S{8,500}$/.test(secret)) return { error: 'einvBadCredentials', status: 400 }
-        await EnvHelper.write({ SUPERPDP_CLIENT_ID: id, SUPERPDP_CLIENT_SECRET: secret })
+        await EnvHelper.save({ SUPERPDP_CLIENT_ID: id, SUPERPDP_CLIENT_SECRET: secret })
         Object.assign(process.env, { SUPERPDP_CLIENT_ID: id, SUPERPDP_CLIENT_SECRET: secret })
         SuperPdpHelper.forget()
         return { settings: await this.settings() }
@@ -76,7 +76,7 @@ export const EinvoiceHelper = {
 
     /** API cut and credentials removed from the .env: back to the manual mode */
     async removeCredentials() {
-        await EnvHelper.write({ SUPERPDP_CLIENT_ID: '', SUPERPDP_CLIENT_SECRET: '' })
+        await EnvHelper.save({ SUPERPDP_CLIENT_ID: '', SUPERPDP_CLIENT_SECRET: '' })
         delete process.env.SUPERPDP_CLIENT_ID
         delete process.env.SUPERPDP_CLIENT_SECRET
         SuperPdpHelper.forget()

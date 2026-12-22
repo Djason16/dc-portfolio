@@ -169,6 +169,26 @@
     color: var(--mint);
 }
 
+/* A value that waits to be applied, and the words beside the title of a group (result of a try) */
+.editable-table-wrapper .editable-table .cell-hint.is-pending {
+    color: var(--mint);
+}
+
+.editable-table-wrapper .editable-table .table-section__note {
+    margin-left: 1rem;
+    color: var(--paper-muted);
+    letter-spacing: 0.03em;
+    text-transform: none;
+}
+
+.editable-table-wrapper .editable-table .table-section__note.is-ok {
+    color: var(--paper);
+}
+
+.editable-table-wrapper .editable-table .table-section__note.is-failed {
+    color: #ff8a7d;
+}
+
 .editable-table-wrapper .editable-table .table-section:first-child td {
     padding-top: 1.25rem;
 }

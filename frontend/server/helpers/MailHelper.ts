@@ -44,12 +44,12 @@ const from = async (config: Record<string, any>) => `"${(await SettingsHelper.al
 
 export const MailHelper = {
     /** Address of the SMTP account, which receives the admin emails (OTP, forgotten password link). */
-    adminAddress: () => useRuntimeConfig().smtpUser,
+    adminAddress: () => useLiveConfig().smtpUser,
 
     /** Sends one email. */
     async send(message: Mail) {
         if (logOnly()) return logMail(message)
-        const config = useRuntimeConfig()
+        const config = useLiveConfig()
         const transporter = nodemailer.createTransport(transportOptions(config))
         return transporter.sendMail({ from: await from(config), ...withTitles(message) })
     },
@@ -57,7 +57,7 @@ export const MailHelper = {
     /** Pooled connection for a batch of emails (agenda): close() it at the end. */
     pool() {
         if (logOnly()) return { send: logMail, close: () => undefined }
-        const config = useRuntimeConfig()
+        const config = useLiveConfig()
         const transporter = nodemailer.createTransport({ ...transportOptions(config), pool: true, maxConnections: 5, maxMessages: 100 })
         // Sender read once for the whole batch
         let sender: string | null = null
@@ -66,6 +66,12 @@ export const MailHelper = {
             close: () => transporter.close(),
         }
     },
+
+    /** The HTML of an email as a page (preview in the admin): its titles put in it as data images. */
+    preview: (html: string) => html.replace(/cid:title-([\w.-]+)/g, (cid, file) => {
+        const title = Object.values(MailTitles).find(image => image.file === file)
+        return title ? `data:image/png;base64,${title.data}` : cid
+    }),
 
     /** Escapes a user value before putting it in an HTML email. */
     escape: (value: unknown) => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c] ?? c),

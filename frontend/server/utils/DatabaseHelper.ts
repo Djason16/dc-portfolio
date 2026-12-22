@@ -30,7 +30,7 @@ export type Writes = Record<string, { version: number, count: number }>
 let pool: Pool | null = null
 const getPool = () => {
     if (pool) return pool
-    const { db } = useRuntimeConfig()
+    const { db } = useLiveConfig()
     if (!db.host) throw new Error('MySQL is not configured: set DB_HOST, DB_NAME, DB_USER and DB_PASS in the .env file')
     pool = mysql.createPool({
         host: db.host,
@@ -45,6 +45,13 @@ const getPool = () => {
         connectionLimit: 10,
     })
     return pool
+}
+
+/** Closes the connections: the next query opens new ones with the database keys of the moment (env editor of the admin) */
+export const resetDatabasePool = () => {
+    const old = pool
+    pool = null
+    old?.end().catch(() => null)
 }
 
 // Booleans become 0 / 1, undefined becomes NULL

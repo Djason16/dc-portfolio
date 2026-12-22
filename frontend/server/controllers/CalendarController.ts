@@ -1,9 +1,12 @@
 import type { RouteArgs } from '../utils/RouteDiscovery'
 import type { H3Event } from 'h3'
+import { isClosedOn, isOverrideOn, nearClosings } from '~/utils/availability'
 /*
  * Weekly schedule (one row in dc_calendar_settings):
  *   GET       /api/calendar               public (availability shown on the home page)
- *   PUT/PATCH /api/calendar/{id}          timezone and/or schedule, the missing one is kept
+ *   PUT/PATCH /api/calendar/{id}          timezone and/or schedule, the missing one is kept; copied to the Google listing when it is
+ *                                         linked: google = 'off', 'synced' or 'failed' (GoogleBusinessHelper.ts)
+ *   GET       /api/calendar/agenda-preview   the email as it would leave now and its clients (?locale=fr|en)
  *   POST      /api/calendar/send-agenda   emails the schedule to the active clients
  */
 // Agenda emails: sent 5 at a time, with a pause between two batches (milliseconds)
@@ -28,7 +31,7 @@ const toSettings = (row: Record<string, any>) => ({
 export default class CalendarController extends Controller {
     static publicActions = ['getAll']
 
-    static routes = { sendAgenda: ['POST', '/send-agenda'] }
+    static routes = { agendaPreview: ['GET', '/agenda-preview'], sendAgenda: ['POST', '/send-agenda'] }
 
     async getAll(event: H3Event) {
         const row = await this.fetchOne('SELECT * FROM dc_calendar_settings LIMIT 1')
@@ -52,32 +55,50 @@ export default class CalendarController extends Controller {
         // The dates of the documents and the hour of the tasks follow the new zone at once
         TimeZoneHelper.set(timezone)
 
-        return ResponseHelper.success(event, { settings: { id: args.id, timezone, schedule, updatedAt: new Date().toISOString() } })
+        return ResponseHelper.success(event, { settings: { id: args.id, timezone, schedule, updatedAt: new Date().toISOString() }, google: await GoogleBusinessHelper.sync() })
     }
 
-    // POST /api/calendar/send-agenda: emails the weekly schedule to the clients, in small batches
-    async sendAgenda(event: H3Event) {
-        const { locale = 'fr' } = await this.body(event)
-
+    // The agenda email of the moment (null without a schedule): its subject and its HTML
+    async agendaMail(locale: string) {
         const row = await this.fetchOne('SELECT timezone, schedule FROM dc_calendar_settings LIMIT 1')
-        if (!row) return ResponseHelper.notFound(event, 'calendarNotFound')
+        if (!row) return null
 
         const timezone = row.timezone
         const schedule = JSON.parse(row.schedule)
         const status = await this.availabilityStatus(timezone)
-
-        // Active clients with an email, companies excluded (individual, freelance, association only)
-        const clients = await this.fetchAll("SELECT id, email FROM dc_clients WHERE active = 1 AND email IS NOT NULL AND email != '' AND type != 'company'")
-        if (!clients.length) return ResponseHelper.success(event, { sent: 0, total: 0, message: 'noActiveClients' })
-
-        const config = useRuntimeConfig()
+        const config = useLiveConfig()
         const settings = await SettingsHelper.all()
         const adminName = settings.name
         const en = locale === 'en'
         const subject = status.isCurrentlyUnavailable
             ? (en ? `${adminName} - Currently unavailable` : `${adminName} - Actuellement indisponible`)
-            : (en ? `${adminName} - My availability` : `${adminName} - Mes disponibilitės`)
-        const html = MailTemplates.agenda({ timezone, schedule, ...status, adminName, locale, config, settings })
+            : (en ? `${adminName} - My availability` : `${adminName} - Mes disponibilités`)
+        return { subject, html: MailTemplates.agenda({ timezone, schedule, ...status, adminName, locale, config, settings }) }
+    }
+
+    // Active clients with an email, companies excluded (individual, freelance, association only)
+    agendaClients() {
+        return this.fetchAll("SELECT id, email FROM dc_clients WHERE active = 1 AND email IS NOT NULL AND email != '' AND type != 'company'")
+    }
+
+    // GET /api/calendar/agenda-preview: the email as it would leave now, and the clients who would get it
+    async agendaPreview(event: H3Event) {
+        const mail = await this.agendaMail(getQuery(event).locale === 'en' ? 'en' : 'fr')
+        if (!mail) return ResponseHelper.notFound(event, 'calendarNotFound')
+        const clients = (await this.agendaClients()).map(client => client.email)
+        return ResponseHelper.success(event, { subject: mail.subject, html: MailHelper.preview(mail.html), clients })
+    }
+
+    // POST /api/calendar/send-agenda: emails the schedule of the next 7 days (closings taken out) to the clients, in small batches
+    async sendAgenda(event: H3Event) {
+        const { locale = 'fr' } = await this.body(event)
+
+        const mail = await this.agendaMail(locale)
+        if (!mail) return ResponseHelper.notFound(event, 'calendarNotFound')
+        const { subject, html } = mail
+
+        const clients = await this.agendaClients()
+        if (!clients.length) return ResponseHelper.success(event, { sent: 0, total: 0, message: 'noActiveClients' })
 
         const mailer = MailHelper.pool()
         const results = []
@@ -99,29 +120,28 @@ export default class CalendarController extends Controller {
             sent: results.filter(r => r.success).length,
             total: clients.length,
             failed: results.filter(r => !r.success).map(r => r.email),
-            isCurrentlyUnavailable: status.isCurrentlyUnavailable,
-            availabilityStatus: status.availabilityStatus,
-            hasOverride: status.hasOverride,
         })
     }
 
-    // Status sent in the agenda: the manual override wins, otherwise the unavailability periods of today
+    // Status sent in the agenda: a closing of today wins, then the manual override (the rule of utils/availability.ts).
+    // The closings going on or starting soon always come with it, whatever the status of the moment
     async availabilityStatus(timezone: string) {
-        const periods = await this.fetchAll("SELECT start_date, end_date FROM dc_unavailability WHERE end_date >= CURDATE() ORDER BY start_date ASC")
-        const override = await this.fetchOne('SELECT enabled, status FROM dc_availability_override LIMIT 1')
-        const hasOverride = Boolean(override?.enabled)
+        const rows = await this.fetchAll("SELECT start_date, end_date FROM dc_unavailability WHERE end_date >= CURDATE() ORDER BY start_date ASC")
+        const periods = rows.map(p => ({ startDate: toDateStr(p.start_date), endDate: toDateStr(p.end_date) }))
+        const override = await this.fetchOne('SELECT enabled, status, until_date FROM dc_availability_override LIMIT 1')
 
         // "Today" in the configured timezone, not in UTC (01:00 in Paris can still be yesterday in UTC)
         const today = new Date().toLocaleDateString('en-CA', { timeZone: timezone })
-        const unavailableByDates = periods.some(p => toDateStr(p.start_date) <= today && toDateStr(p.end_date) >= today)
+        const unavailableByDates = isClosedOn(periods, today)
 
-        const availabilityStatus = hasOverride ? override.status : (unavailableByDates ? 'unavailable' : 'available')
+        const hasOverride = !unavailableByDates && isOverrideOn(override && { enabled: override.enabled, untilDate: override.until_date && toDateStr(override.until_date) }, today)
+        const availabilityStatus = unavailableByDates ? 'unavailable' : (hasOverride ? override!.status : 'available')
         return {
             availabilityStatus,
             hasOverride,
             isCurrentlyUnavailable: availabilityStatus === 'unavailable',
-            // Dates only come with the dated periods, never with the override (it has no dates)
-            unavailability: !hasOverride && unavailableByDates ? periods : [],
+            today,
+            closings: nearClosings(periods, today),
         }
     }
 }

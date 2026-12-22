@@ -103,7 +103,7 @@ export const FacturXData = {
 
     async of(doc: BillingDocument): Promise<FacturXInvoice> {
         const settings = await SettingsHelper.all()
-        const { bankIban, bankBic } = useRuntimeConfig()
+        const { bankIban, bankBic } = useLiveConfig()
         const sellerSiret = digits(settings.siret)
         const seller: Party = {
             name: settings.name || '', siren: sellerSiret.slice(0, 9), siret: sellerSiret, vatNumber: String(settings.tva || '').replace(/\s/g, ''), email: settings.email || '',

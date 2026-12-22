@@ -41,4 +41,16 @@ export const siteSettingsActions = {
         if (res.success) Object.assign(this.values, res.settings)
         return res
     },
+
+    // CV in PDF: sent (it replaces the previous one) or removed (null)
+    async saveCv(this: SiteSettingsStore, file: File | null) {
+        let res
+        if (file) {
+            const form = new FormData()
+            form.append('file', file)
+            res = await api.post('/settings/cv', form)
+        } else res = await api.delete('/settings/cv')
+        if (res.success) Object.assign(this.values, res.settings)
+        return res
+    },
 }

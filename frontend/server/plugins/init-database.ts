@@ -13,7 +13,7 @@ const setUp = async () => {
     const moved = await SettingsHelper.migrateSocialLinks()
     if (moved) console.log(`🔗 ${moved} social link(s) moved into the list of admin > My info`)
 
-    const admin = await DatabaseSchema.ensureAdmin(useRuntimeConfig())
+    const admin = await DatabaseSchema.ensureAdmin(useLiveConfig())
     if (admin === 'created') console.log('🎉 Admin account created')
     if (admin === 'missing-credentials') console.warn('⚠️ No admin account: set ADMIN_EMAIL, ADMIN_PASSWORD and ADMIN_NAME')
     if (admin === 'weak-password') console.warn('⚠️ No admin account: ADMIN_PASSWORD is the example one or shorter than 8 characters')
